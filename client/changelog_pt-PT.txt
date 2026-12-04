@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Neonize, diagnóstico: quando o WhatsApp falha muitas vezes seguidas ao desencriptar mensagens da conta (erros de MAC, de sessão ou de chave), o WinZapp avisa por voz uma vez, no máximo a cada seis horas, e sugere exportar os registos em Definições, Avançadas, para enviar ao programador. O aviso só informa; nenhuma sessão ou chave é apagada.
+
 - Alt+3 vai para a primeira mensagem não lida. O WinZapp lê a contagem juntamente com o texto. Os indicadores de mensagem afixada e com estrela são lidos na própria mensagem.
 
 - No Telegram, Ctrl+P afixa ou desafixa a mensagem se tiver permissão e Ctrl+Shift+O reencaminha-a para as Mensagens guardadas. Ctrl+seta direita adiciona ou remove a reação de gosto em ambos os serviços. Num grupo, escreva @ e use seta para baixo para aceder às sugestões, Enter para escolher ou Escape para voltar. Pode adicionar uma legenda antes de enviar um ficheiro. A data da mensagem e um número identificam os ficheiros sem nome. O menu da conversa ativa a tradução automática. Shift+Enter traduz uma mensagem pelo Telegram. O menu da mensagem permite usar o serviço configurado nas definições de IA.

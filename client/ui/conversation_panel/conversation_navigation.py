@@ -740,11 +740,18 @@ class ConversationNavigationMixin:
         """Closes the open conversation. *from_user*: Esc or Ctrl+W (the close
         menu item); every other caller closes it for WinZapp's own reasons
         (a full resync, an account switch, the chat archived or deleted)."""
+        combined = getattr(self.main_window, "combined_chats_panel", None)
+        from_combined = bool(from_user and combined is not None and combined.owns_open_conversation())
         origin = getattr(self, "_conversation_origin", None)
         closed, closed_jid = self._close_conversation_core()
         if not closed:
             return  # _close_conversation_core() only handled the mention popup
         mw = self.main_window
+        if from_combined:
+            from main_window.combined_chats import open_combined_chats
+
+            open_combined_chats(mw)
+            return
         # A channel opened from the Channels panel goes back to it, when the
         # user closed it: a resync or an archive used to pop the window up.
         from ui.dialogs.channels import channel_closed, forget_channel_return

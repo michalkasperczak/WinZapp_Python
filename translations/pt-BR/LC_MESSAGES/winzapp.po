@@ -1807,6 +1807,7 @@ msgid "Background &notification sound for private chats:"
 msgstr "Som de &notificação em segundo plano para conversas privadas:"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/media_files.py client/ui/media_viewer.py
 msgctxt "all_files"
 msgid "All files"
@@ -2178,6 +2179,7 @@ msgid "Archive selected chats"
 msgstr "Arquivar conversas selecionadas"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_operations.py
 #: client/ui/conversation_panel/archived_panel.py
 msgctxt "archived_chats"
 msgid "Archived chats"
@@ -3741,8 +3743,8 @@ msgid "Call &video settings"
 msgstr "Configurações &de vídeo da chamada"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/account_ui.py
-#: client/main_window/calls.py client/ui/chat_lock.py
-#: client/ui/conversation_panel/bulk_messages.py
+#: client/main_window/calls.py client/telegram/panel_dialogs.py
+#: client/ui/chat_lock.py client/ui/conversation_panel/bulk_messages.py
 #: client/ui/conversation_panel/chat_menu.py
 #: client/ui/conversation_panel/forwarding.py
 #: client/ui/conversation_panel/message_actions.py
@@ -4720,7 +4722,7 @@ msgid "Messages and calls are end-to-end encrypted."
 msgstr ""
 "As mensagens e ligações são protegidas com a criptografia de ponta a ponta."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
 #: client/ui/conversation_panel/message_list.py
 msgctxt "chat_is_empty"
 msgid "This chat is empty."
@@ -5369,8 +5371,8 @@ msgstr "Limpar conversas selecionadas"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/account_ui.py
 #: client/main.py client/main_window/window_chrome.py client/status_panel.py
 #: client/status_tab/status_composer.py client/status_tab/status_dialogs.py
+#: client/telegram/panel_dialogs.py
 #: client/ui/conversation_panel/message_data.py
-#: client/ui/conversation_panel/message_menu.py
 #: client/ui/dialogs/call_participants.py
 #: client/ui/dialogs/channel_insights_dialog.py
 #: client/ui/dialogs/community_comments.py client/ui/dialogs/error_details.py
@@ -5385,6 +5387,7 @@ msgstr "Limpar conversas selecionadas"
 #: client/ui/dialogs/starred_messages.py
 #: client/ui/dialogs/storage_manager_views.py
 #: client/ui/dialogs/transcription_result.py client/ui/media_viewer.py
+#: client/ui/message_viewer.py
 msgctxt "close"
 msgid "&Close"
 msgstr "&Fechar"
@@ -5394,6 +5397,81 @@ msgstr "&Fechar"
 msgctxt "close_conversation"
 msgid "&Close chat"
 msgstr "&Fechar conversa"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/combined_chats.py
+msgctxt "combined_chats"
+msgid "All conversations"
+msgstr "Todas as conversas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/shortcuts.py
+#: client/ui/combined_chats.py client/ui/dialogs/shortcuts_tab.py
+msgctxt "combined_chats_account_views_help"
+msgid ""
+"To open a view such as status updates or call history, first select an "
+"account from the Accounts menu."
+msgstr ""
+"Para abrir uma tela como a de status ou o histórico de chamadas, primeiro "
+"selecione uma conta no menu Contas."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "combined_chats_cached"
+msgid "Saved list"
+msgstr "Lista salva"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/shortcuts.py
+msgctxt "combined_chats_empty"
+msgid "No conversations to show."
+msgstr "Não há conversas para mostrar."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/combined_chats.py
+msgctxt "combined_chats_finish_recording"
+msgid "Send or discard the current voice message before switching."
+msgstr ""
+"Envie ou descarte a mensagem de voz atual antes de mudar de visualização."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/combined_chats.py
+msgctxt "combined_chats_help"
+msgid ""
+"Type letters to jump by name. Enter opens the conversation. Shift+F10 opens "
+"the menu. Alt+1 returns to the list. Conversations from the accounts open in"
+" this window include a preview of the latest message. Pinned chats come "
+"first and keep their order within each account. Each row names the chat and "
+"its service. With several accounts it also includes the account name. Quick "
+"chat shortcuts use the selected chat’s account and service. For a quick chat"
+" in another window, switch to its account first."
+msgstr ""
+"Digite letras para ir pelo nome. Enter abre a conversa. Shift+F10 abre o "
+"menu. Alt+1 retorna à lista. As conversas das contas abertas nesta janela "
+"incluem uma prévia da última mensagem. As conversas fixadas aparecem no topo"
+" e mantêm a ordem em cada conta. Cada linha indica o nome da conversa e o "
+"serviço. Com várias contas, também indica o nome da conta. Os atalhos de "
+"conversas rápidas usam a conta e o serviço da conversa selecionada. Para "
+"usar uma conversa rápida de outra janela, primeiro mude para a conta dela."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_menus.py client/main_window/shortcuts.py
+msgctxt "combined_chats_remote_menu"
+msgid "Conversation options in its account"
+msgstr "Opções da conversa na conta correspondente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_menus.py client/ui/combined_chats.py
+msgctxt "combined_chats_unavailable"
+msgid "This conversation is unavailable."
+msgstr "Esta conversa está indisponível."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_directory.py
+msgctxt "combined_chats_unnamed"
+msgid "Unnamed conversation"
+msgstr "Conversa sem nome"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_directory.py
+#, python-brace-format
+msgctxt "combined_unnamed_account"
+msgid "Account {number}"
+msgstr "Conta {number}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/commerce.py
@@ -6837,6 +6915,7 @@ msgid "Individual"
 msgstr "Individuais"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_chat_filters.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
 #: client/ui/dialogs/chat_picker.py
 msgctxt "conv_filter_label"
@@ -6931,11 +7010,13 @@ msgctxt "conversation_sound_preview_stop"
 msgid "Stop sound &preview"
 msgstr "Pa&rar prévia do som"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_operations.py client/ui/conversations.py
 #: client/ui/dialogs/add_member_dialog.py
 #: client/ui/dialogs/contact_list_picker.py
 #: client/ui/dialogs/conversation_data_dialog.py
 #: client/ui/dialogs/new_conversation.py client/ui/navigation.py
+#: client/ui/telegram_panel.py
 msgctxt "conversations"
 msgid "Chats"
 msgstr "Conversas"
@@ -7267,6 +7348,7 @@ msgid "Also delete the &media from your phone"
 msgstr "Apagar também a &mídia do celular"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_message_actions.py
 #: client/ui/conversation_panel/bulk_messages.py
 #: client/ui/conversation_panel/message_actions.py
 #: client/ui/conversation_panel/message_menu.py
@@ -7437,6 +7519,7 @@ msgid "downloading, {pct}% ({done} of {total})"
 msgstr "baixando, {pct}% ({done} de {total})"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/call_log.py
+#: client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "duration"
 msgid "duration"
@@ -7546,6 +7629,7 @@ msgid "Could not change the group name: {error}"
 msgstr "Não foi possível alterar o nome do grupo: {error}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_message_actions.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "edit_message"
 msgid "Edit"
@@ -8076,6 +8160,7 @@ msgid "{count} file(s) selected"
 msgstr "{count} arquivo(s) selecionado(s)"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_chat_filters.py
 #: client/ui/conversation_panel/chat_list_selection.py
 msgctxt "filters_cleared"
 msgid "Filters cleared"
@@ -8195,7 +8280,7 @@ msgstr ""
 "marcar/desmarcar todos, só se couberem no limite. No máximo {count} contatos"
 " por vez. Sem seleção, encaminha para o contato focado."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_dialogs.py
 #: client/ui/conversation_panel/forwarding.py
 msgctxt "forward_search_label"
 msgid "&Search"
@@ -8335,7 +8420,8 @@ msgctxt "group_call_unavailable_note"
 msgid "The group has more than {limit} participants"
 msgstr "O grupo possui mais de {limit} participantes"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/new_group.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: client/ui/dialogs/new_group.py
 msgctxt "group_contacts_label"
 msgid "&Participants"
 msgstr "Pa&rticipantes"
@@ -8359,6 +8445,7 @@ msgstr ""
 "tentar novamente para evitar duplicatas."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_search.py
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py
 #: client/ui/conversation_panel/conversation_navigation.py
@@ -8474,6 +8561,7 @@ msgstr ""
 "conexão e as permissões do grupo."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_search.py client/telegram/panel_groups.py
 msgctxt "group_join_action"
 msgid "&Join group or request approval"
 msgstr "&Entrar no grupo ou solicitar aprovação"
@@ -8560,7 +8648,7 @@ msgctxt "group_join_success"
 msgid "You joined the group."
 msgstr "Você entrou no grupo."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 #: client/ui/conversation_panel/links.py
 msgctxt "group_join_title"
 msgid "Join group by link"
@@ -8677,6 +8765,7 @@ msgid "Voice messages"
 msgstr "Mensagens de voz"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_media_browser.py
 msgctxt "group_media_types_label"
 msgid "Media t&ypes shown"
 msgstr "&Tipos de mídia exibidos"
@@ -9475,7 +9564,7 @@ msgctxt "last_seen_yesterday"
 msgid "Last seen yesterday at {time}"
 msgstr "Visto ontem às {time}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py client/ui/group_actions.py
 msgctxt "leave_group"
@@ -9538,12 +9627,14 @@ msgid "Loading link preview..."
 msgstr "Carregando prévia..."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_message_actions.py
 #: client/ui/conversation_panel/links.py
 msgctxt "links_list_label"
 msgid "Message links list"
 msgstr "Lista de links da mensagem"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_message_actions.py
 #: client/ui/conversation_panel/links.py client/ui/conversations.py
 msgctxt "links_section_label"
 msgid "Links in this message"
@@ -10241,7 +10332,7 @@ msgctxt "message_awaiting_decryption"
 msgid "Waiting for this message. This may take a while."
 msgstr "Aguardando mensagem. Isso pode levar alguns instantes."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_receipts.py
 #: client/ui/conversation_panel/message_data.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "message_data"
@@ -10305,6 +10396,7 @@ msgstr "mensagem de voz"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/ai_media_demo.py
 #: client/ui/chat_lock.py client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
+#: client/ui/telegram_panel.py
 msgctxt "messages"
 msgid "&Messages"
 msgstr "&Mensagens"
@@ -10421,7 +10513,7 @@ msgstr "Mensagem copiada."
 #: client/ui/conversation_panel/business_buttons.py
 #: client/ui/conversation_panel/contact_messages.py
 #: client/ui/conversation_panel/links.py
-#: client/ui/conversation_panel/message_menu.py
+#: client/ui/conversation_panel/message_menu.py client/ui/message_viewer.py
 msgctxt "msg_copy_error"
 msgid "Could not copy this message."
 msgstr "Não foi possível copiar esta mensagem."
@@ -10438,14 +10530,12 @@ msgctxt "msg_status_none"
 msgid "No status available."
 msgstr "Sem status disponível."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/message_menu.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/message_viewer.py
 msgctxt "msg_text_title"
 msgid "Message text"
 msgstr "Texto da mensagem"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/message_menu.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/message_viewer.py
 msgctxt "msg_text_word_wrap"
 msgid "&Wrap long lines"
 msgstr "&Quebrar linhas longas"
@@ -10842,7 +10932,8 @@ msgctxt "new_contact_title"
 msgid "WinZapp | New contact"
 msgstr "WinZapp | Novo contato"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: client/ui/conversations.py
 msgctxt "new_conversation"
 msgid "New chat"
 msgstr "Nova conversa"
@@ -10951,7 +11042,7 @@ msgctxt "no_button"
 msgid "&No"
 msgstr "&Não"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
 #: client/ui/conversation_panel/message_list.py
 msgctxt "no_chat_open"
 msgid "No chat is open."
@@ -11010,13 +11101,13 @@ msgctxt "no_replies_found"
 msgid "No replies to you found."
 msgstr "Nenhuma resposta a você encontrada."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/contacts_panel.py
-#: client/ui/dialogs/new_conversation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_search.py
+#: client/ui/contacts_panel.py client/ui/dialogs/new_conversation.py
 msgctxt "no_results"
 msgid "No results found."
 msgstr "Nenhum resultado encontrado."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
 #: client/ui/conversation_panel/message_list.py
 msgctxt "no_unread_in_conv"
 msgid "There are no unread messages in this chat."
@@ -11660,6 +11751,7 @@ msgstr "Enviar sem redução de ruído"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/accessible.py
 #: client/ui/conversation_panel/message_rendering.py
+#: client/ui/telegram_panel.py
 msgctxt "of"
 msgid "of"
 msgstr "de"
@@ -11689,8 +11781,8 @@ msgstr "Modo offline ativado. Algumas funções podem estar indisponíveis."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/account_ui.py
 #: client/main_window/calls.py client/main_window/settings.py
-#: client/ui/dialogs/live_translation.py client/ui/dialogs/settings_dialog.py
-#: client/ui/dialogs/shortcut_capture.py
+#: client/telegram/panel_dialogs.py client/ui/dialogs/live_translation.py
+#: client/ui/dialogs/settings_dialog.py client/ui/dialogs/shortcut_capture.py
 #: client/ui/dialogs/status_audience_dialog.py
 #: client/ui/dialogs/transcription_windows.py
 #: client/ui/dialogs/update_sound_settings.py
@@ -11726,6 +11818,7 @@ msgid "Open image"
 msgstr "Abrir imagem"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py client/telegram/panel_bot_chat.py
 #: client/ui/conversation_panel/links.py
 msgctxt "open_link"
 msgid "Open link"
@@ -11908,6 +12001,12 @@ msgstr ""
 "Digite o código de pareamento abaixo no WhatsApp do seu celular. Atenção! O "
 "código de pareamento pode mudar e ser atualizado."
 
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/combined_chats.py
+#: client/ui/conversation_panel/chat_menu.py
+msgctxt "paste_text_in_chat"
+msgid "Paste text into the selected chat"
+msgstr "Colar texto na conversa selecionada"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "pasted_audio_as_audio"
@@ -11946,7 +12045,7 @@ msgstr "Telefone"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/core/notification_manager.py client/main_window/chat_list.py
-#: client/status_tab/status_rules.py
+#: client/status_tab/status_rules.py client/telegram/panel_content.py
 #: client/ui/conversation_panel/message_rendering.py client/ui/media_viewer.py
 msgctxt "photo"
 msgid "photo"
@@ -11961,7 +12060,6 @@ msgstr "foto (sem legenda)"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/archived_panel.py
-#: client/ui/conversation_panel/chat_menu.py
 msgctxt "pin_chat"
 msgid "&Pin chat"
 msgstr "&Fixar conversa"
@@ -12283,17 +12381,20 @@ msgid "Preparing to sync..."
 msgstr "Preparando-se para sincronizar..."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_events.py
+#: client/telegram/panel_presence.py
 #, python-brace-format
 msgctxt "presence_last_seen"
 msgid "Last seen {time}"
 msgstr "Visto por último {time}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_events.py
+#: client/telegram/panel_presence.py
 msgctxt "presence_online"
 msgid "Online"
 msgstr "Online"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_events.py
+#: client/telegram/panel_presence.py
 msgctxt "presence_unavailable"
 msgid "No presence information available"
 msgstr "Nenhuma informação de presença disponível"
@@ -12675,6 +12776,7 @@ msgid "Playback device"
 msgstr "Dispositivo de reprodução"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_quick_chats.py
 #: client/ui/conversation_panel/chat_menu.py
 #, python-brace-format
 msgctxt "quick_chat_assign_menu"
@@ -12687,18 +12789,21 @@ msgid "Assign the focused chat to a quick number"
 msgstr "Atribuir o chat em foco a um número de acesso rápido"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/quick_chats.py
+#: client/telegram/panel_quick_chats.py
 #, python-brace-format
 msgctxt "quick_chat_assigned"
 msgid "Quick chat {digit} assigned to {name}."
 msgstr "Chat de acesso rápido {digit} atribuído a {name}."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/quick_chats.py
+#: client/telegram/panel_quick_chats.py
 #, python-brace-format
 msgctxt "quick_chat_empty"
 msgid "No chat is assigned to quick number {digit}."
 msgstr "Nenhum chat está atribuído ao número de acesso rápido {digit}."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/quick_chats.py
+#: client/telegram/panel_quick_chats.py
 msgctxt "quick_chat_no_focus"
 msgid ""
 "Focus a chat in a chat list or open a chat before assigning a quick number."
@@ -12717,12 +12822,14 @@ msgid "Protected chats cannot be assigned to quick numbers."
 msgstr "Chats protegidos não podem ser atribuídos a números de acesso rápido."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/quick_chats.py
+#: client/telegram/panel_quick_chats.py
 #, python-brace-format
 msgctxt "quick_chat_unavailable"
 msgid "Quick chat {digit} is unavailable."
 msgstr "O chat de acesso rápido {digit} não está disponível."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_quick_chats.py
 #: client/ui/conversation_panel/chat_menu.py
 msgctxt "quick_chats_menu"
 msgid "Quick chats"
@@ -12738,7 +12845,7 @@ msgctxt "quick_tip_title"
 msgid "Quick tip"
 msgstr "Dica rápida"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "quoted_message_label"
 msgid "quoted message"
@@ -12821,7 +12928,7 @@ msgstr ""
 "&Usar reações rápidas fixas: escolher o emoji de cada uma das 12 posições, "
 "em vez de ordenar pelas mais usadas"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_list.py
 #: client/ui/conversation_panel/message_rendering.py
 #: client/ui/conversations.py
@@ -13077,7 +13184,7 @@ msgctxt "reply_to_group"
 msgid "Re&ply to {name} in {group}"
 msgstr "Respon&der a {name} em {group}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 #, python-brace-format
 msgctxt "replying_to"
@@ -13217,6 +13324,7 @@ msgid "There is no message at that position."
 msgstr "Não há mensagem nessa posição."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/media_files.py
 #: client/ui/conversation_panel/message_menu.py client/ui/conversations.py
 #: client/ui/dialogs/advanced_tab.py
@@ -13342,13 +13450,15 @@ msgctxt "search_close"
 msgid "Close search"
 msgstr "Fechar pesquisa"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/combined_chats.py
 #: client/ui/conversation_panel/forwarding.py client/ui/conversations.py
+#: client/ui/telegram_panel.py
 msgctxt "search_conversations"
 msgid "Search chats"
 msgstr "Pesquisar nas conversas"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_media_browser.py client/ui/conversations.py
 msgctxt "search_in_conv"
 msgid "Search in chat"
 msgstr "Pesquisar na conversa"
@@ -13518,6 +13628,7 @@ msgstr ""
 "falhar, atualize o WinZapp e a conexão do WhatsApp e tente novamente."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: client/ui/telegram_panel.py
 msgctxt "send_message"
 msgid "Send message"
 msgstr "Enviar mensagem"
@@ -14564,7 +14675,7 @@ msgctxt "shortcut_key_end"
 msgid "End"
 msgstr "End"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "shortcut_key_enter"
 msgid "Enter"
 msgstr "Enter"
@@ -15977,7 +16088,7 @@ msgctxt "status_discard_unsent"
 msgid "Discard"
 msgstr "Descartar"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "status_edited"
 msgid "Edited"
@@ -16083,7 +16194,7 @@ msgctxt "status_play_pause"
 msgid "Play/Pause status"
 msgstr "Reproduzir/Pausar status"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "status_played"
 msgid "Played"
@@ -16149,7 +16260,7 @@ msgctxt "status_reaction_received"
 msgid "Reacted to your status: {emoji}"
 msgstr "Reagiu ao seu status: {emoji}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_receipts.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "status_read"
 msgid "Read"
@@ -17916,6 +18027,1049 @@ msgid "Interface"
 msgstr "Interface"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_call_history.py
+msgctxt "telegram_action_failed"
+msgid "Telegram could not complete this action."
+msgstr "O Telegram não pôde concluir esta ação."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_ad"
+msgid "Ad"
+msgstr "Anúncio"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+msgctxt "telegram_ad_details"
+msgid "Sponsor information"
+msgstr "Informações sobre o patrocinador"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_ad_open"
+msgid "Open sponsored link"
+msgstr "Abrir link patrocinado"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+#, python-brace-format
+msgctxt "telegram_ad_open_confirm"
+msgid "Open this sponsored link? {url}"
+msgstr "Abrir este link patrocinado? {url}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_ad_recommended"
+msgid "Recommended"
+msgstr "Recomendado"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+msgctxt "telegram_ad_report"
+msgid "Report ad"
+msgstr "Denunciar anúncio"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_ad_reported"
+msgid "Ad report accepted."
+msgstr "Denúncia do anúncio aceita."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_api_id"
+msgid "Telegram API ID"
+msgstr "ID da API do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_api_key"
+msgid "Telegram API hash"
+msgstr "Hash da API do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_archive_empty"
+msgid "There are no archived Telegram chats."
+msgstr "Não há conversas arquivadas no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_downloads.py
+msgctxt "telegram_attachment"
+msgid "Telegram attachment"
+msgstr "Anexo do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_attachment_open_failed"
+msgid "Could not open the attachment. Use Save attachment if available."
+msgstr ""
+"Não foi possível abrir o anexo. Use Salvar anexo se estiver disponível."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio"
+msgid "Audio"
+msgstr "Áudio"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_loading"
+msgid "Loading audio…"
+msgstr "Carregando áudio…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_paused"
+msgid "Audio paused."
+msgstr "Reprodução pausada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_playing"
+msgid "Audio playing."
+msgstr "Reproduzindo áudio."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_auth_unsupported"
+msgid ""
+"This login step is not supported yet. Use another sign-in method in "
+"Telegram."
+msgstr ""
+"Esta etapa de acesso ainda não é compatível. Use outro método no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_back"
+msgid "Back to Telegram chats"
+msgstr "Voltar às conversas do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py
+msgctxt "telegram_bot_buttons"
+msgid "Bot buttons"
+msgstr "Botões do bot"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+msgctxt "telegram_bot_commands"
+msgid "Bot commands"
+msgstr "Comandos do bot"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_bot_label"
+msgid "Bot"
+msgstr "Bot"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py
+#, python-brace-format
+msgctxt "telegram_bot_open_link_confirm"
+msgid "Open the link returned by the bot? {url}"
+msgstr "Abrir o link retornado pelo bot? {url}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+msgctxt "telegram_bot_start"
+msgid "Start bot"
+msgstr "Iniciar bot"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+#, python-brace-format
+msgctxt "telegram_bot_start_confirm"
+msgid "Start {name}?"
+msgstr "Iniciar o bot {name}?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_call_group"
+msgid "Group call"
+msgstr "Chamada em grupo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+#: client/ui/telegram_calls_pane.py
+msgctxt "telegram_call_history"
+msgid "Telegram calls"
+msgstr "Chamadas do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_call_history_missed"
+msgid "Missed and declined"
+msgstr "Perdidas e recusadas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_calls_pane.py
+msgctxt "telegram_call_history_more"
+msgid "Show more calls"
+msgstr "Mostrar mais chamadas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_calls_list_all"
+msgid "All calls"
+msgstr "Todas as chamadas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_calls_list_answered"
+msgid "Answered calls"
+msgstr "Chamadas atendidas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_calls_list_declined"
+msgid "Declined calls"
+msgstr "Chamadas recusadas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_calls_list_missed"
+msgid "Missed calls"
+msgstr "Chamadas perdidas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_calls_list_ongoing"
+msgid "Ongoing calls"
+msgstr "Chamadas em andamento"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_cancel_reply"
+msgid "Cancel reply"
+msgstr "Cancelar resposta"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_change_api"
+msgid "Change API credentials"
+msgstr "Alterar credenciais da API"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_archived"
+msgid "Chat archived."
+msgstr "Conversa arquivada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_chat_heading"
+msgid "Chat: {name}"
+msgstr "Conversa: {name}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_media"
+msgid "Chat links and media"
+msgstr "Links e mídia da conversa"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_pinned"
+msgid "Chat pinned."
+msgstr "Conversa fixada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_restored"
+msgid "Chat restored from the archive."
+msgstr "Conversa restaurada do arquivo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_chat_search_routes"
+msgid ""
+"With focus on the chat list, typing jumps to chat names. Search chats "
+"filters that list. Search Telegram finds public chats."
+msgstr ""
+"Digitar na lista leva aos nomes das conversas. Buscar conversas filtra a "
+"lista. Buscar no Telegram encontra conversas públicas."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_unpinned"
+msgid "Chat unpinned."
+msgstr "Conversa desafixada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats"
+msgid "Telegram chats"
+msgstr "Conversas do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+msgctxt "telegram_choose_attachment"
+msgid "Choose a file to send"
+msgstr "Escolha um arquivo para enviar"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+msgctxt "telegram_choose_reaction"
+msgid "Choose a reaction"
+msgstr "Escolha uma reação"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_code"
+msgid "Telegram login code"
+msgstr "Código de acesso do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_composer"
+msgid "Telegram message"
+msgstr "Mensagem do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
+msgctxt "telegram_connect"
+msgid "Connect to Telegram"
+msgstr "Conectar ao Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connect_failed"
+msgid "Could not start Telegram."
+msgstr "Não foi possível iniciar o Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connected"
+msgid "Telegram connected."
+msgstr "Telegram conectado."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connecting"
+msgid "Connecting to Telegram…"
+msgstr "Conectando ao Telegram…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connection_error"
+msgid "Telegram connection error."
+msgstr "Erro na conexão com o Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_contact_added"
+msgid "Contact added in Telegram."
+msgstr "Contato adicionado no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
+msgctxt "telegram_continue"
+msgid "Continue"
+msgstr "Continuar"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copied"
+msgid "Copied to the clipboard."
+msgstr "Copiado para a área de transferência."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copy"
+msgid "Copy"
+msgstr "Copiar"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copy_message_link"
+msgid "Copy message link"
+msgstr "Copiar link da mensagem"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copy_name"
+msgid "Copy chat name"
+msgstr "Copiar nome da conversa"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copy_profile_link"
+msgid "Copy public link"
+msgstr "Copiar link público"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copy_username"
+msgid "Copy username"
+msgstr "Copiar nome de usuário"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_credentials_invalid"
+msgid "Enter a valid API ID and hash."
+msgstr "Informe um ID e um hash de API válidos."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_credentials_unavailable"
+msgid "Saved Telegram API credentials could not be opened."
+msgstr "Não foi possível abrir as credenciais salvas da API do Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_message_actions.py
+msgctxt "telegram_delete_confirm"
+msgid "Delete the selected message?"
+msgstr "Excluir a mensagem selecionada?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_message_actions.py
+msgctxt "telegram_delete_prompt"
+msgid "Choose who can still see the message after deletion."
+msgstr "Escolha para quem excluir a mensagem."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_disconnected"
+msgid "Telegram disconnected."
+msgstr "Telegram desconectado."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_document"
+msgid "Document"
+msgstr "Documento"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_download"
+msgid "Save attachment"
+msgstr "Salvar anexo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_download_complete"
+msgid "Attachment saved."
+msgstr "Anexo salvo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_download_started"
+msgid "Downloading attachment…"
+msgstr "Baixando anexo…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_email"
+msgid "Email address"
+msgstr "Endereço de e-mail"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_email_code"
+msgid "Email login code"
+msgstr "Código de acesso por e-mail"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_filter_bots"
+msgid "Bots only"
+msgstr "Somente bots"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_filter_contacts"
+msgid "Contacts only"
+msgstr "Somente contatos"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_filter_online"
+msgid "Online contacts and people"
+msgstr "Pessoas online"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_forum.py
+msgctxt "telegram_forum_topics"
+msgid "Topics"
+msgstr "Tópicos"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_forwarded"
+msgid "Forwarded"
+msgstr "Encaminhada"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_created"
+msgid "Telegram group created."
+msgstr "Grupo do Telegram criado."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_created_some_failed"
+msgid "Group created. Telegram could not add some contacts."
+msgstr "Grupo criado. O Telegram não conseguiu adicionar alguns contatos."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_invite_invalid"
+msgid "Enter a valid Telegram group invite link."
+msgstr "Digite um link válido de convite para um grupo do Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_invite_prompt"
+msgid "Paste the group invite link."
+msgstr "Cole o link de convite para o grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_invite_unsupported"
+msgid "This invite cannot be used in WinZapp."
+msgstr "Este convite não pode ser usado no WinZapp."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_join_pending"
+msgid "Join request sent."
+msgstr "Solicitação para entrar enviada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_joined"
+msgid "Joined the group."
+msgstr "Você entrou no grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_left"
+msgid "Left the group."
+msgstr "Você saiu do grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_group_members"
+msgid "Group members"
+msgstr "Membros do grupo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_members_unavailable"
+msgid "Telegram did not provide the member list."
+msgstr "O Telegram não disponibilizou a lista de membros."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_membership"
+msgid "Join or leave group"
+msgstr "Entrar no grupo ou sair"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_owner"
+msgid "Group owner"
+msgstr "Proprietário do grupo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_search.py
+#, python-brace-format
+msgctxt "telegram_group_search_choice"
+msgid "Open the group {name} to preview it, or join it."
+msgstr "Abrir o grupo {name} para ver ou entrar nele?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_group_search_query"
+msgid "Enter a group name or @username."
+msgstr "Digite o nome do grupo ou o @usuário."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_help_entry"
+msgid "Open Telegram from the Accounts menu."
+msgstr "Abra o Telegram pelo menu Contas."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_history_failed"
+msgid "Could not load messages."
+msgstr "Não foi possível carregar as mensagens."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_individual_help"
+msgid ""
+"Individual shows private chats with people, including Saved Messages. Choose"
+" Bots only for bot chats."
+msgstr ""
+"Individuais mostra conversas privadas com pessoas e as Mensagens salvas. "
+"Escolha Somente bots para ver conversas com bots."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#, python-brace-format
+msgctxt "telegram_join_group_confirm"
+msgid "Join the group {name}?"
+msgstr "Entrar no grupo {name}?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_latest_message"
+msgid "Go to latest message"
+msgstr "Ir para a última mensagem"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_latest_topic_message"
+msgid "Latest message in the most recent topic"
+msgstr "Última mensagem do tópico mais recente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#, python-brace-format
+msgctxt "telegram_leave_group_confirm"
+msgid "Leave the group {name}?"
+msgstr "Sair do grupo {name}?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_loading_messages"
+msgid "Loading messages…"
+msgstr "Carregando mensagens…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_marked_read"
+msgid "Chat marked as read."
+msgstr "Conversa marcada como lida."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_marked_unread"
+msgid "Chat marked as unread."
+msgstr "Conversa marcada como não lida."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_member_add_failed"
+msgid "Telegram could not add this contact."
+msgstr "O Telegram não conseguiu adicionar este contato."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_member_added"
+msgid "Contact added to the group."
+msgstr "Contato adicionado ao grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
+#, python-brace-format
+msgctxt "telegram_members_shown"
+msgid "Members shown: {shown} of {total}"
+msgstr "Participantes exibidos: {shown} de {total}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py
+msgctxt "telegram_message_bot_actions"
+msgid "Bot commands and buttons"
+msgstr "Comandos e botões do bot"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_message_bot_tab_help"
+msgid ""
+"Press Tab from the message list, then Enter on Bot commands and buttons."
+msgstr ""
+"Na lista de mensagens, pressione Tab e depois Enter em Comandos e botões do "
+"bot."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_message_deleted"
+msgid "Message deleted."
+msgstr "Mensagem excluída."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_message_pinned"
+msgid "Message pinned."
+msgstr "Mensagem fixada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_message_sent"
+msgid "Telegram message sent."
+msgstr "Mensagem enviada no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_message_unpinned"
+msgid "Message unpinned."
+msgstr "Mensagem desafixada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_media_browser.py
+msgctxt "telegram_more_media"
+msgid "Load more results"
+msgstr "Carregar mais resultados"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_more_members"
+msgid "Load more members"
+msgstr "Carregar mais membros"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_more_to_search"
+msgid ""
+"No match in the messages checked. Press the shortcut again to continue."
+msgstr ""
+"Nenhuma correspondência nas mensagens verificadas. Pressione o atalho "
+"novamente para continuar."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_more_topics"
+msgid "Load more topics"
+msgstr "Carregar mais tópicos"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_nav"
+msgid "Telegram"
+msgstr "Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_navigation_unavailable"
+msgid "This view is unavailable in Telegram."
+msgstr "Esta visualização não está disponível no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_forum.py
+msgctxt "telegram_new_topic"
+msgid "New topic"
+msgstr "Novo tópico"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_next_call_filter"
+msgid "Next call-list filter"
+msgstr "Próximo filtro da lista de chamadas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_next_forward"
+msgid "Next forwarded message"
+msgstr "Próxima mensagem encaminhada"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_next_media"
+msgid "Next message with a link or attachment"
+msgstr "Próxima mensagem com link ou anexo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_next_sender"
+msgid "Next message from the same sender"
+msgstr "Próxima mensagem do mesmo remetente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_next_topic"
+msgid "Next topic"
+msgstr "Próximo tópico"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_no_destinations"
+msgid "No available Telegram destinations."
+msgstr "Não há conversas de destino disponíveis no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_no_matching_calls_yet"
+msgid "No matching calls in the loaded history"
+msgstr "Nenhuma chamada correspondente no histórico carregado"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_no_messages"
+msgid "No messages in this chat."
+msgstr "Não há mensagens nesta conversa."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_no_reactions"
+msgid "No reactions are available for this message."
+msgstr "Não há reações disponíveis para esta mensagem."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_no_topics"
+msgid "No topics are available."
+msgstr "Não há tópicos disponíveis."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_forum.py
+msgctxt "telegram_older_topics"
+msgid "Show older topics"
+msgstr "Mostrar tópicos mais antigos"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+msgctxt "telegram_open_attachment"
+msgid "Open attachment"
+msgstr "Abrir anexo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_menus.py
+#: client/telegram/panel_group_search.py
+#: client/ui/conversation_panel/chat_menu.py
+msgctxt "telegram_open_chat"
+msgid "Open chat"
+msgstr "Abrir conversa"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+msgctxt "telegram_open_content"
+msgid "Open link or attachment"
+msgstr "Abrir link ou anexo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_open_photo"
+msgid "Open photo"
+msgstr "Abrir foto"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_original_transcript"
+msgid "Original transcript"
+msgstr "Transcrição original"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_other_message"
+msgid "Other message"
+msgstr "Outra mensagem"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_panel_keyboard"
+msgid ""
+"Enter opens the selected chat. Shift+F10 or the Menu key opens the context "
+"menu. Escape in a chat returns to the list."
+msgstr ""
+"Enter abre a conversa selecionada. Shift+F10 ou a tecla Menu abre o menu de "
+"contexto. Esc volta à lista de conversas."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_password"
+msgid "Two-step verification password"
+msgstr "Senha da verificação em duas etapas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_phone"
+msgid "Phone number with country code"
+msgstr "Número de telefone com código do país"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_photo"
+msgid "Photo"
+msgstr "Foto"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_preparing_voice"
+msgid "Preparing the voice message…"
+msgstr "Preparando a mensagem de voz…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_previous_forward"
+msgid "Previous forwarded message"
+msgstr "Mensagem encaminhada anterior"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_previous_media"
+msgid "Previous message with a link or attachment"
+msgstr "Mensagem anterior com link ou anexo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_previous_sender"
+msgid "Previous message from the same sender"
+msgstr "Mensagem anterior do mesmo remetente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_previous_topic"
+msgid "Previous topic"
+msgstr "Tópico anterior"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_profile"
+msgid "Show profile"
+msgstr "Mostrar perfil"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
+msgctxt "telegram_profile_empty"
+msgid "Telegram did not provide profile details."
+msgstr "O Telegram não forneceu os dados do perfil."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_public_link"
+msgid "Public link"
+msgstr "Link público"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_public_search_query"
+msgid "Enter a name or @username."
+msgstr "Digite um nome ou @usuário."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+msgctxt "telegram_react"
+msgid "React"
+msgstr "Reagir"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reaction_added"
+msgid "Reaction added."
+msgstr "Reação adicionada."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reaction_prompt"
+msgid "Enter a reaction emoji."
+msgstr "Digite um emoji de reação."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reactions"
+msgid "Reactions"
+msgstr "Reações"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_received"
+msgid "Received"
+msgstr "Recebida"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reply"
+msgid "Reply"
+msgstr "Responder"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+#: client/telegram/panel_private_actions.py client/ui/telegram_panel.py
+msgctxt "telegram_replying"
+msgid "Replying to a message"
+msgstr "Respondendo a uma mensagem"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_resume_topic"
+msgid "Resume writing in the last topic"
+msgstr "Voltar a escrever no último tópico"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_return_to_reply"
+msgid "Return to the reply"
+msgstr "Voltar à resposta"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_save_attachment"
+msgid "Save Telegram attachment"
+msgstr "Salvar anexo do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_save_to_saved"
+msgid "Save to Saved Messages"
+msgstr "Salvar em Mensagens salvas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_saved_messages"
+msgid "Saved Messages"
+msgstr "Mensagens salvas"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_search_groups"
+msgid "Search public Telegram groups"
+msgstr "Buscar grupos públicos do Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: client/ui/telegram_panel.py
+msgctxt "telegram_search_public"
+msgid "Search Telegram"
+msgstr "Buscar no Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_sender_media"
+msgid "Sender’s links and media"
+msgstr "Links e mídia do remetente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_sender_profile"
+msgid "Show sender profile"
+msgstr "Mostrar perfil do remetente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_sending_message"
+msgid "Sending Telegram message…"
+msgstr "Enviando mensagem no Telegram…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_sent"
+msgid "Sent"
+msgstr "Enviada"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_setup_intro"
+msgid "Enter your Telegram API ID and hash from my.telegram.org to sign in."
+msgstr ""
+"Para entrar, informe o ID e o hash da API do Telegram obtidos em "
+"my.telegram.org."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_share_copy"
+msgid "Send as a copy"
+msgstr "Enviar como cópia"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_share_menu"
+msgid "Share"
+msgstr "Compartilhar"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_share_phone"
+msgid "Share contact with phone number"
+msgstr "Compartilhar contato com número de telefone"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_share_profile"
+msgid "Share public profile link"
+msgstr "Compartilhar link público do perfil"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_shared_contact"
+msgid "Contact"
+msgstr "Contato"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_speed_double"
+msgid "Playback twice as fast, 2×"
+msgstr "Velocidade de reprodução dobrada, 2×"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_speed_normal"
+msgid "Normal playback speed, 1×"
+msgstr "Velocidade normal de reprodução, 1×"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_speed_one_half"
+msgid "Playback one and a half times as fast, 1.5×"
+msgstr "Reprodução a uma vez e meia a velocidade normal, 1,5×"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_stop_recording"
+msgid "Stop recording"
+msgstr "Parar gravação"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_timeline_navigation"
+msgid "Find another message"
+msgstr "Ir para outra mensagem"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_toggle_audio"
+msgid "Pause or resume audio"
+msgstr "Pausar ou retomar o áudio"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
+#, python-brace-format
+msgctxt "telegram_topic_label"
+msgid "Topic {name}"
+msgstr "Tópico {name}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_forum.py
+msgctxt "telegram_topic_name"
+msgid "Topic name"
+msgstr "Nome do tópico"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_name_too_long"
+msgid "Use up to 128 characters for the topic name."
+msgstr "Use até 128 caracteres no nome do tópico."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_forum.py
+#, python-brace-format
+msgctxt "telegram_topic_opened"
+msgid "Topic {name}"
+msgstr "Tópico {name}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_transcribe"
+msgid "Transcribe with Telegram"
+msgstr "Transcrever pelo Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_transcribe_inline"
+msgid "Show transcription in the message line"
+msgstr "Mostrar transcrição na linha da mensagem"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_transcribe_translate"
+msgid "Transcribe and translate"
+msgstr "Transcrever e traduzir"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_transcribing"
+msgid "Telegram is transcribing the voice message."
+msgstr "O Telegram está transcrevendo a mensagem de voz."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_transcription_ready"
+msgid "Telegram transcription ready."
+msgstr "Transcrição do Telegram pronta."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_translation_failed"
+msgid "Telegram could not translate this message."
+msgstr "O Telegram não conseguiu traduzir esta mensagem."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_translation_language_invalid"
+msgid "The selected translation language is unavailable in Telegram."
+msgstr "O idioma de destino selecionado está indisponível no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_translation_timeout"
+msgid "The Telegram translation timed out."
+msgstr "O tempo de espera pela tradução no Telegram terminou."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_translation_unavailable"
+msgid "Translation is currently unavailable in Telegram."
+msgstr "A tradução está indisponível no Telegram no momento."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_directory.py
+#: client/telegram/panel_call_history.py client/telegram/panel_operations.py
+#: client/telegram/presentation.py client/ui/telegram_panel.py
+msgctxt "telegram_unnamed_chat"
+msgid "Unnamed chat"
+msgstr "Conversa sem nome"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_unread_count"
+msgid "Unread: {count}"
+msgstr "Não lidas: {count}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_username"
+msgid "Username"
+msgstr "Nome de usuário"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video"
+msgid "Video"
+msgstr "Vídeo"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_note"
+msgid "Voice message"
+msgstr "Mensagem de voz"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_ready"
+msgid "Voice message ready. Send it or discard it."
+msgstr "Mensagem de voz pronta. Envie ou descarte."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_send_failed"
+msgid "Could not send the voice message. The recording is ready to retry."
+msgstr ""
+"Não foi possível enviar a mensagem de voz. Tente novamente ou descarte a "
+"gravação."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/bookmarks.py
 #, python-brace-format
 msgctxt "temp_bookmark_already_there"
@@ -18014,7 +19168,7 @@ msgctxt "token_save_failed"
 msgid "Failed to save the user token."
 msgstr "Falha ao salvar o token do usuário."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_list.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "total_label"
@@ -19437,7 +20591,7 @@ msgstr ""
 "A transcrição terminou, mas o cofre de conversas trancadas foi fechado, e a "
 "transcrição não foi salva."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #, python-brace-format
 msgctxt "transcription_inline_spoken"
 msgid "Transcription: {text}"
@@ -20630,6 +21784,7 @@ msgstr ""
 "Se não precisar mais delas, apague-as pelo Explorador de Arquivos."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_message_view.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "transcription_view"
 msgid "View transcription"
@@ -21026,6 +22181,7 @@ msgstr ""
 "para tradução?"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 msgctxt "translation_message"
 msgid "Translate message"
@@ -21192,9 +22348,12 @@ msgid "WhatsApp disconnected"
 msgstr "desconectado do WhatsApp"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chats.py
+#: client/telegram/panel_message_actions.py
 #: client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/conversation_navigation.py
 #: client/ui/conversation_panel/message_actions.py client/ui/conversations.py
+#: client/ui/telegram_panel.py
 msgctxt "type_message"
 msgid "Ty&pe a message to"
 msgstr "&Digite uma mensagem para"
@@ -21662,6 +22821,7 @@ msgid "&Custom word"
 msgstr "&Palavra personalizada"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/contacts.py
+#: client/telegram/presentation.py
 msgctxt "ui_self_reference_eu"
 msgid "Me"
 msgstr "Eu"
@@ -21930,7 +23090,6 @@ msgstr "Participante sem nome"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/archived_panel.py
-#: client/ui/conversation_panel/chat_menu.py
 msgctxt "unpin_chat"
 msgid "&Unpin chat"
 msgstr "&Desafixar conversa"
@@ -21971,7 +23130,7 @@ msgid "unread messages"
 msgstr "mensagens não lidas"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py
+#: client/core/notification_manager.py client/telegram/presentation.py
 #: client/ui/conversation_panel/unread_separator.py
 #, python-brace-format
 msgctxt "unread_sep_plural"
@@ -21979,7 +23138,7 @@ msgid "{count} unread messages"
 msgstr "{count} mensagens não lidas"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py
+#: client/core/notification_manager.py client/telegram/presentation.py
 #: client/ui/conversation_panel/unread_separator.py
 msgctxt "unread_sep_singular"
 msgid "1 unread message"

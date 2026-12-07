@@ -8,7 +8,36 @@ available here.
 from ui.shortcut_bindings import make_shortcut_table
 import wx
 from core.conversation_view import ARCHIVED, MAIN
-from main_window.content_panels import hide_side_panels
+from main_window.content_panels import ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND, hide_side_panels
+
+
+def _route_telegram_navigation(window, shortcut_id):
+    if COMBINED_CHATS_COMMAND.active(window):
+        if shortcut_id in ACCOUNT_NAVIGATION_SHORTCUTS:
+            window.output(window.i18n.t("combined_chats_account_views_help"), interrupt=True)
+            return True
+        combined = window.combined_chats_panel
+        row = combined.selected()
+        if row is None:
+            window.output(window.i18n.t("combined_chats_empty"))
+            return True
+        if shortcut_id in ("main.ID_ALT_2", "main.ID_ALT_3", "navigation.messages"):
+            combined.open(row, navigation=shortcut_id)
+            return True
+        if row.key.account_id != window.account_id:
+            window.output(window.i18n.t("combined_chats_remote_menu"))
+            return True
+        if row.key.provider == "whatsapp":
+            return False
+        if shortcut_id == "main.ID_ALT_T":
+            panel = combined.sources.telegram
+            if panel is not None:
+                panel._speak_telegram_presence(view="shared_chats")
+            return True
+        return False
+    telegram = getattr(window, "telegram_panel", None)
+    return bool(telegram is not None and telegram.IsShownOnScreen()
+                and telegram.run_navigation_shortcut(shortcut_id))
 
 
 class ShortcutsMixin:
@@ -106,18 +135,24 @@ class ShortcutsMixin:
         """Alt+8: the Communities panel, from anywhere in the window (it is
         also a row of the navigation list, and a button of New
         conversation)."""
+        if _route_telegram_navigation(self, "main.ID_COMMUNITIES"):
+            return
         from main_window.content_panels import show_communities
         show_communities(self)
 
     def _on_global_channels(self, event=None):
         """Alt+9: the Channels panel, from anywhere in the window (also a
         row of the navigation list)."""
+        if _route_telegram_navigation(self, "main.ID_CHANNELS"):
+            return
         from main_window.content_panels import show_channels
         show_channels(self)
 
     def _on_global_starred(self, event=None):
         """Alt+0: the starred messages of every chat, from anywhere in the
         window (also a row of the navigation list)."""
+        if _route_telegram_navigation(self, "main.ID_STARRED"):
+            return
         from ui.dialogs.starred_messages import show_starred_messages
         show_starred_messages(self, self)
 
@@ -143,6 +178,8 @@ class ShortcutsMixin:
 
     def _on_global_alt2(self, event):
         """Alt+2: jump to last message regardless of which panel has focus."""
+        if _route_telegram_navigation(self, "main.ID_ALT_2"):
+            return
         cp = getattr(self, "conversations_panel", None)
         if cp is not None and cp.conversation is not None:
             self._ensure_conversations_panel_visible()
@@ -150,6 +187,8 @@ class ShortcutsMixin:
 
     def _on_global_alt3(self, event):
         """Alt+3: jump to unread separator regardless of which panel has focus."""
+        if _route_telegram_navigation(self, "main.ID_ALT_3"):
+            return
         cp = getattr(self, "conversations_panel", None)
         if cp is not None and cp.conversation is not None:
             self._ensure_conversations_panel_visible()
@@ -159,6 +198,8 @@ class ShortcutsMixin:
         """Alt+M from a panel that has no messages label of its own (the
         archived list): bring the open conversation forward and focus its
         messages list, like _on_global_alt2 does for the last message."""
+        if _route_telegram_navigation(self, "navigation.messages"):
+            return
         cp = getattr(self, "conversations_panel", None)
         if cp is not None and cp.conversation is not None:
             self._ensure_conversations_panel_visible()
@@ -264,7 +305,7 @@ class ShortcutsMixin:
             self.status_panel.refresh_labels()
         if hasattr(self, "calls_panel"):
             self.calls_panel.refresh_labels()
-        for name in ("contacts_panel", "communities_panel", "channels_panel"):
+        for name in ("contacts_panel", "communities_panel", "channels_panel", "telegram_panel", "combined_chats_panel"):
             panel = getattr(self, name, None)
             if panel is not None:
                 panel.refresh_labels()
@@ -300,6 +341,15 @@ class ShortcutsMixin:
         refresh_shortcuts(self)
 
     def on_alt_1(self, event):
+        from main_window.combined_chats import return_to_combined_chats
+
+        if return_to_combined_chats(self):
+            return
+        if _route_telegram_navigation(self, "main.ID_ALT_1"):
+            return
+        self._show_whatsapp_chats()
+
+    def _show_whatsapp_chats(self):
         self.lock_chat_vault(silent=True, show_conversations=False)
         # Brings the main chat list back (a conversation opened from the
         # archived or locked list had hidden it), hides any conversation that
@@ -308,11 +358,15 @@ class ShortcutsMixin:
         self.conversations_panel.show_chat_panel(MAIN)
 
     def on_alt_4(self, event):
+        if _route_telegram_navigation(self, "main.ID_ALT_4"):
+            return
         self.lock_chat_vault(silent=True, show_conversations=False)
         if hasattr(self, "archived_conversations_panel"):
             self.conversations_panel.show_chat_panel(ARCHIVED)
 
     def on_alt_5(self, event):
+        if _route_telegram_navigation(self, "main.ID_ALT_5"):
+            return
         self.lock_chat_vault(silent=True, show_conversations=False)
         # A conversation left open (archived or not) while switching to
         # Status kept sending typing/recording presence updates for it in
@@ -334,6 +388,8 @@ class ShortcutsMixin:
 
     def on_alt_6(self, event):
         """Alt+6: the Calls tab (calls_panel.py), same switch as Alt+5."""
+        if _route_telegram_navigation(self, "main.ID_ALT_6"):
+            return
         self.lock_chat_vault(silent=True, show_conversations=False)
         if self.conversations_panel.conversation is not None:
             self.conversations_panel.close_conversation_for_panel_switch()
@@ -354,6 +410,8 @@ class ShortcutsMixin:
         vault that was never set up (vault.configured is False) does
         nothing, silently -- this shortcut cannot itself reveal that a
         vault exists to someone who doesn't already know the PIN."""
+        if _route_telegram_navigation(self, "main.ID_ALT_7"):
+            return
         self.show_locked_chats_panel()
 
     def output(self, text, interrupt=False):
@@ -367,6 +425,9 @@ class ShortcutsMixin:
         (returns False) whenever no recording is in progress."""
         if not self.settings.get("speech_content", {}).get("silence_while_recording", False):
             return False
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None and telegram.recording_speech_is_muted():
+            return True
         cp = getattr(self, "conversations_panel", None)
         # Mixed capture intentionally includes screen-reader speech and must
         # also announce device failures while the partial take stays open.

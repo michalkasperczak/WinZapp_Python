@@ -221,9 +221,10 @@
     <a href="#copii-jurnale" class="nav-link">16. Copii de siguranță și jurnale</a>
     <a href="#mac" class="nav-link">17. WinZapp pe Mac</a>
     <a href="#stocare" class="nav-link">18. Manager de stocare</a>
-    <a href="#comenzi-rapide" class="nav-link">19. Comenzi rapide de la tastatură</a>
-    <a href="#depanare" class="nav-link">20. Depanare</a>
-    <a href="#jurnal" class="nav-link">21. Jurnalul actualizărilor ghidului</a>
+    <a href="#telegram" class="nav-link">19. Telegram</a>
+    <a href="#comenzi-rapide" class="nav-link">20. Comenzi rapide de la tastatură</a>
+    <a href="#depanare" class="nav-link">21. Depanare</a>
+    <a href="#jurnal" class="nav-link">22. Jurnalul actualizărilor ghidului</a>
   </div>
 </nav>
 
@@ -254,6 +255,7 @@
         <li><a href="#copii-jurnale">Copii de siguranță și jurnale</a></li>
         <li><a href="#mac">WinZapp pe Mac</a></li>
         <li><a href="#stocare">Manager de stocare</a></li>
+        <li><a href="#telegram">Telegram</a></li>
         <li><a href="#comenzi-rapide">Comenzi rapide de la tastatură</a></li>
         <li><a href="#depanare">Depanare</a></li>
         <li><a href="#jurnal">Jurnalul actualizărilor ghidului</a></li>
@@ -945,6 +947,14 @@
 <p>În Conturi &gt; Gestionați conturile, caseta "Conectează toate conturile la pornirea WinZapp" face ca WinZapp să deschidă în fundal toate celelalte conturi asociate la fiecare pornire. Este dezactivată implicit și se aplică întregii instalări, nu unui singur cont.</p>
 <p>Ștergerea unui cont (Conturi &gt; Gestionați conturile, butonul Șterge) elimină tot ce îi aparține: mesaje, fișiere media, setări, profilul browserului care păstrează autentificarea WhatsApp și copiile de siguranță ale acelui profil. Ce nu poate fi eliminat imediat este finalizat la următoarea pornire a WinZapp. Când contul este singurul, poate fi șters și el: WinZapp cere confirmare (Nu este implicit), se închide, iar următoarea pornire este o primă rulare.</p>
 
+<h3 id="all-conversations">Toate conversațiile</h3>
+<p>Ctrl+Alt+0 deschide lista comună pentru WhatsApp și Telegram. Fiecare rând indică numele conversației și serviciul. Dacă există mai multe conturi, indică și numele contului. Ctrl+F filtrează lista. Meniul contextual folosește contul conversației selectate.</p>
+<p>Lista comună răspunde la schimbările din conversații și actualizează fiecare rând vizibil când este necesar.</p>
+<p>În mod implicit, Ctrl+Shift+F1 până la Ctrl+Shift+F10 deschid conversații rapide, iar Ctrl+Shift+0 până la Ctrl+Shift+9 elimină marcaje din lista de mesaje WhatsApp. Comenzile pentru conversații rapide folosesc contul și serviciul conversației selectate. Pentru o conversație rapidă din altă fereastră, comută mai întâi la contul său.</p>
+<p>Conversațiile fixate apar în partea de sus și își păstrează ordinea în fiecare cont. Alt+2 și Alt+3 deschid conversația selectată la ultimul mesaj sau la mesajele necitite. Alt+4 până la Alt+9 și Alt+0 funcționează după selectarea unui cont. Ctrl+P fixează sau anulează fixarea conversației selectate în contul său. Pentru a deschide o vizualizare precum stările sau istoricul apelurilor, selectează mai întâi un cont din meniul Conturi.</p>
+<p>Conversațiile conturilor deschise în această fereastră includ un fragment din ultimul mesaj.</p>
+<p>Tastați litere pentru a sări după nume. Enter deschide conversația. Shift+F10 deschide meniul. Alt+1 revine la listă.</p>
+
 <h3>Sincronizare</h3>
 <ul>
   <li><strong>F5</strong> șterge și descarcă din nou toate conversațiile (cere confirmare, cu Nu ca valoare implicită și "Nu mai afișați").</li>
@@ -1119,8 +1129,35 @@
 
   </section>
 
+  <section id="telegram" class="wiki-section" aria-labelledby="h-telegram">
+    <h2 id="h-telegram">📨 19. Telegram</h2>
+<h3>Lista conversațiilor Telegram</h3>
+<p>Alege Telegram din meniul Conturi. F1 deschide ajutorul pentru tastatură.</p>
+<p>Alt+1 revine la lista conversațiilor. Alt+2 merge la ultimul mesaj din conversația selectată. Alt+3 merge la mesajele necitite din conversație. Alt+0 deschide Mesaje salvate.</p>
+<p>Ctrl+N deschide lista de contacte cu o opțiune de căutare în Telegram. Ctrl+F caută în lista curentă de conversații.</p>
+<p>În lista conversațiilor, Alt+Shift+F deschide filtrele. De la Alt+Shift+1 la Alt+Shift+7 se aleg în ordine filtrele următoare — Toate, Necitit, Grupuri, Individuale, Doar contacte, Persoane online, Doar boți.</p>
+<p>Individuale afișează conversațiile private cu persoane și Mesajele salvate. Alegeți Doar boți pentru conversațiile cu boți.</p>
+<h3>Chaturi rapide</h3>
+<p>Pentru a atribui o conversație rapidă, selecteaz-o sau deschide-o și apasă Ctrl+Alt+Shift cu o tastă de la F1 la F10. În aceeași sesiune Telegram, apasă Ctrl+Shift cu aceeași tastă funcțională pentru a o deschide. WhatsApp are propriile atribuiri. F10 corespunde numărului zero.</p>
+<h3>Mesaje și apeluri Telegram</h3>
+<p>În meniul contextual al conversațiilor, Partajează oferă linkul profilului sau contactul când acestea sunt disponibile.</p>
+<p>În lista mesajelor, Shift+Enter traduce textul selectat în limba aleasă în WinZapp. Alt+Shift+T deschide transcrierea unui mesaj vocal sau video într-o fereastră. Alt+Shift+N o arată pe rândul mesajului. Telegram indică dacă transcrierea este disponibilă.</p>
+<p>În lista mesajelor, Ctrl+săgeată sus și Ctrl+săgeată jos merg la mesajul anterior sau următor al aceluiași expeditor. Într-o conversație privată, parcurg mesajele tale sau ale celeilalte persoane în funcție de rândul selectat.</p>
+<p>Alt+6 deschide istoricul apelurilor Telegram în fereastra principală. Ctrl+Tab și Ctrl+Shift+Tab schimbă filtrul, Alt+L mută focalizarea pe listă, iar F5 o reîncarcă. Opțiunea Arată mai multe apeluri încarcă intrări mai vechi. Enter deschide conversația apelului selectat. Din meniul contextual poți vedea profilul, adăuga un contact disponibil sau copia datele de profil. Alt+1 revine la lista conversațiilor.</p>
+<p>Alege Membrii grupului din meniul contextual al grupului. Focalizarea începe pe primul membru. Tab merge la câmpul de căutare, iar Enter deschide profilul membrului selectat.</p>
+<p>La deschiderea unei conversații cu subiecte, focalizarea pornește din lista de subiecte. Folosește săgețile pentru selecție, Enter pentru deschidere și Tab pentru căutare. Ctrl+PageUp și Ctrl+PageDown trec la subiectul vecin, inclusiv din câmpul de mesaj.</p>
+<p>Într-o conversație deschisă cu subiecte, Ctrl+Alt+PageDown deschide lista și din câmpul de redactare a mesajului.</p>
+<p>Shift+Enter traduce un mesaj prin Telegram. Alege Transcrie și traduce din meniul contextual al unui mesaj vocal sau al unei note video acceptate pentru a citi traducerea și transcrierea originală.</p>
+
+<p id="telegram-attachment-save">Ctrl+Shift+S salvează atașamentele Telegram cu numele inițial, dacă este disponibil. Formatul fișierului se păstrează.</p>
+<p>Ctrl+V pe o conversație din WhatsApp, Telegram sau lista comună lipește textul în câmpul de mesaj ca ciornă. Dacă acel cont e în altă fereastră, treci mai întâi la el.</p>
+<p>În Telegram, Enter deschide fotografia, iar Spațiu redă sau întrerupe sunetul. Subiectele cu activitate recentă sunt la final. Alt+2 deschide ultimul mesaj din subiectul cel mai recent. Din conversația botului, scurtătura pentru câmpul de mesaj revine la ultimul subiect în care ai scris în sesiunea curentă. Pentru a crea unul, alege Subiect nou și confirmă numele, dacă ai permisiunea.</p>
+<p>În lista de mesaje a botului, Tab duce la Comenzile și butoanele botului când sunt disponibile. Enter deschide lista. Comenzile text și răspunsurile pregătite sunt inserate ca ciorne. Butoanele cu o acțiune proprie o declanșează la selectare.</p>
+
+  </section>
+
   <section id="comenzi-rapide" class="wiki-section" aria-labelledby="h-comenzi-rapide">
-    <h2 id="h-comenzi-rapide">⌨️ 19. Comenzi rapide de la tastatură</h2>
+    <h2 id="h-comenzi-rapide">⌨️ 20. Comenzi rapide de la tastatură</h2>
 <div class="callout info">
   <div class="callout-title">ℹ️ Listă generată din cod</div>
   Tabelele de mai jos sunt generate automat din catalogul de comenzi rapide al WinZapp și arată tastele din fabrică. Apar și în program, la F1 sau Ajutor &gt; Comenzi rapide de la tastatură. Orice tastă poate fi schimbată în fila Comenzi rapide de la tastatură din Setări.
@@ -1156,6 +1193,7 @@
 <tr><td class="field-name">Ctrl+Alt+Shift+B</td><td>Descărcați media</td></tr>
 <tr><td class="field-name">Ctrl+Alt+Shift+O</td><td>Modul offline</td></tr>
 <tr><td class="field-name">Ctrl+Shift+K</td><td>Închideți și ascundeți seiful conversațiilor blocate</td></tr>
+<tr><td class="field-name">Ctrl+Alt+0</td><td>Toate conversațiile</td></tr>
 <tr><td class="field-name">Ctrl+Alt+1 a 9</td><td>Comutați la contul asociat care se potrivește</td></tr>
 <tr><td class="field-name">Ctrl+F4</td><td>Închideți contul curent, păstrând celelalte deschise</td></tr>
 <tr><td class="field-name">Ctrl+0 a 9</td><td>Marcați mesajul focalizat sau treceți la un marcaj existent</td></tr>
@@ -1176,6 +1214,7 @@
 <tr><th>Comandă rapidă</th><th>Acțiune</th></tr>
 <tr><td class="field-name">Alt+M</td><td>Mesaje</td></tr>
 <tr><td class="field-name">Ctrl+F</td><td>Căutați conversații</td></tr>
+<tr><td class="field-name">Ctrl+V</td><td>Lipește text în conversația selectată</td></tr>
 <tr><td class="field-name">Ctrl+N</td><td>Conversație nouă</td></tr>
 <tr><td class="field-name">Delete</td><td>Ștergeți conversația</td></tr>
 <tr><td class="field-name">Alt+Shift+C</td><td>Copiați numărul de telefon</td></tr>
@@ -1478,6 +1517,34 @@
 <tr><th>Comandă rapidă</th><th>Acțiune</th></tr>
 <tr><td class="field-name">F5</td><td>Citiți din nou administratorii și urmăritorii</td></tr>
 </table>
+<h3>Mesaje și apeluri Telegram</h3>
+<table class="field-table">
+<tr><th>Comandă rapidă</th><th>Acțiune</th></tr>
+<tr><td class="field-name">Săgeată stânga</td><td>Accesați mesajul citat</td></tr>
+<tr><td class="field-name">Săgeată dreapta</td><td>Înapoi la răspuns</td></tr>
+<tr><td class="field-name">Ctrl+Enter</td><td>Deschide linkul sau atașamentul</td></tr>
+<tr><td class="field-name">Ctrl+O</td><td>Alătură-te grupului sau părăsește-l</td></tr>
+<tr><td class="field-name">Ctrl+Alt+Page Down</td><td>Subiecte</td></tr>
+<tr><td class="field-name">Ctrl+Page Up</td><td>Subiectul anterior</td></tr>
+<tr><td class="field-name">Ctrl+Page Down</td><td>Subiectul următor</td></tr>
+<tr><td class="field-name">Alt+Săgeată sus</td><td>Mesajul anterior cu link sau atașament</td></tr>
+<tr><td class="field-name">Alt+Săgeată jos</td><td>Mesajul următor cu link sau atașament</td></tr>
+<tr><td class="field-name">Ctrl+Săgeată sus</td><td>Mesajul anterior de la același expeditor</td></tr>
+<tr><td class="field-name">Ctrl+Săgeată jos</td><td>Mesajul următor de la același expeditor</td></tr>
+<tr><td class="field-name">Alt+Săgeată stânga</td><td>Mesajul redirecționat anterior</td></tr>
+<tr><td class="field-name">Alt+Săgeată dreapta</td><td>Mesajul redirecționat următor</td></tr>
+</table>
+<h3>Lista conversațiilor Telegram</h3>
+<table class="field-table">
+<tr><th>Comandă rapidă</th><th>Acțiune</th></tr>
+<tr><td class="field-name">Alt+Shift+1</td><td>Toate</td></tr>
+<tr><td class="field-name">Alt+Shift+2</td><td>Necitit</td></tr>
+<tr><td class="field-name">Alt+Shift+3</td><td>Grupuri</td></tr>
+<tr><td class="field-name">Alt+Shift+4</td><td>Individuale</td></tr>
+<tr><td class="field-name">Alt+Shift+5</td><td>Doar contacte</td></tr>
+<tr><td class="field-name">Alt+Shift+6</td><td>Persoane online</td></tr>
+<tr><td class="field-name">Alt+Shift+7</td><td>Doar boți</td></tr>
+</table>
 <h3>Comenzi fără tastă atribuită</h3>
 <p>Aceste comenzi există în fila Comenzi rapide de la tastatură din Setări, dar vin fără tastă. Alege acolo una dacă vrei să le folosești.</p>
 <table class="field-table">
@@ -1508,7 +1575,7 @@
   </section>
 
   <section id="depanare" class="wiki-section" aria-labelledby="h-depanare">
-    <h2 id="h-depanare">🧰 20. Depanare</h2>
+    <h2 id="h-depanare">🧰 21. Depanare</h2>
 <table class="field-table">
   <tr><th>Situație</th><th>Ce să faci</th></tr>
   <tr><td>WinZapp îți cere să asociezi din nou</td><td>Asociază cu număr sau cod QR. Conversațiile tale sunt șterse doar dacă te conectezi cu alt număr. Dacă s-a întâmplat fără motiv, păstrează <code>log.log</code> și <code>shutdown_audit.log</code> înainte de a-l deschide din nou.</td></tr>
@@ -1530,11 +1597,18 @@
   </section>
 
   <section id="jurnal" class="wiki-section" aria-labelledby="h-jurnal">
-    <h2 id="h-jurnal">📝 21. Jurnalul actualizărilor ghidului</h2>
+    <h2 id="h-jurnal">📝 22. Jurnalul actualizărilor ghidului</h2>
 <p>Limba arabă este acum disponibilă în Setări > General > Limbă, cu texte în arabă în programul de instalare și dezinstalare pentru Windows.</p>
 <p class="lead">Fiecare alfa nou care aduce funcții este adăugat în ghid. Această listă arată până la ce alfa este complet ghidul și ce a intrat în fiecare rundă.</p>
 <table class="field-table">
   <tr><th>Alfa</th><th>Ce a intrat în ghid</th></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+V pe o conversație din WhatsApp, Telegram sau lista comună lipește textul în câmpul de mesaj ca ciornă. Dacă acel cont e în altă fereastră, treci mai întâi la el. În Telegram, Enter deschide fotografia, iar Spațiu redă sau întrerupe sunetul. Subiectele cu activitate recentă sunt la final. Alt+2 deschide ultimul mesaj din subiectul cel mai recent. Din conversația botului, scurtătura pentru câmpul de mesaj revine la ultimul subiect în care ai scris în sesiunea curentă. Pentru a crea unul, alege Subiect nou și confirmă numele, dacă ai permisiunea. În lista de mesaje a botului, Tab duce la Comenzile și butoanele botului când sunt disponibile. Enter deschide lista. Comenzile text și răspunsurile pregătite sunt inserate ca ciorne. Butoanele cu o acțiune proprie o declanșează la selectare.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Lista comună răspunde la schimbările din conversații și actualizează fiecare rând vizibil când este necesar.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Fiecare rând indică numele conversației și serviciul. Dacă există mai multe conturi, indică și numele contului. La prima deschidere, lista comună primește focalizarea în timp ce Telegram se conectează. Comenzile pentru conversații rapide folosesc contul și serviciul conversației selectate. Pentru o conversație rapidă din altă fereastră, comută mai întâi la contul său.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Conversațiile fixate apar în partea de sus și își păstrează ordinea în fiecare cont. Pentru a deschide o vizualizare precum stările sau istoricul apelurilor, selectează mai întâi un cont din meniul Conturi.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Conversațiile conturilor deschise în această fereastră includ un fragment din ultimul mesaj.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Lista comună de conversații răspunde mai repede. În Telegram, Individuale afișează persoane și Mesajele salvate, iar Doar boți afișează conversațiile cu boți.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+Alt+0 deschide lista comună pentru WhatsApp și Telegram. Fiecare rând indică numele conversației și serviciul. Dacă există mai multe conturi, indică și numele contului. Ctrl+F filtrează lista. Meniul contextual folosește contul conversației selectate. Ctrl+Shift+S salvează atașamentele Telegram cu numele inițial, dacă este disponibil. Formatul fișierului se păstrează.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Mesaje trimise: cu motorul Neonize, mesajele pe care le trimiteai puteau dispărea din conversație la redeschiderea WinZapp, pentru că nu se salva nicio copie a lor. Acum fiecare mesaj trimis este salvat imediat ce trimiterea este confirmată.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Apeluri de grup Neonize: sunetul fiecărei persoane are propria redare cu NetEQ; un pachet audio pierdut este recuperat din copia pe care unele telefoane o trimit în următorul.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Mesaje fixate: fereastra „Mesaje fixate” are meniul contextual și comenzile rapide ale listei de mesaje; „Anulați fixarea selecției” și Ctrl+Shift+P cu mesaje selectate; opțiunea „Anunțați câte mesaje sunt fixate la deschiderea unei conversații”.</td></tr>

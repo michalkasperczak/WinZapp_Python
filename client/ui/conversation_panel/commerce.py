@@ -18,17 +18,17 @@ class CommercePanelMixin:
         jid = chat.get("remoteJid", "")
         if mw.is_seller_chat(jid):
             item = menu.Append(wx.ID_ANY, f"{i18n.t('commerce_catalog_menu')}\tAlt+Shift+B")
-            self.Bind(wx.EVT_MENU, lambda e, c=chat: self._show_catalog(c), item)
+            menu.Bind(wx.EVT_MENU, lambda e, c=chat: self._show_catalog(c), item)
         account = mw.commerce_account()
         if account is None or not account.business:
             return
         tools = wx.Menu()
         create = tools.Append(wx.ID_ANY, f"{i18n.t('commerce_create_order_menu')}\tCtrl+Shift+N")
-        self.Bind(wx.EVT_MENU, lambda e, c=chat: self._show_order_create(c), create)
+        tools.Bind(wx.EVT_MENU, lambda e, c=chat: self._show_order_create(c), create)
         if account.cart_enabled is not None:
             carts = tools.AppendCheckItem(wx.ID_ANY, i18n.t("commerce_cart_setting_menu"))
             carts.Check(account.cart_enabled)
-            self.Bind(wx.EVT_MENU, lambda e: mw.toggle_cart_enabled(), carts)
+            tools.Bind(wx.EVT_MENU, lambda e: mw.toggle_cart_enabled(), carts)
         menu.AppendSubMenu(tools, i18n.t("commerce_business_tools"))
 
     # -- shortcuts: the same rules as the menu, said when they do not apply --

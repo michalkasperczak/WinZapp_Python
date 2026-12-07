@@ -6,7 +6,48 @@ import wx
 
 from core.conversation_view import ARCHIVED, MAIN
 from core.quick_chats import slots_from_settings
+from telegram.panel_quick_chats import quick_chat_key
 from ui.shortcut_bindings import matches
+
+
+def _route_telegram_quick_chat(window, shortcut_id):
+    panel = getattr(window, "telegram_panel", None)
+    return bool(panel is not None and panel.IsShownOnScreen() and panel.run_navigation_shortcut(shortcut_id))
+
+
+def _route_combined_quick_chat(window, digit, *, assign):
+    combined = getattr(window, "combined_chats_panel", None)
+    if combined is None or not combined.IsShownOnScreen():
+        return False
+    row = combined.selected()
+    if row is None or row.key.account_id != window.account_id:
+        window.output(window.i18n.t("quick_chat_unavailable").format(digit=digit), interrupt=True)
+        return True
+    if row.key.provider == "whatsapp":
+        if not assign:
+            # A permitted shortcut continues through the current WhatsApp
+            # account's usual route, including support for archived chats.
+            return not combined.can_show()
+        chat = combined.sources.whatsapp_chat(row.key)
+        if chat is None:
+            window.output(window.i18n.t("quick_chat_no_focus"), interrupt=True)
+        else:
+            window._assign_quick_chat(digit, chat)
+        return True
+    telegram = combined.sources.telegram
+    chat = combined.sources.telegram_chat(row.key)
+    if chat is None:
+        window.output(window.i18n.t("quick_chat_unavailable").format(digit=digit), interrupt=True)
+    elif assign:
+        telegram._assign_telegram_quick_chat(digit, chat)
+    elif quick_chat_key(window.settings, row.key.account_id, digit) is None:
+        window.output(window.i18n.t("quick_chat_empty").format(digit=digit), interrupt=True)
+    elif combined.can_show():
+        from main_window.content_panels import TELEGRAM_COMMAND
+
+        TELEGRAM_COMMAND.execute(window)
+        telegram._open_telegram_quick_chat(digit)
+    return True
 
 
 class QuickChatsMixin:
@@ -36,6 +77,10 @@ class QuickChatsMixin:
 
     def _assign_quick_chat(self, digit: int, chat=None):
         if chat is None:
+            if _route_combined_quick_chat(self, digit, assign=True):
+                return
+            if _route_telegram_quick_chat(self, f"main.quick_chat_assign[{digit}]"):
+                return
             chat = self._quick_chat_under_focus()
         jid = chat.get("remoteJid", "") if isinstance(chat, dict) else ""
         if not jid:
@@ -54,6 +99,10 @@ class QuickChatsMixin:
                     interrupt=True)
 
     def _open_quick_chat(self, digit: int):
+        if _route_combined_quick_chat(self, digit, assign=False):
+            return
+        if _route_telegram_quick_chat(self, f"main.quick_chat_open[{digit}]"):
+            return
         jid = slots_from_settings(self.settings).get(str(digit))
         if jid is None:
             self.output(self.i18n.t("quick_chat_empty").format(digit=digit),

@@ -878,6 +878,17 @@ def pyinstaller_compile():
     cmd += ["--collect-all", "onnxruntime"]
 
     cmd += ["--paths", CLIENT_DIR]
+    telegram_config = os.environ.get("WINZAPP_TELEGRAM_APP_CONFIG")
+    if telegram_config:
+        tdjson = os.environ.get("WINZAPP_TDJSON_DLL") or os.path.join(
+            CLIENT_DIR, "telegram", "native", "tdjson.dll"
+        )
+        if os.path.basename(telegram_config) != "application.json" or not os.path.isfile(telegram_config):
+            raise SystemExit("WINZAPP_TELEGRAM_APP_CONFIG must point to a readable application.json")
+        if os.path.basename(tdjson) != "tdjson.dll" or not os.path.isfile(tdjson):
+            raise SystemExit("WINZAPP_TDJSON_DLL must point to a readable tdjson.dll")
+        cmd += ["--add-binary", f"{tdjson};telegram/native"]
+        cmd += ["--add-data", f"{telegram_config};telegram"]
 
     # In onefile mode, embed external resources as --add-data / --add-binary
     if ONEFILE:

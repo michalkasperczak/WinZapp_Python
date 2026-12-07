@@ -1,0 +1,429 @@
+"""One set of actions for Telegram controls, shortcuts, menus and help."""
+
+from __future__ import annotations
+
+import wx
+
+from core.keyboard_shortcuts import SECTION, binding_for
+from core.shortcut_catalog import SHORTCUTS
+from ui.shortcut_bindings import event_chord, make_shortcut_table
+from ui.shortcut_names import shortcut_name
+
+from .list_rows import focus_row, focused_index
+from .panel_action_catalog import Action, TelegramActionCatalogMixin
+from .panel_message_actions import copy_allowed, message_identity
+from .panel_operations import accepts
+from .panel_quick_chats import TelegramQuickChatsMixin
+
+
+MESSAGE_ROW_BUTTONS = ("bot_buttons", "open_content", "speed")
+
+_WINZAPP_BINDINGS = {}
+for _shortcut in SHORTCUTS:
+    _WINZAPP_BINDINGS.setdefault(_shortcut.id, _shortcut)
+
+_UNAVAILABLE_NAV = frozenset(("main.ID_ALT_5", "main.ID_ALT_7",
+                              "main.ID_COMMUNITIES", "main.ID_CHANNELS"))
+
+
+def telegram_chord(event):
+    mod, key = event_chord(event)
+    if mod == wx.ACCEL_ALT:
+        # A Windows char hook can report an OEM virtual key for Alt+punctuation.
+        key = {0xBC: ord(","), 0xBE: ord(".")}.get(key, key)
+    return mod, key
+
+
+class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin):
+    def _bind_message_accelerators(self):
+        entries = []
+        for action in self._actions("messages"):
+            if not action.native:
+                continue
+            shortcut, = (_WINZAPP_BINDINGS[key] for key in action.keys)
+            command = wx.NewIdRef()
+            setattr(self, shortcut.command, command)
+            self.messages_pane.Bind(wx.EVT_MENU, lambda event, name=action.name: self._run_action("messages", name),
+                                    id=int(command))
+            entries.append((shortcut.mod, shortcut.key, command))
+        self.messages_pane.SetAcceleratorTable(make_shortcut_table(self, "messages", entries, self.messages_pane))
+
+    def _navigation_actions(self, view=None):
+        opened = self._current_chat is not None
+        selected = self._selected_chat() if view == "chats" else None
+        jumpable = bool(selected) if view == "chats" else opened
+        forum = bool(selected and selected.is_forum and not self._voice_pending())
+        compose = (selected.can_send if forum else opened and accepts(self._current_chat, "messageText"))
+        return (
+            Action("chats", "conversations", "_focus_chats", keys=("main.ID_ALT_1",), context=False),
+            Action("latest", "telegram_latest_topic_message" if forum else "telegram_latest_message",
+                   "_jump_chat_history", jumpable, ("main.ID_ALT_2",), context=forum,
+                   args=("_focus_latest_message",)),
+            Action("unread", "unread_messages", "_jump_chat_history", jumpable,
+                   ("main.ID_ALT_3",), context=False, args=("_focus_unread_messages",)),
+            Action("archive", "archived_chats", "_focus_archive", bool(self._service),
+                   ("main.ID_ALT_4",), context=False),
+            Action("calls", "telegram_call_history", "_open_telegram_call_history",
+                   getattr(self._service, "authorization_state", None) == "authorizationStateReady",
+                   ("main.ID_ALT_6",), context=False),
+            Action("presence", "shortcut_alt_t_label", "_speak_telegram_presence", bool(self._service),
+                   ("main.ID_ALT_T",), context=False),
+            Action("saved_messages", "telegram_saved_messages", "_open_saved_messages", bool(self._service),
+                   ("main.ID_STARRED",), context=False),
+            Action("messages", "messages", "_focus_messages", opened, ("navigation.messages",), context=False),
+            Action("compose", "telegram_resume_topic" if forum else "type_message",
+                   "_focus_chat_composer" if forum else "_focus_composer", compose,
+                   ("messages.ID_ALT_FOCUS_FIELD",), context=forum),
+            *self._telegram_quick_chat_actions(view),
+        )
+
+    def _actions(self, view: str) -> tuple[Action, ...]:
+        if view == "shared_chats":
+            return self._chat_actions(view)
+        navigation = self._navigation_actions(view)
+        if view == "chats":
+            return (*self._chat_actions(), *navigation)
+        if view == "calls":
+            return (*self._call_actions(), *navigation)
+        selected = self._selected_message()
+        can_send = bool(self._service and self._current_chat and accepts(self._current_chat, "messageText"))
+        can_voice = bool(self._service and self._current_chat and accepts(self._current_chat, "messageVoiceNote"))
+        can_document = bool(self._service and self._current_chat and accepts(self._current_chat, "messageDocument"))
+        voice_state = self._voice_state
+        recording = voice_state in ("recording", "paused")
+        playback = self._playback
+        seeking = playback is not None and getattr(playback, "stream", None) is not None
+        properties = self._properties_for(selected) or {}
+        can_copy = copy_allowed(self._current_chat, selected, properties)
+        can_reply = bool(can_send and selected and selected.can_reply and properties.get("can_be_replied", True))
+        return (
+            Action("send_text", "send_message", "_on_send_text", can_send, ("composer.send",), composer_only=True),
+            Action("newline", "shortcut_newline", "_insert_composer_newline", can_send,
+                   ("composer.newline",), composer_only=True),
+            Action("paste_message_text", "shortcut_paste", "_paste_message_list_text",
+                   can_send and not self._voice_pending(), ("message_list.paste",), list_only=True),
+            Action("reply", "telegram_reply", "_on_reply", can_reply,
+                   ("messages.ID_ALT_R",), button=True),
+            Action("cancel_reply", "telegram_cancel_reply", "_cancel_reply", self._reply_to is not None),
+            Action("react", "telegram_react", "_on_react", bool(selected and self._service and not self._reaction_pending),
+                   ("messages.ID_CTRL_SHIFT_R",), button=True),
+            *self._selected_message_actions(selected, properties),
+            Action("attach", "add_attachment", "_on_attach", can_document,
+                   ("messages.ID_CTRL_SHIFT_A",), button=True),
+            Action("download", "save_as", "_on_download", bool(
+                self._service and can_copy and selected.file_id and self._pending_file_id is None),
+                   ("messages.ID_CTRL_SHIFT_S",), button=True),
+            Action("play", "play_voice_message_menu", "_play_selected",
+                   self._can_play_selected() and not self._voice_pending(), ("message_list.play",),
+                   button=True, list_only=True),
+            Action("toggle_audio", "telegram_toggle_audio", "toggle_telegram_playback", playback is not None,
+                   ("main.ID_CTRL_ALT_SHIFT_P",)),
+            Action("speed", self._speed_label(), "_cycle_speed", self._speed_available(), button=True, context=False),
+            Action("speed_down", "shortcut_alt_comma_label", "_decrease_speed", self._speed_available(),
+                   ("messages.ID_ALT_COMMA",), context=False, native=True),
+            Action("speed_up", "shortcut_alt_period_label", "_increase_speed", self._speed_available(),
+                   ("messages.ID_ALT_PERIOD",), context=False, native=True),
+            Action("seek_back", "shortcut_shift_left_label", "_seek_back", seeking,
+                   ("message_list.seek_back",), list_only=True),
+            Action("seek_forward", "shortcut_shift_right_label", "_seek_forward", seeking,
+                   ("message_list.seek_forward",), list_only=True),
+            Action("seek_back_minute", "shortcut_shift_pageup_label", "_seek_back_minute", seeking,
+                   ("message_list.seek_back_minute",), list_only=True),
+            Action("seek_forward_minute", "shortcut_shift_pagedown_label", "_seek_forward_minute", seeking,
+                   ("message_list.seek_forward_minute",), list_only=True),
+            Action("record", "telegram_stop_recording" if recording else "record_voice_message",
+                   "_voice_record_or_stop", bool(can_voice and self._voice_available()
+                                                 and (voice_state == "idle" or recording)),
+                   ("messages.ID_CTRL_R",) if voice_state == "idle" else (), button=True),
+            Action("pause_voice", "resume_recording" if voice_state == "paused" else "pause_recording",
+                   "_toggle_voice_pause", recording, ("messages.ID_CTRL_SHIFT_P",), button=True),
+            Action("send_voice", "send_voice_message", "_voice_send_command",
+                   bool(can_voice and (voice_state == "ready" or recording)), ("messages.ID_CTRL_R",), button=True),
+            Action("discard_voice", "discard_voice_message", "_discard_voice",
+                   recording or voice_state in ("opening", "processing", "ready"),
+                   ("messages.ID_CTRL_SHIFT_D",), button=True),
+            Action("back", "telegram_back", "_on_back", self._current_chat is not None and not self._voice_pending(),
+                   ("messages.ID_ESC", "messages.CTRL_W"), button=True),
+            *navigation,
+        )
+
+    def run_navigation_shortcut(self, shortcut_id):
+        if shortcut_id in _UNAVAILABLE_NAV:
+            self.main_window.output(self.i18n.t("telegram_navigation_unavailable"), interrupt=True)
+            return True
+        for action in self._navigation_actions():
+            if shortcut_id in action.keys:
+                getattr(self, action.handler)(*action.args)
+                return True
+        return False
+
+    def overridden_navigation_shortcuts(self):
+        return _UNAVAILABLE_NAV.union(*(action.keys for action in self._navigation_actions()))
+
+    def _run_action(self, view: str, name: str):
+        for action in self._actions(view):
+            if action.name == name and action.enabled:
+                getattr(self, action.handler)(*action.args)
+                return
+
+    def _action_label(self, action: Action) -> str:
+        label = self.i18n.t(action.label).replace("&", "")
+        if action.label.startswith("shortcut_") and ": " in label:
+            return label.split(": ", 1)[1]
+        return label
+
+    def _action_bindings(self, action):
+        overrides = self.main_window.settings.get(SECTION, {})
+        return tuple(chord for key in action.keys if (chord := binding_for(
+            _WINZAPP_BINDINGS[key], overrides, self.i18n.t)) is not None)
+
+    def _action_label_with_shortcut(self, action):
+        label = self._action_label(action)
+        names = self._action_shortcut_names(action)
+        if action.name in ("play", "open", "preview_photo"):
+            names.append(self.i18n.t("shortcut_key_enter"))
+        return f"{label} ({', '.join(names)})" if names else label
+
+    def _action_shortcut_names(self, action):
+        return [shortcut_name(chord, self.i18n) for chord in self._action_bindings(action)]
+
+    def _find_action_for_key(self, view, chord, *, in_composer=False, in_message_list=False,
+                             in_chat_list=False, in_call_list=False):
+        for action in self._actions(view):
+            if not action.enabled or (action.list_only and not (in_message_list or in_call_list)):
+                continue
+            if action.chat_list_only and not in_chat_list:
+                continue
+            if action.composer_only and not in_composer:
+                continue
+            if chord in self._action_bindings(action):
+                if action.name == "back" and chord == (0, wx.WXK_ESCAPE) and in_composer and self._reply_to is not None:
+                    return "cancel_reply"
+                return action.name
+        return None
+
+    def _command_view(self, focus):
+        if self.auth_pane.IsShown():
+            return "auth"
+        if self.calls_pane.IsShown():
+            return "calls"
+        if self.messages_pane.IsShown() and focus not in (self.chats_list, self.chat_search, self.public_search_button):
+            return "messages"
+        return "chats"
+
+    def _telegram_key(self, event):
+        focus = wx.Window.FindFocus()
+        chord = telegram_chord(event)
+        view = self._command_view(focus)
+        if chord == (2, wx.WXK_F1) or (chord == (0, wx.WXK_F1) and not hasattr(self.main_window, "on_f1")):
+            self.show_telegram_help(view)
+            return
+        if view != "auth":
+            if view == "calls" and chord == (0, wx.WXK_ESCAPE):
+                return
+            if (view == "chats" and chord == (0, wx.WXK_ESCAPE)
+                    and self.main_window.settings.get("user_interface", {}).get("escape_clears_filters", True)
+                    and self._clear_chat_filters()):
+                return
+            for action in self._navigation_actions(view):
+                if chord in self._action_bindings(action):
+                    getattr(self, action.handler)(*action.args)
+                    return
+            if (name := self._find_action_for_key(view, chord, in_composer=focus is self.composer,
+                                                 in_message_list=focus is self.messages_list,
+                                                 in_chat_list=focus is self.chats_list,
+                                                 in_call_list=view == "calls" and focus is self.calls_pane.current_list())):
+                if name not in ("send_text", "newline"):
+                    self._run_action(view, name)
+                    return
+            if view != "calls" and self._start_typing(focus, event, chord[0]):
+                return
+        event.Skip()
+
+    def _insert_composer_newline(self):
+        self.composer.WriteText("\n")
+
+    def _composer_key(self, event):
+        chord = event_chord(event)
+        name = self._find_action_for_key("messages", chord, in_composer=True)
+        if name in ("send_text", "newline"):
+            self._run_action("messages", name)
+        elif (chord[1] == wx.WXK_RETURN
+              and "composer.send" in self.main_window.settings.get(SECTION, {})):
+            self._insert_composer_newline()
+        else:
+            event.Skip()
+
+    def _refresh_action_buttons(self):
+        layout_changed = False
+        for action in self._actions("messages"):
+            button = self._action_buttons.get(action.name)
+            if button is not None:
+                label = self._action_label(action)
+                if button.GetLabel() != label:
+                    button.SetLabel(label)
+                shown = None
+                if action.name == "speed":
+                    shown = self._speed_button_visible()
+                elif action.name in ("open_content", "bot_buttons"):
+                    shown = action.enabled
+                if shown is not None and button.IsShown() != shown:
+                    if button.HasFocus() and not shown:
+                        self.messages_list.SetFocus()
+                    button.Show(shown)
+                    layout_changed = True
+                if button.IsEnabled() != action.enabled:
+                    button.Enable(action.enabled)
+        if layout_changed:
+            self.messages_pane.Layout()
+
+    def _list_key(self, view, event):
+        key = event.GetKeyCode()
+        if key == wx.WXK_WINDOWS_MENU or (key == wx.WXK_F10 and event.ShiftDown()):
+            self._show_action_menu(view)
+            return
+        if view == "messages":
+            chord = event_chord(event)
+            if (chord[0] == 0 and chord[1] in (wx.WXK_UP, wx.WXK_PAGEUP)
+                    and focused_index(self.messages_list) <= 0 and self._load_older_history(step_back=True)):
+                return
+            if (chord[0] == 0 and chord[1] in (wx.WXK_DOWN, wx.WXK_PAGEDOWN)
+                    and focused_index(self.messages_list) >= self.messages_list.GetItemCount() - 1
+                    and self._load_newer_history(step_forward=True)):
+                return
+            for action in self._actions(view):
+                if action.list_only and action.enabled and chord in self._action_bindings(action):
+                    self._run_action(view, action.name)
+                    return
+        if view == "calls" and key in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            # The char hook handles the effective binding. Suppress the list's
+            # implicit activation if Enter was reassigned in Settings.
+            name = self._find_action_for_key(view, event_chord(event), in_call_list=True)
+            if name is not None:
+                self._run_action(view, name)
+            return
+        event.Skip()
+
+    def _on_activate_message(self, event):
+        if wx.GetApp() is not None and wx.GetKeyState(wx.WXK_CONTROL):
+            return
+        index = event.GetIndex()
+        message = self._message_at(index)
+        if self._can_play_message(message) and not self._voice_pending():
+            self._play_message(message)
+        elif self._can_preview_photo(message):
+            self._preview_photo(message)
+
+    def _on_context_menu(self, view, event):
+        control = self._list_for_view(view)
+        position = event.GetPosition()
+        if position != wx.DefaultPosition and hasattr(control, "HitTest"):
+            hit = control.HitTest(control.ScreenToClient(position))
+            index = hit[0] if isinstance(hit, tuple) else hit
+            if index < 0:
+                return
+            focus_row(control, index)
+        self._show_action_menu(view)
+
+    def _context_target(self, view):
+        if view == "chats":
+            chat = self._selected_chat()
+            return chat.key if chat else None
+        if view == "calls":
+            return message_identity(self._selected_call())
+        return message_identity(self._selected_message())
+
+    def _list_for_view(self, view):
+        if view == "chats":
+            return self.chats_list
+        if view == "calls":
+            return self.calls_pane.current_list()
+        return self.messages_list
+
+    def _show_action_menu(self, view, *, resolve=True):
+        control = self._list_for_view(view)
+        target = self._context_target(view)
+        if view == "messages" and resolve:
+            selected = self._selected_message()
+            if selected and self._properties_for(selected) is None:
+                future = self._request_message_properties(selected)
+                if future is not None:
+                    token = self._context_waiter = object()
+
+                    def open_if_selected():
+                        if self.IsBeingDeleted() or self._context_waiter is not token:
+                            return
+                        self._context_waiter = None
+                        if self._selection_is("messages", *target) and control.HasFocus():
+                            self._show_action_menu(view, resolve=False)
+
+                    wx.CallLater(700, open_if_selected)
+                    future.add_done_callback(lambda _: wx.CallAfter(open_if_selected))
+                    return
+        actions = tuple(action for action in self._actions(view)
+                        if action.enabled and action.context and not action.composer_only)
+        if not actions:
+            return
+        selection = self._popup_actions(control, actions)
+        if selection and target == self._context_target(view):
+            self._run_action(view, selection[0])
+        elif control.IsShownOnScreen() and not control.HasFocus():
+            control.SetFocus()
+
+    def _popup_actions(self, control, actions):
+        selection = []
+        menu = wx.Menu()
+        submenus = {}
+        try:
+            for action in actions:
+                container = menu
+                if action.submenu:
+                    if action.submenu not in submenus:
+                        submenu = wx.Menu()
+                        menu.AppendSubMenu(submenu, self.i18n.t(action.submenu))
+                        submenus[action.submenu] = submenu
+                    container = submenus[action.submenu]
+                item = container.Append(wx.ID_ANY, self._action_label_with_shortcut(action))
+                container.Bind(wx.EVT_MENU, lambda event, name=action.name: selection.append(name), item)
+            control.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+        return selection
+
+    def telegram_help_lines(self, view=None):
+        if view is None:
+            if self.auth_pane.IsShown():
+                return self.telegram_help_lines("auth")
+            views = ("chats", "calls", "messages") if self._current_chat is not None else ("chats", "calls")
+            return list(dict.fromkeys(line for item in views for line in self.telegram_help_lines(item)))
+        if view == "auth":
+            label = self.auth_label.GetLabel()
+            return [label or self.status.GetLabel()]
+        lines = [self.i18n.t("telegram_panel_keyboard")] if view == "chats" else []
+        if view == "chats":
+            lines.append(self.i18n.t("telegram_chat_search_routes"))
+            lines.append(self.i18n.t("telegram_individual_help"))
+        if view == "calls":
+            lines.append(self.i18n.t("telegram_call_history"))
+        actions = tuple(action for action in self._actions(view) if action.enabled)
+        lines.extend(self._action_label_with_shortcut(action) for action in actions)
+        if any(action.name == "bot_buttons" for action in actions):
+            lines.append(self.i18n.t("telegram_message_bot_tab_help"))
+        return lines
+
+    def show_telegram_help(self, view=None):
+        lines = self.telegram_help_lines(view)
+        window = self.main_window
+        if getattr(window, "_account_hotkey_slots", None) is not None:
+            from main_window.content_panels import COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND
+            from ui.shortcut_bindings import popup_item_label
+
+            lines.append(TELEGRAM_COMMAND.help_label(window))
+            if COMBINED_CHATS_COMMAND.available(window):
+                lines.append(COMBINED_CHATS_COMMAND.help_label(window))
+            active_slot = next((slot for slot, account in window._account_hotkey_slots.items()
+                                if account == window.account_id), None)
+            if active_slot is not None:
+                label = popup_item_label(window, "WhatsApp", f"main.account[{active_slot}]")
+                lines.append(label.replace("\t", "  "))
+        wx.MessageBox("\n".join(lines), self.i18n.t("telegram_nav"), wx.OK, self)

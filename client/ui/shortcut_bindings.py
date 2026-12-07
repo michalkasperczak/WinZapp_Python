@@ -230,6 +230,7 @@ MENU_COMMANDS = {
 def navigation_shortcut_label(window, row, label):
     """Replace the shipped suffix without altering the translated row/count."""
     import re
+    from main_window.content_panels import ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND
     from ui.shortcut_names import shortcut_name
     shortcut_id = {'conversations': 'main.ID_ALT_1', 'archived': 'main.ID_ALT_4',
                    'locked': 'main.ID_ALT_7', 'status': 'main.ID_ALT_5',
@@ -239,16 +240,22 @@ def navigation_shortcut_label(window, row, label):
     if shortcut_id is None:
         return label     # a row with no shortcut (Contacts)
     overrides = getattr(window, 'settings', {}).get(SECTION, {})
-    if shortcut_id not in overrides:
+    shared = COMBINED_CHATS_COMMAND.active(window)
+    if shared and shortcut_id in ACCOUNT_NAVIGATION_SHORTCUTS:
+        return re.sub(r'\s*alt\+[0-9]\s*$', '', label, flags=re.I) + ' (WhatsApp)'
+    shared_list = shared and row == 'conversations'
+    if shortcut_id not in overrides and not shared_list:
         return label
     shortcut = next(s for s in SHORTCUTS if s.id == shortcut_id)
     binding = binding_for(shortcut, overrides, window.i18n.t)
     name = shortcut_name(binding, window.i18n) if binding is not None else ''
-    if row == 'settings':
+    if shared_list:
+        text = window.i18n.t(COMBINED_CHATS_COMMAND.label_key)
+    elif row == 'settings':
         suffix = window.i18n.t('settings_shortcut')
         text = label[:-len(suffix)].rstrip() if suffix and label.endswith(suffix) else label
     else:
-        text = re.sub(r'\s*alt\+[1-8]\s*$', '', label, flags=re.I)
+        text = re.sub(r'\s*alt\+[0-9]\s*$', '', label, flags=re.I)
     return text + (' ' + name if name else '')
 
 
@@ -280,6 +287,18 @@ def refresh_menu_shortcuts(window):
             binding = binding_for(by_id[shortcut_id], window.settings.get(SECTION, {}), window.i18n.t)
             name = shortcut_name(binding, None)
             item.SetItemLabel(item.GetItemLabel().split('\t', 1)[0] + ('\t' + name if name else ''))
+    telegram_id = getattr(window, '_ID_TELEGRAM', None)
+    telegram_item = menubar.FindItemById(int(telegram_id)) if telegram_id is not None else None
+    if telegram_item is not None:
+        from main_window.content_panels import TELEGRAM_COMMAND
+
+        telegram_item.SetItemLabel(TELEGRAM_COMMAND.menu_label(window))
+    combined_id = getattr(window, '_ID_COMBINED_CHATS', None)
+    combined_item = menubar.FindItemById(int(combined_id)) if combined_id is not None else None
+    if combined_item is not None:
+        from main_window.content_panels import COMBINED_CHATS_COMMAND
+
+        combined_item.SetItemLabel(COMBINED_CHATS_COMMAND.menu_label(window))
 
 
 def popup_label_chord(label):

@@ -112,7 +112,7 @@ class TranslationActionsMixin:
         enabled = self._automatic_translation_enabled(jid, config)
         label = "translation_auto_off" if enabled else "translation_auto_on"
         item = menu.Append(wx.ID_ANY, self.main_window.i18n.t(label))
-        self.Bind(wx.EVT_MENU, lambda event: self._toggle_translation_chat(jid, config), item)
+        menu.Bind(wx.EVT_MENU, lambda event: self._toggle_translation_chat(jid, config), item)
 
     def _toggle_translation_chat(self, jid, config):
         mw = self.main_window

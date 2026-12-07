@@ -31,7 +31,9 @@ class _Shown:
 def _window(open_conversation=None):
     mw = types.SimpleNamespace(
         status_panel=_Shown(True), calls_panel=_Shown(), communities_panel=_Shown(),
-        channels_panel=_Shown(), contacts_panel=_Shown(), archived_conversations_panel=_Shown(True),
+        channels_panel=_Shown(), contacts_panel=_Shown(), telegram_panel=_Shown(),
+        combined_chats_panel=_Shown(),
+        archived_conversations_panel=_Shown(True),
         locked_conversations_panel=_Shown(), lock_chat_vault=Mock(),
         content_panel=types.SimpleNamespace(Layout=Mock()),
         _channel_opened_from_window="1@newsletter")
@@ -45,17 +47,24 @@ def _window(open_conversation=None):
 def test_every_side_panel_is_hidden_but_the_one_kept():
     mw, _closed = _window()
     mw.channels_panel.shown = True
+    mw.telegram_panel.shown = True
+    mw.telegram_panel.on_hide = Mock()
+    mw.combined_chats_panel.shown = True
+    mw.combined_chats_panel.on_hide = Mock()
     content_panels.hide_side_panels(mw, keep=mw.calls_panel)
-    assert [p.shown for p in content_panels.side_panels(mw)] == [False] * 5
+    mw.telegram_panel.on_hide.assert_called_once_with()
+    mw.combined_chats_panel.on_hide.assert_called_once_with()
+    assert [p.shown for p in content_panels.side_panels(mw)] == [False] * 7
     assert [name for name in content_panels.SIDE_PANELS] == [
-        "status_panel", "calls_panel", "communities_panel", "channels_panel", "contacts_panel"]
+        "status_panel", "calls_panel", "communities_panel", "channels_panel",
+        "contacts_panel", "telegram_panel", "combined_chats_panel"]
 
 
 def test_alt_8_shows_communities_alone_and_closes_the_conversation():
     mw, closed = _window(open_conversation={"remoteJid": "1@newsletter"})
     panel = content_panels.show_communities(mw)
     assert panel is mw.communities_panel and panel.shown and panel.on_show.called
-    others = [mw.status_panel, mw.calls_panel, mw.channels_panel,
+    others = [mw.status_panel, mw.calls_panel, mw.channels_panel, mw.telegram_panel,
               mw.archived_conversations_panel, mw.locked_conversations_panel]
     assert not any(p.shown for p in others)
     mw.conversations_panel.Hide.assert_called_once()
@@ -70,6 +79,16 @@ def test_alt_9_shows_channels_on_the_channel_coming_back():
     content_panels.show_channels(mw, keep="1@newsletter")
     mw.channels_panel.on_show.assert_called_once_with(keep="1@newsletter")
     assert closed == [] and mw._channel_opened_from_window == "1@newsletter"
+
+
+def test_telegram_shows_alone_and_closes_whatsapp_conversation():
+    mw, closed = _window(open_conversation={"remoteJid": "1@c.us"})
+    panel = content_panels.TELEGRAM_COMMAND.execute(mw)
+    assert panel is mw.telegram_panel and panel.shown and panel.on_show.called
+    assert closed == [1]
+    assert not any(other.shown for other in (mw.status_panel, mw.calls_panel,
+                                           mw.communities_panel, mw.channels_panel,
+                                           mw.contacts_panel))
 
 
 def test_a_window_without_the_panel_does_nothing():

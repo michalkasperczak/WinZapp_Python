@@ -46,6 +46,13 @@ from main_window.message_rules import is_countable_message
 from main_window.content_panels import hide_side_panels
 
 
+def _invalidate_combined_preview(window, chat_jid):
+    combined = getattr(window, "combined_chats_panel", None)
+    if combined is not None:
+        combined.sources.previews.forget_whatsapp(chat_jid)
+        combined.schedule_refresh()
+
+
 def _start_debounce_timer(delay_ms, callback, on_failure=None):
     """Start a wx.CallLater from whichever thread asked for it.
 
@@ -488,6 +495,9 @@ class ChatListMixin:
         self.conversations_panel._all_chat_names = main_names
         self.conversations_panel.chats_list = main_chats
         self.conversations_panel.chat_names = main_names
+        combined = getattr(self, "combined_chats_panel", None)
+        if combined is not None:
+            combined.directory_changed()
 
         if hasattr(self, "archived_conversations_panel"):
             self.archived_conversations_panel._all_chats_list = arch_chats
@@ -1576,6 +1586,7 @@ class ChatListMixin:
         instead of _compute_chat_lists() re-resolving names and timestamps for
         every chat in the account.
         """
+        _invalidate_combined_preview(self, chat_jid)
         panel = getattr(self, "conversations_panel", None)
         if panel is None:
             return False
@@ -1689,6 +1700,9 @@ class ChatListMixin:
         chat_jid = chat.get("remoteJid", "")
         unread = effective_unread_count(chat)
         preview = self._last_msg_preview(chat)
+        combined = getattr(self, "combined_chats_panel", None)
+        if combined is not None:
+            combined.sources.previews.remember_whatsapp(chat, preview)
         text = name_with_unread(marked_chat_name(self, chat, name), unread, self.i18n,
                                 unread_position(self.settings))
         if preview:
@@ -1745,6 +1759,7 @@ class ChatListMixin:
         out of the current view, the list may be mid-rebuild, or the chat may
         not be rendered at all.
         """
+        _invalidate_combined_preview(self, chat_jid)
         panel = getattr(self, "conversations_panel", None)
         if panel is None:
             return False

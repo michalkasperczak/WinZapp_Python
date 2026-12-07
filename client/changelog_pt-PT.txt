@@ -1,5 +1,19 @@
 V3.0.1.0
 
+- Ctrl+V numa linha da lista de conversas do WhatsApp, do Telegram ou da lista partilhada cola o texto no campo de mensagem como rascunho. Para uma conta noutra janela, mude primeiro para essa conta. No Telegram, Enter abre a pré-visualização de fotografias e Espaço reproduz ou pausa o áudio. Os tópicos com atividade recente ficam no fim da lista. Alt+2 abre a última mensagem do tópico mais recente. O atalho do campo de mensagem na conversa do bot retoma o último tópico em que escreveu nesta sessão. Para criar um tópico, escolha Novo tópico e confirme o nome, se tiver permissão. Na mensagem do bot, Tab leva ao botão Comandos e botões do bot, quando disponível. Enter abre a lista. Os comandos de texto e as respostas prontas entram como rascunho. Os botões com uma ação própria executam-na quando selecionados.
+
+- A lista partilhada acompanha as alterações nas conversas e atualiza cada linha visível quando necessário.
+
+- Cada linha indica o nome da conversa e o serviço. Com várias contas, indica também o nome da conta. Na primeira abertura, a lista partilhada recebe o foco enquanto o Telegram se liga. Os atalhos das conversas rápidas usam a conta e o serviço da conversa selecionada. Para usar uma conversa rápida de outra janela, mude primeiro para a respetiva conta.
+
+- As conversas afixadas aparecem no topo e mantêm a ordem em cada conta. Para abrir uma vista como os estados ou o histórico de chamadas, selecione primeiro uma conta no menu Contas.
+
+- As conversas das contas abertas nesta janela incluem uma pré-visualização da última mensagem.
+
+- A lista partilhada de conversas responde mais depressa. No Telegram, Individuais mostra pessoas e Mensagens guardadas e Só bots mostra conversas com bots.
+
+- Ctrl+Alt+0 abre a lista partilhada de WhatsApp e Telegram. Cada linha indica o nome da conversa e o serviço. Com várias contas, indica também o nome da conta. Ctrl+F filtra a lista. O menu de contexto usa a conta da conversa seleccionada. Ctrl+Shift+S guarda os anexos do Telegram com o nome original, quando disponível. O formato do ficheiro é mantido.
+
 Esta versão traz correções sobre a 3.0.0.0.
 
 CORREÇÕES

@@ -91,7 +91,8 @@ def binding_for(shortcut, overrides, translate):
 
 _MAIN_SCOPES = {'main', 'chats', 'archived', 'locked', 'messages',
                 'message_list', 'composer', 'search', 'chat_selection', 'status', 'calls',
-                'status_list', 'status_reply', 'links', 'mention', 'navigation', 'autocomplete'}
+                'status_list', 'status_reply', 'links', 'mention', 'navigation', 'autocomplete', 'telegram_list',
+                'telegram_chats'}
 
 
 def scopes_overlap(left, right):
@@ -101,6 +102,10 @@ def scopes_overlap(left, right):
         return True
     if 'main' in (left, right):
         return left in _MAIN_SCOPES and right in _MAIN_SCOPES
+    if 'telegram_chats' in (left, right):
+        return ({left, right} - {'telegram_chats'}) <= {'chats', 'archived', 'navigation'}
+    if 'telegram_list' in (left, right):
+        return {left, right} <= {'telegram_list', 'messages', 'message_list', 'navigation'}
     # The conversations table is the parent of the open conversation pane.
     if 'chats' in (left, right):
         return {left, right} <= {'chats', 'messages', 'message_list', 'composer', 'search', 'chat_selection', 'links', 'mention', 'autocomplete'}

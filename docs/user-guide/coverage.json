@@ -4,6 +4,13 @@
   "commit": "4b8a5c6a",
   "data": "14/10/2026",
   "itens": {
+    "ebe0556daa84": "Ctrl+V em uma conversa da lista do WhatsApp, do Telegram ou da lista compartilha",
+    "04fe2df19812": "A lista compartilhada acompanha as mudanças nas conversas e atualiza cada linha ",
+    "7f1a5aff8068": "Cada linha indica o nome da conversa e o serviço. Com várias contas, também indi",
+    "95ab0b3f5a31": "As conversas fixadas aparecem no topo e mantêm a ordem em cada conta. Para abrir",
+    "0b6c2d75972d": "As conversas das contas abertas nesta janela incluem uma prévia da última mensag",
+    "71f381501983": "A lista compartilhada de conversas responde mais rápido. No Telegram, Individuai",
+    "950e96f47554": "Ctrl+Alt+0 abre a lista compartilhada de WhatsApp e Telegram. Cada linha indica ",
     "6c098365c410": "Encaminhar: a janela de encaminhamento não tinha limite de destinos, e Ctrl+Shif"
   }
 }

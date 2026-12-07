@@ -5,7 +5,8 @@ the ConversationsPanel instance, so every attribute set in
 ConversationsPanel.__init__/init_UI is available here.
 """
 
-from ui.shortcut_bindings import command_key_event
+from ui.clipboard_text import read_clipboard_text
+from ui.shortcut_bindings import command_key_event, matches
 import wx
 from ui.conversation_panel.chat_list_selection import ChatListSelectionMixin
 
@@ -21,6 +22,11 @@ class ChatSelectionMixin(ChatListSelectionMixin):
         Ctrl+Shift+Space) are ChatListSelectionMixin's, shared with the
         archived and locked lists. Opening a conversation stayed on Enter /
         double-click. Ctrl+P pins/unpins, Ctrl+Shift+Q archives/unarchives."""
+        if matches(self, event, "chats.paste_text"):
+            index = self.conversations_list.GetFocusedItem()
+            if 0 <= index < len(self.chats_list):
+                self._paste_chat_clipboard(self.chats_list[index])
+            return
         event = command_key_event(self, 'chats', event)
         event = command_key_event(self, 'chat_selection', event)
         key   = event.GetKeyCode()
@@ -58,6 +64,29 @@ class ChatSelectionMixin(ChatListSelectionMixin):
                         self._on_menu_archive(jid)
         else:
             event.Skip()
+
+    def _can_paste_chat_text(self, chat):
+        jid = chat.get("remoteJid", "")
+        window = self.main_window
+        return bool(jid and not window.is_chat_locked(jid)
+                    and not (self._recording_starting or self._is_recording or self._recorded_audio_temp_path)
+                    and not self._attachment_panel.IsShown()
+                    and (not jid.endswith("@newsletter") or self._channel_admin(jid))
+                    and (not jid.endswith("@g.us") or not window._is_group_send_restricted(chat)))
+
+    def _paste_chat_clipboard(self, chat):
+        if self._can_paste_chat_text(chat) and (text := read_clipboard_text()):
+            self._paste_chat_text(chat, text)
+
+    def _paste_chat_text(self, chat, text):
+        if not self._can_paste_chat_text(chat):
+            return
+        self.navigate_to_conversation(chat, take_focus=False)
+        field = self.message_field
+        if (self.conversation and self.conversation.get("remoteJid") == chat["remoteJid"]
+                and field.IsShownOnScreen() and field.IsEnabled() and field.IsEditable()):
+            field.SetFocus()
+            field.WriteText(text)
 
     def _selected_chat_from_list(self):
         selected = self.conversations_list.GetFirstSelected()
@@ -155,10 +184,8 @@ class ChatSelectionMixin(ChatListSelectionMixin):
         jid = chat.get("remoteJid", "")
         if not jid:
             return
-        if self.main_window.is_chat_pinned(jid):
-            self._on_menu_unpin(jid)
-        else:
-            self._on_menu_pin(jid)
+        _, execute = self._chat_pin_action(jid)
+        execute(jid)
 
     def _on_accel_bulk_archive_chats(self, event):
         """Ctrl+Alt+Shift+A: archive every selected conversation."""

@@ -22,6 +22,7 @@ from core.utils import (
     search_normalization_mode,
 )
 from window_title import format_window_title
+from main_window.content_panels import COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND
 from main_window.backlog_flood import held_status
 from core.profile_recovery import profile_is_local
 from core.unread_badge import counts_toward_badge
@@ -77,6 +78,8 @@ class WindowChromeMixin:
         """Create the menu bar with Arquivo, Sincronização and Ajuda menus."""
         self._ID_MARK_ALL_READ = wx.NewIdRef()
         self._ID_SETTINGS      = wx.NewIdRef()
+        self._ID_TELEGRAM = wx.NewIdRef()
+        self._ID_COMBINED_CHATS = wx.NewIdRef()
         self._ID_WA_SETTINGS   = wx.NewIdRef()
         self._ID_EXPORT_SETTINGS = wx.NewIdRef()
         self._ID_IMPORT_SETTINGS = wx.NewIdRef()
@@ -183,7 +186,6 @@ class WindowChromeMixin:
                 for wid, action in self._accounts_menu_id_map.items():
                     self.Bind(wx.EVT_MENU,
                               lambda e, a=action: self._on_accounts_menu(a), id=int(wid))
-                menubar.Append(accounts_menu, self.i18n.t("acc_menu_title"))
                 # Ctrl+Alt+1..9 → switch to the n-th paired account. Menu-label
                 # accelerators alone don't fire reliably here: focused child
                 # panels (conversation list, message field, …) install their own
@@ -194,6 +196,15 @@ class WindowChromeMixin:
                     slot: acc["id"] for slot, acc in
                     account_ui.accelerator_slots(account_ui.switchable_accounts(self.registry.list()))
                 }
+                telegram_item = TELEGRAM_COMMAND.add_accounts_item(
+                    self, accounts_menu, self._ID_TELEGRAM)
+                if telegram_item is not None:
+                    self.Bind(wx.EVT_MENU, self._on_menu_telegram, id=self._ID_TELEGRAM)
+                combined_item = COMBINED_CHATS_COMMAND.add_accounts_item(
+                    self, accounts_menu, self._ID_COMBINED_CHATS)
+                if combined_item is not None:
+                    self.Bind(wx.EVT_MENU, self._on_menu_combined_chats, id=self._ID_COMBINED_CHATS)
+                menubar.Append(accounts_menu, self.i18n.t("acc_menu_title"))
                 # Remember what the menu was built from, so focus-gain can tell
                 # whether a live registry change made it stale (see
                 # _refresh_accounts_menu_if_stale).
@@ -289,6 +300,30 @@ class WindowChromeMixin:
         self.Bind(wx.EVT_MENU, self._on_about,         id=self._ID_ABOUT)
         self.Bind(wx.EVT_MENU, self._on_open_help_guide, id=self._ID_HELP_GUIDE)
 
+    def _on_menu_telegram(self, _event):
+        combined = getattr(self, "combined_chats_panel", None)
+        if combined is not None:
+            combined.opened_row = None
+        panel = TELEGRAM_COMMAND.execute(self)
+        if combined is not None and panel is not None:
+            panel._refresh_chat_heading()
+
+    def _on_menu_combined_chats(self, _event):
+        from main_window.combined_chats import open_combined_chats
+
+        open_combined_chats(self)
+
+    def _return_to_whatsapp(self, account_id):
+        panel = getattr(self, "telegram_panel", None)
+        combined = getattr(self, "combined_chats_panel", None)
+        combined_active = combined is not None and (combined.IsShownOnScreen() or combined.owns_open_conversation())
+        if account_id == self.account_id and (combined_active or (panel is not None and panel.IsShownOnScreen())):
+            if combined is not None:
+                combined.opened_row = None
+            self._show_whatsapp_chats()
+            return True
+        return False
+
     def _on_account_hotkey_char(self, event):
         """Frame-level Ctrl+Alt+1..9 → switch to the n-th paired account.
 
@@ -309,10 +344,20 @@ class WindowChromeMixin:
         """
         try:
             from ui.shortcut_bindings import matches
+            combined_key = COMBINED_CHATS_COMMAND.shortcut_id(self)
+            if combined_key is not None and matches(self, event, combined_key):
+                self._on_menu_combined_chats(event)
+                return
+            telegram_key = TELEGRAM_COMMAND.shortcut_id(self)
+            if telegram_key is not None and matches(self, event, telegram_key):
+                self._on_menu_telegram(event)
+                return
             for slot, target in getattr(self, '_account_hotkey_slots', {}).items():
                 if matches(self, event, f'main.account[{slot}]'):
                     if target != getattr(self, 'account_id', None):
                         self._switch_to_account(target)
+                    else:
+                        self._return_to_whatsapp(target)
                     return
             if (matches(self, event, 'main.close_account')
                     and getattr(self, "_accounts_menu_id_map", None)):
@@ -472,7 +517,8 @@ class WindowChromeMixin:
         try:
             import account_ui
             if action.get("switch"):
-                self._switch_to_account(action["switch"])
+                if not self._return_to_whatsapp(action["switch"]):
+                    self._switch_to_account(action["switch"])
             elif action.get("open_switch"):
                 dlg = account_ui.SwitchAccountDialog(
                     self, self.registry.list(), self.account_id, self.i18n)
@@ -596,6 +642,7 @@ class WindowChromeMixin:
 
             if switch_behavior != "keep_open":
                 self.hide_to_tray()
+            return True
         except Exception:
             logging.exception("[accounts] switch to %s failed", account_id)
 
@@ -834,6 +881,9 @@ class WindowChromeMixin:
                     self.registry.set_last_foreground(self.account_id)
                 except Exception:
                     pass
+                from main_window.combined_chats import receive_combined_open
+
+                receive_combined_open(self)
         except Exception:
             logging.exception("[ipc] activate failed")
 
@@ -966,6 +1016,9 @@ class WindowChromeMixin:
         file_menu.FindItemById(self._ID_IMPORT_SETTINGS).SetItemLabel(
             self.i18n.t("menu_import_settings")
         )
+        telegram_item = mb.FindItemById(self._ID_TELEGRAM)
+        if telegram_item is not None:
+            telegram_item.SetItemLabel(TELEGRAM_COMMAND.menu_label(self))
         file_menu.FindItemById(self._ID_DISCONNECT).SetItemLabel(
             f"{self.i18n.t('menu_disconnect')}\tCtrl+Alt+Shift+D"
         )

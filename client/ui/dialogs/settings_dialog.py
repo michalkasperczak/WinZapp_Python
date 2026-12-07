@@ -4847,6 +4847,9 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             listbox_count_changed = new_show_listbox_count != old_show_listbox_count
             if cp is not None and (message_list_mode_changed or listbox_count_changed):
                 cp.apply_message_list_mode(new_message_list_mode)
+            telegram = getattr(self.main_window, "telegram_panel", None)
+            if telegram is not None and (message_list_mode_changed or listbox_count_changed):
+                telegram.apply_message_list_mode(new_message_list_mode)
         # Show or remove the typing row at once if "show typing row" changed;
         # a no-op otherwise (it only writes when the row's text changes).
         if cp is not None and hasattr(cp, "refresh_typing_row"):

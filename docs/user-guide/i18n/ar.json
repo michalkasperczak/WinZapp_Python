@@ -61,6 +61,8 @@
   "incoming": "مكالمة واردة",
   "channels": "نافذة القنوات",
   "channel_people": "مشرفو القناة ومتابعوها",
-  "call_participants": "مشاركو المكالمة"
+  "call_participants": "مشاركو المكالمة",
+  "telegram_chats": "قائمة محادثات تيليغرام",
+  "telegram_list": "رسائل تيليغرام ومكالماته"
  }
 }

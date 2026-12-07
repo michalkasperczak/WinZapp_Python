@@ -221,9 +221,10 @@
     <a href="#backup-registri" class="nav-link">16. Backups and logs</a>
     <a href="#mac" class="nav-link">17. WinZapp on the Mac</a>
     <a href="#archiviazione" class="nav-link">18. Gestione archiviazione</a>
-    <a href="#scorciatoie" class="nav-link">19. Keyboard shortcuts</a>
-    <a href="#risoluzione-problemi" class="nav-link">20. Troubleshooting</a>
-    <a href="#registro" class="nav-link">21. Guide update log</a>
+    <a href="#telegram" class="nav-link">19. Telegram</a>
+    <a href="#scorciatoie" class="nav-link">20. Keyboard shortcuts</a>
+    <a href="#risoluzione-problemi" class="nav-link">21. Troubleshooting</a>
+    <a href="#registro" class="nav-link">22. Guide update log</a>
   </div>
 </nav>
 
@@ -254,6 +255,7 @@
         <li><a href="#backup-registri">Backups and logs</a></li>
         <li><a href="#mac">WinZapp on the Mac</a></li>
         <li><a href="#archiviazione">Gestione archiviazione</a></li>
+        <li><a href="#telegram">Telegram</a></li>
         <li><a href="#scorciatoie">Keyboard shortcuts</a></li>
         <li><a href="#risoluzione-problemi">Troubleshooting</a></li>
         <li><a href="#registro">Guide update log</a></li>
@@ -945,6 +947,14 @@
 <p>In Accounts &gt; Gestione account, la casella "Connetti tutti gli account all'avvio di WinZapp" fa sì che WinZapp apra in background tutti gli altri account associati a ogni avvio. È disattivata di default e vale per l'intera installazione, non per un solo account.</p>
 <p>Deleting an account (Accounts &gt; Manage accounts, Delete button) removes everything it owns: messages, media, settings, the browser profile that holds the WhatsApp login and that profile's backups. Anything that cannot be removed right away is finished the next time WinZapp starts. When the account is the only one, it can be deleted too: WinZapp asks for confirmation (No is the default), closes, and the next start is a first run.</p>
 
+<h3 id="all-conversations">Tutte le conversazioni</h3>
+<p>Ctrl+Alt+0 apre l&#x27;elenco comune di WhatsApp e Telegram. Ogni riga indica il nome della chat e il servizio. Se ci sono più account, indica anche il nome dell’account. Ctrl+F filtra l&#x27;elenco. Il menu contestuale usa l&#x27;account della conversazione selezionata.</p>
+<p>L’elenco comune reagisce alle modifiche delle chat e aggiorna le singole righe visibili quando serve.</p>
+<p>Per impostazione predefinita, da Ctrl+Shift+F1 a Ctrl+Shift+F10 si aprono le chat rapide, mentre da Ctrl+Shift+0 a Ctrl+Shift+9 si rimuovono i segnalibri nell’elenco dei messaggi di WhatsApp. Le scorciatoie delle chat rapide usano l’account e il servizio della chat selezionata. Per usare una chat rapida di un’altra finestra, passa prima al suo account.</p>
+<p>Le chat fissate sono in cima e mantengono il proprio ordine all&#x27;interno di ogni account. Alt+2 e Alt+3 aprono la chat selezionata all&#x27;ultimo messaggio o ai messaggi non letti. Da Alt+4 ad Alt+9 e Alt+0 funzionano dopo aver selezionato un account. Ctrl+P fissa in alto la chat selezionata o la rimuove dalle chat fissate del suo account. Per aprire una vista come gli aggiornamenti di stato o la cronologia delle chiamate, scegli prima un account dal menu Account.</p>
+<p>Le conversazioni degli account aperti in questa finestra includono un&#x27;anteprima dell&#x27;ultimo messaggio.</p>
+<p>Digita lettere per spostarti per nome. Invio apre la conversazione. Maiusc+F10 apre il menu. Alt+1 torna all&#x27;elenco.</p>
+
 <h3>Sync</h3>
 <ul>
   <li><strong>F5</strong> deletes and downloads all chats again (asks for confirmation, with No as the default and "Don't show again").</li>
@@ -1119,8 +1129,35 @@
 
   </section>
 
+  <section id="telegram" class="wiki-section" aria-labelledby="h-telegram">
+    <h2 id="h-telegram">📨 19. Telegram</h2>
+<h3>Elenco delle chat di Telegram</h3>
+<p>Scegli Telegram nel menu Account. F1 apre la guida della tastiera.</p>
+<p>Alt+1 torna all&#x27;elenco delle chat. Alt+2 va all&#x27;ultimo messaggio della chat selezionata. Alt+3 va ai messaggi non letti della chat. Alt+0 apre Messaggi salvati.</p>
+<p>Ctrl+N apre un elenco di contatti con un&#x27;opzione di ricerca in Telegram. Ctrl+F cerca nell&#x27;elenco attuale delle chat.</p>
+<p>Nell&#x27;elenco delle chat, Alt+Shift+F apre i filtri. Da Alt+Shift+1 ad Alt+Shift+7 si selezionano nell&#x27;ordine questi filtri — Tutti, Non letto, Gruppi, Individuale, Solo contatti, Persone online, Solo bot.</p>
+<p>Individuale mostra le chat private con persone e i Messaggi salvati. Scegli Solo bot per vedere le chat con i bot.</p>
+<h3>Chat veloci chat</h3>
+<p>Per assegnare una chat rapida, selezionala o apri la conversazione e premi Ctrl+Alt+Shift con un tasto da F1 a F10. Nella stessa sessione di Telegram, premi Ctrl+Shift con lo stesso tasto funzione per aprirla. WhatsApp ha assegnazioni proprie. F10 corrisponde al numero zero.</p>
+<h3>Messaggi e chiamate di Telegram</h3>
+<p>Nel menu contestuale delle chat, Condividi consente di inviare il collegamento al profilo o il contatto quando sono disponibili.</p>
+<p>Nell&#x27;elenco dei messaggi, Shift+Enter traduce il testo selezionato nella lingua scelta in WinZapp. Alt+Shift+T apre in una finestra la trascrizione di un messaggio vocale o di una nota video. Alt+Shift+N la mostra nella riga del messaggio. Telegram indica se la trascrizione è disponibile.</p>
+<p>Nell&#x27;elenco dei messaggi, Ctrl+freccia su e Ctrl+freccia giù spostano al messaggio precedente o successivo dello stesso mittente. Nelle conversazioni private percorrono i tuoi messaggi o quelli dell&#x27;altra persona in base alla riga selezionata.</p>
+<p>Alt+6 apre la cronologia delle chiamate di Telegram nella finestra principale. Ctrl+Tab e Ctrl+Shift+Tab cambiano filtro, Alt+L porta il focus sull&#x27;elenco e F5 lo aggiorna. Mostra altre chiamate carica le voci precedenti. Invio apre la chat della chiamata selezionata. Dal menu contestuale si può visualizzare il profilo, aggiungere un contatto disponibile o copiarne i dati. Alt+1 torna all&#x27;elenco delle chat.</p>
+<p>Scegli Membri del gruppo nel menu contestuale del gruppo. Il focus parte dal primo membro. Tab sposta il focus sulla ricerca e Invio apre il profilo del membro selezionato.</p>
+<p>Quando apri una chat con argomenti, il focus parte dall’elenco degli argomenti. Usa le frecce per scegliere, Invio per aprire e Tab per cercare. Ctrl+PageUp e Ctrl+PageDown passano all’argomento adiacente anche dal campo del messaggio.</p>
+<p>In una chat aperta con argomenti, Ctrl+Alt+PageDown apre l’elenco anche dal campo del messaggio.</p>
+<p>Maiusc+Invio traduce un messaggio tramite Telegram. Nel menu contestuale di una nota vocale o video supportata, scegli Trascrivi e traduci per leggere la traduzione e la trascrizione originale.</p>
+
+<p id="telegram-attachment-save">Ctrl+Maiusc+S salva gli allegati Telegram con il nome originale, quando disponibile. Il formato del file viene conservato.</p>
+<p>Ctrl+V su una chat di WhatsApp, Telegram o dell’elenco comune incolla il testo nel campo del messaggio come bozza. Per un account in un’altra finestra, passa prima a quell’account.</p>
+<p>In Telegram, Invio mostra l’anteprima di una foto e Spazio riproduce o mette in pausa l’audio. Gli argomenti con attività recente sono in fondo. Alt+2 apre l’ultimo messaggio dell’argomento più recente. Dalla chat del bot, la scorciatoia del campo del messaggio torna all’ultimo argomento in cui hai scritto durante questa sessione. Per creare un argomento, scegli Nuovo argomento e conferma il nome se hai il permesso.</p>
+<p>Su un messaggio del bot, Tab raggiunge Comandi e pulsanti del bot quando disponibile. Invio apre l’elenco. I comandi di testo e le risposte pronte diventano bozze. I pulsanti con un’azione propria la eseguono quando vengono selezionati.</p>
+
+  </section>
+
   <section id="scorciatoie" class="wiki-section" aria-labelledby="h-scorciatoie">
-    <h2 id="h-scorciatoie">⌨️ 19. Keyboard shortcuts</h2>
+    <h2 id="h-scorciatoie">⌨️ 20. Keyboard shortcuts</h2>
 <div class="callout info">
   <div class="callout-title">ℹ️ List generated from the code</div>
   The tables below are generated automatically from WinZapp's shortcut catalog and show the factory keys. They also appear in the program, on F1 or Help &gt; Keyboard shortcuts. Any key can be changed in the Keyboard shortcuts tab of Settings.
@@ -1156,6 +1193,7 @@
 <tr><td class="field-name">Ctrl+Alt+Shift+B</td><td>Scarica contenuti multimediali</td></tr>
 <tr><td class="field-name">Ctrl+Alt+Shift+O</td><td>Modalità offline</td></tr>
 <tr><td class="field-name">Ctrl+Shift+K</td><td>Chiudi e nascondi il vault delle chat bloccate</td></tr>
+<tr><td class="field-name">Ctrl+Alt+0</td><td>Tutte le conversazioni</td></tr>
 <tr><td class="field-name">Ctrl+Alt+1 a 9</td><td>Passa all&#x27;account associato corrispondente</td></tr>
 <tr><td class="field-name">Ctrl+F4</td><td>Chiudere l&#x27;account corrente, lasciando aperti gli altri</td></tr>
 <tr><td class="field-name">Ctrl+0 a 9</td><td>Aggiungi un segnalibro al messaggio selezionato o vai a un segnalibro esistente</td></tr>
@@ -1176,6 +1214,7 @@
 <tr><th>Scorciatoia</th><th>Azione</th></tr>
 <tr><td class="field-name">Alt+M</td><td>Messaggi</td></tr>
 <tr><td class="field-name">Ctrl+F</td><td>Cerca nella chat</td></tr>
+<tr><td class="field-name">Ctrl+V</td><td>Incolla testo nella chat selezionata</td></tr>
 <tr><td class="field-name">Ctrl+N</td><td>Nuova chat</td></tr>
 <tr><td class="field-name">Canc</td><td>Elimina chat</td></tr>
 <tr><td class="field-name">Alt+Shift+C</td><td>Copia il numero di telefono</td></tr>
@@ -1478,6 +1517,34 @@
 <tr><th>Scorciatoia</th><th>Azione</th></tr>
 <tr><td class="field-name">F5</td><td>Rileggi amministratori e follower</td></tr>
 </table>
+<h3>Messaggi e chiamate di Telegram</h3>
+<table class="field-table">
+<tr><th>Scorciatoia</th><th>Azione</th></tr>
+<tr><td class="field-name">Freccia sinistra</td><td>Vai al messaggio citato</td></tr>
+<tr><td class="field-name">Freccia destra</td><td>Torna alla risposta</td></tr>
+<tr><td class="field-name">Ctrl+Enter</td><td>Apri link o allegato</td></tr>
+<tr><td class="field-name">Ctrl+O</td><td>Iscriviti al gruppo o lascialo</td></tr>
+<tr><td class="field-name">Ctrl+Alt+Page Down</td><td>Argomenti</td></tr>
+<tr><td class="field-name">Ctrl+Page Up</td><td>Argomento precedente</td></tr>
+<tr><td class="field-name">Ctrl+Page Down</td><td>Argomento successivo</td></tr>
+<tr><td class="field-name">Alt+Freccia su</td><td>Messaggio precedente con link o allegato</td></tr>
+<tr><td class="field-name">Alt+Freccia giù</td><td>Messaggio successivo con link o allegato</td></tr>
+<tr><td class="field-name">Ctrl+Freccia su</td><td>Messaggio precedente dello stesso mittente</td></tr>
+<tr><td class="field-name">Ctrl+Freccia giù</td><td>Messaggio successivo dello stesso mittente</td></tr>
+<tr><td class="field-name">Alt+Freccia sinistra</td><td>Messaggio inoltrato precedente</td></tr>
+<tr><td class="field-name">Alt+Freccia destra</td><td>Messaggio inoltrato successivo</td></tr>
+</table>
+<h3>Elenco delle chat di Telegram</h3>
+<table class="field-table">
+<tr><th>Scorciatoia</th><th>Azione</th></tr>
+<tr><td class="field-name">Alt+Shift+1</td><td>Tutti</td></tr>
+<tr><td class="field-name">Alt+Shift+2</td><td>Non letto</td></tr>
+<tr><td class="field-name">Alt+Shift+3</td><td>Gruppi</td></tr>
+<tr><td class="field-name">Alt+Shift+4</td><td>Individuale</td></tr>
+<tr><td class="field-name">Alt+Shift+5</td><td>Solo contatti</td></tr>
+<tr><td class="field-name">Alt+Shift+6</td><td>Persone online</td></tr>
+<tr><td class="field-name">Alt+Shift+7</td><td>Solo bot</td></tr>
+</table>
 <h3>Comandi senza tasto assegnato</h3>
 <p>Questi comandi esistono nella scheda Scorciatoie da tastiera delle Impostazioni, ma non hanno un tasto. Scegline uno lì se vuoi usarli.</p>
 <table class="field-table">
@@ -1507,7 +1574,7 @@
   </section>
 
   <section id="risoluzione-problemi" class="wiki-section" aria-labelledby="h-risoluzione-problemi">
-    <h2 id="h-risoluzione-problemi">🧰 20. Troubleshooting</h2>
+    <h2 id="h-risoluzione-problemi">🧰 21. Troubleshooting</h2>
 <table class="field-table">
   <tr><th>Situation</th><th>What to do</th></tr>
   <tr><td>WinZapp asks you to pair again</td><td>Pair with number or QR code. Your chats are only deleted if you connect a different number. If it happened for no reason, keep <code>log.log</code> and <code>shutdown_audit.log</code> before opening it again.</td></tr>
@@ -1529,11 +1596,18 @@
   </section>
 
   <section id="registro" class="wiki-section" aria-labelledby="h-registro">
-    <h2 id="h-registro">📝 21. Guide update log</h2>
+    <h2 id="h-registro">📝 22. Guide update log</h2>
 <p>Arabic is now available in Settings > General > Language, with Arabic text in the Windows installer and uninstaller.</p>
 <p class="lead">Every new alpha that brings features is added to the guide. This list shows up to which alpha the guide is complete and what was added in each round.</p>
 <table class="field-table">
   <tr><th>Alpha</th><th>What went into the guide</th></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+V su una chat di WhatsApp, Telegram o dell’elenco comune incolla il testo nel campo del messaggio come bozza. Per un account in un’altra finestra, passa prima a quell’account. In Telegram, Invio mostra l’anteprima di una foto e Spazio riproduce o mette in pausa l’audio. Gli argomenti con attività recente sono in fondo. Alt+2 apre l’ultimo messaggio dell’argomento più recente. Dalla chat del bot, la scorciatoia del campo del messaggio torna all’ultimo argomento in cui hai scritto durante questa sessione. Per creare un argomento, scegli Nuovo argomento e conferma il nome se hai il permesso. Su un messaggio del bot, Tab raggiunge Comandi e pulsanti del bot quando disponibile. Invio apre l’elenco. I comandi di testo e le risposte pronte diventano bozze. I pulsanti con un’azione propria la eseguono quando vengono selezionati.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>L’elenco comune reagisce alle modifiche delle chat e aggiorna le singole righe visibili quando serve.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ogni riga indica il nome della chat e il servizio. Se ci sono più account, indica anche il nome dell’account. Alla prima apertura l’elenco comune riceve il focus mentre Telegram si connette. Le scorciatoie delle chat rapide usano l’account e il servizio della chat selezionata. Per usare una chat rapida di un’altra finestra, passa prima al suo account.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Le chat fissate sono in cima e mantengono il proprio ordine all&#x27;interno di ogni account. Per aprire una vista come gli aggiornamenti di stato o la cronologia delle chiamate, scegli prima un account dal menu Account.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Le conversazioni degli account aperti in questa finestra includono un&#x27;anteprima dell&#x27;ultimo messaggio.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>L&#x27;elenco comune delle conversazioni risponde più rapidamente. Su Telegram, Individuale mostra persone e Messaggi salvati e Solo bot mostra le chat con i bot.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+Alt+0 apre l&#x27;elenco comune di WhatsApp e Telegram. Ogni riga indica il nome della chat e il servizio. Se ci sono più account, indica anche il nome dell’account. Ctrl+F filtra l&#x27;elenco. Il menu contestuale usa l&#x27;account della conversazione selezionata. Ctrl+Maiusc+S salva gli allegati Telegram con il nome originale, quando disponibile. Il formato del file viene conservato.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Messaggi inviati: con il motore Neonize, i messaggi che inviavi potevano sparire dalla conversazione alla riapertura di WinZapp, perché non ne veniva salvata alcuna copia. Ora ogni messaggio inviato viene salvato non appena l’invio è confermato.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Chiamate di gruppo Neonize: l’audio di ogni persona ha la sua riproduzione con NetEQ; un pacchetto audio perso viene recuperato dalla copia che alcuni telefoni inviano nel successivo.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Messaggi fissati: la finestra "Messaggi fissati" ha il menu contestuale e le scorciatoie dell'elenco dei messaggi; "Sfissa selezionati" e Ctrl+Shift+P con messaggi selezionati; l'opzione "Annuncia quanti messaggi sono fissati all'apertura di una chat".</td></tr>

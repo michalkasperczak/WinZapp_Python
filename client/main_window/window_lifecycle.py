@@ -78,6 +78,9 @@ class WindowLifecycleMixin:
             # A key changed in another account answers here from the moment
             # this window comes forward, not from its next save.
             self._pull_shared_shortcuts()
+            combined = getattr(self, "combined_chats_panel", None)
+            if combined is not None:
+                combined.schedule_refresh()
         # A language another account chose while this window was the active
         # one waited for this: switching it with focus here would have NVDA
         # read the focused control again (_apply_pending_language_switch()).
@@ -438,6 +441,10 @@ class WindowLifecycleMixin:
         Hide()/Show() state too.
         """
         try:
+            combined = getattr(self, "combined_chats_panel", None)
+            if combined is not None and combined.IsShownOnScreen():
+                combined.restore_focus()
+                return
             panel = getattr(self, "conversations_panel", None)
             lst = getattr(panel, "conversations_list", None) if panel else None
             if lst is not None and lst.IsShownOnScreen():
@@ -459,6 +466,10 @@ class WindowLifecycleMixin:
             calls_lst = calls.current_list() if calls else None
             if calls_lst is not None and calls_lst.IsShownOnScreen():
                 calls_lst.SetFocus()
+                return
+            telegram = getattr(self, "telegram_panel", None)
+            if telegram is not None and telegram.IsShownOnScreen():
+                telegram.restore_focus()
                 return
             for name in ("contacts_panel", "communities_panel", "channels_panel"):
                 side = getattr(self, name, None)
@@ -672,6 +683,8 @@ class WindowLifecycleMixin:
                 noise_worker_host.stop_for_exit()
             except Exception:
                 logging.warning("[shutdown] stopping the noise reducer failed", exc_info=True)
+            from main_window.content_panels import close_telegram
+            close_telegram(self)
             self._stop_wpp_server()
             self._flush_pending_debounced_saves()
             if hasattr(self, "db") and self.db is not None:

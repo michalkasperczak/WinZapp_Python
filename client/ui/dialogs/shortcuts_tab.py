@@ -8,6 +8,7 @@ from core.keyboard_shortcuts import (
 from core.call_logic import CALL_HOTKEY_DEFAULTS, call_hotkey_setting
 from core.shared_shortcuts import effective_overrides, is_shared, own_seeded, scope_choice
 from core.shortcut_catalog import SHORTCUTS
+from main_window.content_panels import ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND
 from ui.shortcut_names import shortcut_name, hotkey_binding
 from ui.accessible import AccessibleShortcutCapture
 from ui.dialogs.shortcut_capture import ShortcutCaptureDialog, classify_chord
@@ -27,7 +28,8 @@ SCOPE_LABELS = {
     'navigation': 'main_nav',
     'autocomplete': 'shortcut_scope_mentions',
     'chats': 'conversations', 'archived': 'archived_chats', 'locked': 'locked_chats',
-    'messages': 'shortcuts_conv_section', 'message_list': 'messages',
+    'messages': 'shortcuts_conv_section', 'message_list': 'messages', 'telegram_list': 'telegram_nav',
+    'telegram_chats': 'telegram_nav',
     'chat_selection': 'shortcuts_bulk_section', 'composer': 'type_message',
     'search': 'shortcuts_search_section', 'status': 'shortcuts_status_section',
     'calls': 'shortcuts_calls_section', 'media': 'media_viewer_title',
@@ -60,6 +62,10 @@ def visible_shortcuts(window):
     accounts = bool(getattr(window, 'account_id', None) and getattr(window, 'registry', None))
     seen, result = set(), list(GLOBALS)
     for shortcut in SHORTCUTS:
+        if shortcut.id == 'main.combined_chats' and not COMBINED_CHATS_COMMAND.available(window):
+            continue
+        if shortcut.scope in ('telegram_list', 'telegram_chats') and not TELEGRAM_COMMAND.available(window):
+            continue
         if hidden and (shortcut.scope == 'locked' or shortcut.id in ('main.ID_ALT_7', 'main.lock_vault')):
             continue
         if not accounts and (shortcut.command.startswith('account[') or shortcut.command == 'close_account'):
@@ -120,7 +126,15 @@ def shortcuts_help_text(window, i18n):
     heading is shown once. Keys and commands are untouched.
     """
     groups, order = {}, []
+    telegram = getattr(window, 'telegram_panel', None)
+    telegram_active = getattr(telegram, 'IsShownOnScreen', lambda: False)()
+    overridden = telegram.overridden_navigation_shortcuts() if telegram_active else ()
+    shared = COMBINED_CHATS_COMMAND.active(window)
     for shortcut in visible_shortcuts(window):
+        if (shortcut.scope in ('telegram_list', 'telegram_chats') or shortcut.id in overridden
+                or (telegram_active and shortcut.scope == 'calls')
+                or (shared and shortcut.id in ACCOUNT_NAVIGATION_SHORTCUTS)):
+            continue  # The Telegram section below documents the active bindings.
         heading = i18n.t(HELP_HEADINGS.get(shortcut.scope) or SCOPE_LABELS[shortcut.scope]).replace('&', '')
         if shortcut.id == GLOBAL.id:
             hotkey = window.settings.get('general', {}).get('global_hotkey') or {}
@@ -130,7 +144,9 @@ def shortcuts_help_text(window, i18n):
             binding = hotkey_binding(*pair) if pair else None
         else:
             binding = binding_for(shortcut, window.settings.get(SECTION, {}), i18n.t)
-        line = f'{action_text(shortcut, i18n.t)}: {shortcut_name(binding, i18n)}'
+        label = (i18n.t(COMBINED_CHATS_COMMAND.label_key) if shared and shortcut.id == "main.ID_ALT_1"
+                 else action_text(shortcut, i18n.t))
+        line = f'{label}: {shortcut_name(binding, i18n)}'
         if heading not in groups:
             groups[heading] = []
             order.append(heading)
@@ -139,6 +155,12 @@ def shortcuts_help_text(window, i18n):
     lines = []
     for heading in order:
         lines.extend(['', heading, *groups[heading]])
+    if TELEGRAM_COMMAND.available(window):
+        lines.extend(["", TELEGRAM_COMMAND.help_label(window), i18n.t(TELEGRAM_COMMAND.help_key)])
+        if telegram_active:
+            lines.extend(telegram.telegram_help_lines())
+    if COMBINED_CHATS_COMMAND.available(window):
+        lines.extend(["", i18n.t(COMBINED_CHATS_COMMAND.help_key), i18n.t("combined_chats_account_views_help")])
     return '\n'.join(lines).strip()
 
 

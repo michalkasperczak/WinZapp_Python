@@ -42,6 +42,7 @@ class _FakeEvent:
 
 class _Stub:
     _on_account_hotkey_char = MainWindow._on_account_hotkey_char
+    _return_to_whatsapp = MainWindow._return_to_whatsapp
 
     def __init__(self, slots=None, account_id="current-account"):
         self._account_hotkey_slots = slots or {}
@@ -108,9 +109,8 @@ class TestAccountHotkeyFallsThrough:
         assert event.skipped is True
         assert stub.switch_calls == []
 
-    def test_digit_0_is_never_ours_and_always_falls_through(self):
-        """Only slots 1..9 exist (_MAX_HOTKEY_SLOTS in account_ui.py) —
-        Ctrl+Alt+0 was never this feature's combo."""
+    def test_digit_0_falls_through_if_there_is_no_combined_panel(self):
+        """Slot 0 belongs to the combined list only when that view exists."""
         stub = _Stub(slots={0: "should-not-happen"})
         event = _FakeEvent(_CA, ord("0"))
 

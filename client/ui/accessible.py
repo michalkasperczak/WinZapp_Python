@@ -520,13 +520,15 @@ class AccessibleMessagesListControl(wx.Accessible):
     so the screen reader keeps reading each message's content normally.
     """
 
-    def __init__(self, label):
+    def __init__(self, label, name_suffix=None):
         super().__init__()
         self._label = label
+        self._name_suffix = name_suffix
 
     def GetName(self, childId):
         if childId == 0:
-            return (wx.ACC_OK, self._label)
+            suffix = self._name_suffix() if self._name_suffix is not None else ""
+            return (wx.ACC_OK, f"{self._label}, {suffix}" if suffix else self._label)
         return (wx.ACC_NOT_IMPLEMENTED, "")
 
     def GetRole(self, childId):

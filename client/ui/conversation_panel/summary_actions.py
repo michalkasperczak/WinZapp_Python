@@ -171,7 +171,7 @@ class SummaryActionsMixin:
         if not self._summary_ready(config):
             return
         item = menu.Append(wx.ID_ANY, self.main_window.i18n.t("ai_summary_unread_menu"))
-        self.Bind(wx.EVT_MENU, lambda event: self._on_summarize_unread_chat(chat), item)
+        menu.Bind(wx.EVT_MENU, lambda event: self._on_summarize_unread_chat(chat), item)
 
     # ── Which messages ───────────────────────────────────────────────────
 

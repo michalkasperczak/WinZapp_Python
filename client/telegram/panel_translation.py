@@ -1,0 +1,112 @@
+"""Translate the selected Telegram text or transcript through TDLib."""
+
+from __future__ import annotations
+
+import wx
+
+from core.i18n import LANGUAGE_NAMES
+from core.text_translation.languages import language_code
+from ui.message_viewer import show_message_text
+
+from .panel_message_actions import copy_allowed, message_identity
+from .service import TelegramError
+
+
+def telegram_translation_allowed(chat, message):
+    return bool(chat and message and chat.key == message.key and chat.kind != "chatTypeSecret"
+                and message.message_id > 0 and not message.send_state)
+
+
+def _message_text(message):
+    # The display text of a shared contact is assembled from its name and number.
+    return "" if message.kind == "messageContact" else message.text.strip()
+
+
+def telegram_translation_available(chat, message):
+    return telegram_translation_allowed(chat, message) and bool(_message_text(message) or message.transcript.strip())
+
+
+def translation_target(window, locale):
+    app = getattr(window, "_app_settings", None)
+    preferences = app.get("message_translation") if app is not None else None
+    target = preferences.get("language") if isinstance(preferences, dict) else ""
+    if isinstance(target, str) and target.strip():
+        return language_code(target, LANGUAGE_NAMES)
+    return "pt-BR" if locale.casefold() == "pt-br" else locale.split("-", 1)[0].lower()
+
+
+def _translation_error_status(error):
+    if isinstance(error, TelegramError):
+        if error.code in (406, 429) or error.reason == "TRANSLATE_REQ_QUOTA_EXCEEDED":
+            return "telegram_translation_unavailable"
+        if error.reason == "TO_LANG_INVALID":
+            return "telegram_translation_language_invalid"
+        if error.reason == "TRANSLATION_TIMEOUT":
+            return "telegram_translation_timeout"
+    return "telegram_translation_failed"
+
+
+class TelegramTranslationMixin:
+    def _translate_telegram_message(self):
+        message = self._selected_message()
+        if telegram_translation_available(self._current_chat, message):
+            self._request_telegram_translation(message)
+
+    def _request_telegram_translation(self, message, *, transcript=False, language=None):
+        service = self._service
+        if service is None or not telegram_translation_allowed(self._current_chat, message):
+            return
+        language = language or translation_target(self.main_window, self.i18n.language)
+        if not language:
+            self._set_status("telegram_translation_language_invalid")
+            return
+        transcript = transcript or not _message_text(message)
+        original = message.transcript.strip() if transcript else _message_text(message)
+        if not original:
+            return
+        key = message_identity(message)
+        generation = self._history_generation
+        marker = generation, key, language, transcript, original
+        if self._telegram_translation_pending == marker:
+            return
+        self._telegram_translation_pending = marker
+
+        def finish_if_current():
+            if self._telegram_translation_pending is not marker:
+                return False
+            self._telegram_translation_pending = None
+            timer.Stop()
+            if self._status_key == "translation_waiting":
+                self._set_status("telegram_connected", announce=False)
+            if (generation != self._history_generation or not self.messages_list.HasFocus()
+                    or not self._selection_is("messages", *key)):
+                return False
+            selected = self._selected_message()
+            return bool(selected and original == (selected.transcript.strip() if transcript else _message_text(selected)))
+
+        def timeout():
+            if not self.IsBeingDeleted() and self._service is service and finish_if_current():
+                self._set_status("telegram_translation_timeout")
+
+        def display(result):
+            translated = result.get("text")
+            if not isinstance(translated, str) or not translated.strip():
+                self._set_status("telegram_translation_failed")
+                return
+            if transcript:
+                t = self.i18n.t
+                translated = f"{t('translation_result').format(text=translated)}\n\n{t('telegram_original_transcript')}\n{original}"
+            selected = self._selected_message()
+            show_message_text(self.main_window, translated, title=self.i18n.t("translation_message"),
+                              allow_copy=copy_allowed(service.chat(message.key), selected,
+                                                      self._properties_for(selected)))
+
+        if transcript:
+            future = service.request({"@type": "translateText", "to_language_code": language, "tone": "",
+                                      "text": {"@type": "formattedText", "text": original, "entities": []}})
+        else:
+            future = service.message_action(*key, "translateMessageText", to_language_code=language, tone="")
+        self._set_status("translation_waiting")
+        timer = wx.CallLater(45000, timeout)
+        self._after_operation(future, display, valid=finish_if_current,
+                              fallback=lambda: self._set_status(_translation_error_status(future.exception())))

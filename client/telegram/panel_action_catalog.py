@@ -1,0 +1,225 @@
+"""Telegram context commands backed by WinZapp shortcut preference keys."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .panel_bot_buttons import available_bot_buttons
+from .panel_chat_filters import CHAT_FILTERS
+from .panel_content import message_content_choices, openable_url
+from .panel_media_browser import media_sender
+from .panel_message_actions import copy_allowed
+from .panel_message_view import telegram_transcription_available
+from .panel_translation import telegram_translation_allowed, telegram_translation_available
+from .panel_timeline_navigation import can_follow_sender
+
+
+SHARED_CHAT_ACTIONS = frozenset((
+    "quick_chats", "profile", "group_members", "chat_media", "add_contact", "copy_title",
+    "copy_mention", "copy_phone", "copy_link", "share_link", "share_contact", "chat_pin",
+    "chat_read", "chat_archive", "add_member", "group_membership",
+))
+
+
+@dataclass(frozen=True)
+class Action:
+    name: str
+    label: str
+    handler: str
+    enabled: bool = True
+    keys: tuple[str, ...] = ()
+    button: bool = False
+    list_only: bool = False
+    composer_only: bool = False
+    context: bool = True
+    args: tuple = ()
+    submenu: str = ""
+    native: bool = False
+    chat_list_only: bool = False
+
+
+def profile_copy_actions(profile, *, view="chats"):
+    if profile is None:
+        return ()
+    keys = ("chats.ID_ALT_SHIFT_C_LIST",)
+    fields = (("title", "telegram_copy_name"), ("mention", "telegram_copy_username"),
+              ("phone", "copy_number"), ("link", "telegram_copy_profile_link"))
+    return tuple(Action(f"copy_{field}", label, "_copy_profile_field",
+                        keys=keys if field == "phone" and view == "chats" else (),
+                        args=(view, field), submenu="telegram_copy")
+                 for field, label in fields if getattr(profile, field))
+
+
+class TelegramActionCatalogMixin:
+    def _filter_actions(self, ready):
+        return tuple(Action(f"filter_{key}", label, "_set_chat_filter", ready, keys, args=(key,),
+                            context=False, chat_list_only=True) for key, label, keys in CHAT_FILTERS)
+
+    def _group_membership_action(self, chat, view):
+        enabled = bool(chat and chat.is_group and (chat.member_chat or chat.can_join)
+                       and chat.key not in self._chat_update_pending and not self._voice_pending())
+        return Action("group_membership", "leave_group" if chat and chat.member_chat else "group_join_action",
+                      "_on_group_membership", enabled, ("telegram_list.group_membership",),
+                      list_only=view == "current", chat_list_only=view == "chats", args=(view,))
+
+    def _timeline_actions(self, selected):
+        sender = can_follow_sender(self._current_chat, selected)
+        actions = (
+            ("previous_media", "media", -1, bool(selected)), ("next_media", "media", 1, bool(selected)),
+            ("previous_sender", "sender", -1, sender), ("next_sender", "sender", 1, sender),
+            ("previous_forward", "forward", -1, bool(selected)), ("next_forward", "forward", 1, bool(selected)),
+        )
+        return (
+            Action("quote", "goto_quoted", "_go_to_quoted_message", bool(selected and selected.reply_to_message_id),
+                   ("telegram_list.quote", "messages.ID_ALT_SHIFT_Q"), list_only=True),
+            Action("reply_return", "telegram_return_to_reply", "_return_to_reply", self._can_return_to_reply(selected),
+                   ("telegram_list.reply",), list_only=True),
+            *(Action(name, f"telegram_{name}", "_jump_filtered", enabled, (f"telegram_list.{name}",),
+                     list_only=True, args=(kind, direction), submenu="telegram_timeline_navigation")
+              for name, kind, direction, enabled in actions),
+        )
+
+    def _forum_actions(self, chat):
+        return (
+            Action("forum_topics", "telegram_forum_topics", "_on_choose_topic",
+                   bool(self._service and chat and chat.is_forum and not self._voice_pending()),
+                   ("telegram_list.forum_topics",)),
+            Action("previous_topic", "telegram_previous_topic", "_step_topic", self._can_step_topic(-1),
+                   ("telegram_list.previous_topic",), args=(-1,)),
+            Action("next_topic", "telegram_next_topic", "_step_topic", self._can_step_topic(1),
+                   ("telegram_list.next_topic",), args=(1,)),
+        )
+
+    def _chat_actions(self, view="chats"):
+        chat = self._selected_chat() if view == "chats" else self._chat_in_view(view)
+        profile = self._profile_for(view)
+        ready = bool(self._service and self._service.authorization_state == "authorizationStateReady")
+        idle = bool(chat and chat.key not in self._chat_update_pending)
+        members = bool(chat and chat.is_group and ready and self._service.can_view_group_members(chat.key))
+        actions = (
+            Action("open", "telegram_open_chat", "_open_selected_chat", bool(chat)),
+            Action("paste_chat_text", "paste_text_in_chat", "_paste_selected_chat_text",
+                   view == "chats" and ready and self._can_paste_chat_text(chat),
+                   ("chats.paste_text",), chat_list_only=True),
+            Action("new_chat", "new_conversation", "_on_new_telegram_chat", ready and not self._voice_pending(),
+                   ("chats.ID_CTRL_N",)),
+            Action("search_chats", "search_conversations", "_focus_chat_search", ready, ("chats.ID_CTRL_F",)),
+            Action("search_public", "telegram_search_public", "_on_search_public", ready),
+            Action("chat_filters", "conv_filter_label", "_choose_chat_filter", ready, ("chats.ID_FILTER_FOCUS",)),
+            *self._filter_actions(ready),
+            Action("quick_chats", "quick_chats_menu", "_choose_telegram_quick_chat_slot", bool(chat and ready),
+                   args=(view,)),
+            Action("profile", "group_data" if chat and chat.is_group else "telegram_profile", "_on_profile",
+                   bool(profile), ("chats.ID_CONV_DATA_LIST",), args=(view,)),
+            Action("group_members", "telegram_group_members", "_on_group_members", members, args=(view,)),
+            Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=(view,)),
+            Action("add_contact", "add_contact", "_on_add_contact", self._can_add_contact(profile), args=(view,)),
+            *profile_copy_actions(profile, view=view),
+            Action("share_link", "telegram_share_profile", "_share_profile", bool(profile and profile.link),
+                   args=("link", view), submenu="telegram_share_menu"),
+            Action("share_contact", "telegram_share_phone", "_share_profile", bool(profile and profile.phone),
+                   args=("phone", view), submenu="telegram_share_menu"),
+            Action("chat_pin", "unpin_chat" if chat and chat.is_pinned else "pin_chat", "_toggle_chat_pin",
+                   idle, ("chats.ID_PIN_LIST",), args=(view,)),
+            Action("chat_read", "mark_as_read" if chat and (chat.unread_count or chat.is_marked_as_unread)
+                   else "mark_as_unread", "_toggle_chat_read", idle, ("chats.ID_TOGGLE_READ_LIST",), args=(view,)),
+            Action("chat_archive", "unarchive_chat" if chat and chat.archived else "archive_chat", "_move_chat_archive",
+                   idle, ("chats.ID_ARCHIVE_LIST",), args=(view,)),
+            Action("add_member", "group_data_add_member_btn", "_on_add_group_member", bool(chat and chat.can_invite),
+                   args=(view,)),
+            self._group_membership_action(chat, view),
+            Action("create_group", "create_group", "_on_create_group", ready),
+            Action("search_public_groups", "telegram_search_groups", "_on_search_public_groups", ready),
+            Action("join_group", "group_join_title", "_on_join_group", ready),
+        )
+        if view == "shared_chats":
+            return tuple(action for action in actions if action.name in SHARED_CHAT_ACTIONS)
+        return actions
+
+    def _selected_message_actions(self, selected, properties):
+        profile = self._profile_for("messages")
+        can_copy = copy_allowed(self._current_chat, selected, properties)
+        file_copy = bool(can_copy and selected.file_id)
+        links = bool(can_copy and selected.links)
+        delete_self = bool(properties.get("can_be_deleted_only_for_self")
+                           and self._current_chat and self._current_chat.kind != "chatTypeSupergroup")
+        delete_everyone = bool(properties.get("can_be_deleted_for_all_users"))
+        open_links, open_file = message_content_choices(self._current_chat, selected, properties)
+        open_label = ("open_link" if len(open_links) == 1 and not open_file else
+                      "telegram_open_attachment" if open_file and not open_links else "telegram_open_content")
+        chat = self._current_chat
+        group = bool(chat and chat.is_group and self._service)
+        bot = bool(chat and chat.is_bot and self._service)
+        sponsor = self._sponsor if bot else None
+        transcribable = bool(self._service and telegram_transcription_available(selected, properties))
+        translatable = bool(self._service and telegram_translation_available(chat, selected))
+        contact_view = "messages"
+        contact_profile = profile if selected and not selected.is_outgoing else None
+        if chat and chat.kind == "chatTypePrivate":
+            contact_view = "current"
+            contact_profile = self._profile_for(contact_view)
+        return (
+            Action("preview_photo", "telegram_open_photo", "_preview_photo", self._can_preview_photo(selected)),
+            Action("bot_buttons", "telegram_message_bot_actions", "_on_bot_buttons",
+                   bool(available_bot_buttons(selected, can_copy, chat=chat)), button=True, list_only=True),
+            Action("open_content", open_label, "_open_message_content", bool(open_links or open_file),
+                   ("telegram_list.open_content",), button=True, list_only=True),
+            Action("bot_start", "telegram_bot_start", "_start_private_bot", bool(
+                bot and not chat.last_activity and not self._voice_pending())),
+            Action("bot_commands", "telegram_bot_commands", "_insert_bot_command", bool(
+                bot and chat.can_send and not self._voice_pending())),
+            Action("sponsor_open", "telegram_ad_open", "_open_sponsor", bool(sponsor and openable_url(sponsor.url))),
+            Action("sponsor_details", "telegram_ad_details", "_sponsor_details", bool(sponsor)),
+            Action("sponsor_report", "telegram_ad_report", "_report_sponsor", bool(sponsor and sponsor.can_report)),
+            Action("show_text", "show_msg_text", "_show_telegram_text", bool(selected and selected.text),
+                   ("messages.ID_ALT_C",)),
+            Action("message_data", "message_data", "_show_telegram_message_data", bool(selected and self._service),
+                   ("messages.ID_ALT_SHIFT_D",), list_only=True),
+            Action("translate", "translation_message", "_translate_telegram_message",
+                   translatable, ("message_list.translate",), list_only=True),
+            Action("transcribe", "transcription_view" if selected and selected.transcript else "telegram_transcribe",
+                   "_transcribe_telegram_voice", transcribable,
+                   ("messages.ID_ALT_SHIFT_T",), list_only=True),
+            Action("transcribe_inline", "telegram_transcribe_inline", "_transcribe_telegram_voice",
+                   transcribable, ("messages.ID_ALT_SHIFT_N",), list_only=True, args=(True,)),
+            Action("transcribe_translate", "telegram_transcribe_translate", "_transcribe_telegram_voice",
+                   transcribable and telegram_translation_allowed(chat, selected), list_only=True, args=(False, True)),
+            Action("reply_private", "reply_private", "_on_reply_privately", self._can_reply_privately(selected),
+                   ("messages.ID_ALT_SHIFT_R",)),
+            Action("save_telegram", "telegram_save_to_saved", "_save_in_telegram",
+                   bool(can_copy and properties.get("can_be_forwarded") and not self._saving_to_telegram),
+                   ("messages.ID_CTRL_SHIFT_O",)),
+            Action("copy", "copy_caption" if selected and selected.file_id else "copy_message_text",
+                   "_copy_message", bool(can_copy and selected.text),
+                   ("messages.ID_CTRL_C",) if not file_copy else ("messages.ID_CTRL_SHIFT_C",) if not links else (),
+                   list_only=True),
+            Action("copy_file", "copy_file", "_copy_attachment", file_copy,
+                   ("messages.ID_CTRL_C",), list_only=True),
+            Action("copy_content_link", "copy_link" if not links or len(selected.links) == 1 else "links_list_label",
+                   "_copy_content_link", links, ("messages.ID_CTRL_SHIFT_C",), list_only=True),
+            Action("copy_link", "telegram_copy_message_link", "_copy_message_link", bool(properties.get("can_get_link"))),
+            Action("sender_profile", "telegram_sender_profile", "_on_profile", bool(profile), args=("messages",)),
+            Action("add_contact", "add_contact", "_on_add_contact",
+                   self._can_add_contact(contact_profile), args=(contact_view,)),
+            Action("group_info", "group_data", "_on_profile", group, args=("current",)),
+            Action("group_members", "telegram_group_members", "_on_group_members",
+                   bool(group and self._service.can_view_group_members(chat.key)), args=("current",)),
+            *self._forum_actions(chat),
+            Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=("current",)),
+            Action("sender_media", "telegram_sender_media", "_browse_sender_media", bool(media_sender(selected))),
+            Action("search_in_chat", "search_in_conv", "_search_in_telegram_chat", bool(chat), ("messages.ID_CTRL_SHIFT_F",)),
+            self._group_membership_action(chat, "current"),
+            Action("forward", "forward_message", "_forward_selected", bool(can_copy and properties.get("can_be_forwarded")),
+                   ("messages.ID_CTRL_SHIFT_E",), args=(False,)),
+            Action("share_copy", "telegram_share_copy", "_forward_selected", bool(can_copy and properties.get("can_be_copied")),
+                   args=(True,)),
+            Action("message_pin", "unpin_message" if selected and selected.is_pinned else "pin_message",
+                   "_toggle_message_pin", bool(properties.get("can_be_pinned") and not self._voice_pending()),
+                   ("messages.ID_CTRL_SHIFT_P",)),
+            Action("edit_message", "edit_message", "_edit_selected_message",
+                   bool(selected and selected.kind == "messageText" and properties.get("can_be_edited")),
+                   ("messages.ID_ALT_E",)),
+            Action("delete_message", "delete_message", "_delete_selected_message", delete_self or delete_everyone,
+                   ("messages.ID_DELETE_MSG",), list_only=True),
+            *self._timeline_actions(selected),
+        )

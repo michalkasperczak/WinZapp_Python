@@ -5,7 +5,7 @@ the ConversationsPanel instance, so every attribute set in
 ConversationsPanel.__init__/init_UI is available here.
 """
 
-from ui.shortcut_bindings import refresh_popup_shortcuts
+from ui.shortcut_bindings import popup_item_label, refresh_popup_shortcuts
 import pyperclip
 import threading
 import wx
@@ -30,6 +30,9 @@ class ChatMenuMixin:
             chat = self.chats_list[selected_index]
         except IndexError:
             return
+        self._show_chat_context_menu(chat)
+
+    def _show_chat_context_menu(self, chat, *, popup=None, on_open=None, on_paste=None):
         jid      = chat.get("remoteJid", "")
         is_group = jid.endswith("@g.us")
         is_self  = self.main_window._is_self_jid(jid)
@@ -37,6 +40,20 @@ class ChatMenuMixin:
         i18n     = mw.i18n
 
         menu = wx.Menu()
+        if on_open is not None:
+            item = menu.Append(wx.ID_ANY, i18n.t("telegram_open_chat"))
+            menu.Bind(wx.EVT_MENU, lambda event: wx.CallAfter(on_open), item)
+            menu.AppendSeparator()
+
+        if self._can_paste_chat_text(chat) and (popup is None or on_paste is not None):
+            label = i18n.t("paste_text_in_chat")
+            paste_label = popup_item_label(mw, label, "chats.paste_text")
+            if popup is not None:
+                name, _, chord = paste_label.partition("\t")
+                paste_label = f"{name} ({chord})" if chord else name
+            item = menu.Append(wx.ID_ANY, paste_label)
+            paste = on_paste or (lambda: self._paste_chat_clipboard(chat))
+            menu.Bind(wx.EVT_MENU, lambda event: wx.CallAfter(paste), item)
 
         # Menu and keyboard use the same account-local assignment command.
         if not mw.is_chat_locked(jid):
@@ -44,12 +61,12 @@ class ChatMenuMixin:
             for digit in range(10):
                 item = quick_menu.Append(wx.ID_ANY,
                     i18n.t("quick_chat_assign_menu").format(digit=digit))
-                self.Bind(wx.EVT_MENU,
+                quick_menu.Bind(wx.EVT_MENU,
                     lambda e, d=digit, c=chat: mw._assign_quick_chat(d, c), item)
             menu.AppendSubMenu(quick_menu, i18n.t("quick_chats_menu"))
             menu.AppendSeparator()
 
-        if getattr(self, "selected_chats", None):
+        if popup is None and getattr(self, "selected_chats", None):
             # Each entry carries its own dedicated shortcut (see
             # create_accelerator_table's ID_BULK_*_CHATS) — those work
             # whatever "Substituir atalhos por ações em massa..." is set to,
@@ -66,7 +83,7 @@ class ChatMenuMixin:
         # ── Conversation / group data ─────────────────────────────────────
         data_label = i18n.t("group_data") if is_group else i18n.t("conversation_data")
         data_item = menu.Append(wx.ID_ANY, f"{data_label}\tCtrl+Shift+D")
-        self.Bind(
+        menu.Bind(
             wx.EVT_MENU,
             lambda e, c=chat: self._show_conversation_data(chat=c),
             data_item,
@@ -78,10 +95,10 @@ class ChatMenuMixin:
         has_unread = int(chat.get("unreadCount") or 0) > 0
         if has_unread:
             read_item = menu.Append(wx.ID_ANY, f"{i18n.t('mark_as_read')}\tCtrl+Shift+M")
-            self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_mark_read(j), read_item)
+            menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_mark_read(j), read_item)
         else:
             unread_item = menu.Append(wx.ID_ANY, f"{i18n.t('mark_as_unread')}\tCtrl+Shift+M")
-            self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_mark_unread(j), unread_item)
+            menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_mark_unread(j), unread_item)
         # Like WhatsApp: summarize the unread messages without opening the chat
         # (ui/conversation_panel/summary_actions.py).
         self._append_unread_summary_item(menu, chat)
@@ -91,7 +108,7 @@ class ChatMenuMixin:
         # ── Mute ──────────────────────────────────────────────────────────
         if mw.is_chat_muted(jid):
             unmute_item = menu.Append(wx.ID_ANY, f"{i18n.t('unmute_chat')}\tAlt+Shift+S")
-            self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_unmute(j), unmute_item)
+            menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_unmute(j), unmute_item)
         else:
             menu.AppendSubMenu(
                 self._build_mute_menu(jid), f"{i18n.t('mute_chat')}\tAlt+Shift+S"
@@ -103,13 +120,13 @@ class ChatMenuMixin:
                 is_blocked = mw.is_contact_blocked(jid)
                 label = "unblock_contact" if is_blocked else "block_contact"
                 block_item = menu.Append(wx.ID_ANY, f"{i18n.t(label)}\tCtrl+Shift+B")
-                self.Bind(
+                menu.Bind(
                     wx.EVT_MENU,
                     lambda e, c=chat, j=jid, b=is_blocked: self._on_menu_block(c, j, b),
                     block_item,
                 )
             copy_num_item = menu.Append(wx.ID_ANY, f"{i18n.t('copy_number')}\tAlt+Shift+C")
-            self.Bind(
+            menu.Bind(
                 wx.EVT_MENU,
                 lambda e, j=jid: self._on_menu_copy_number(j),
                 copy_num_item,
@@ -123,49 +140,46 @@ class ChatMenuMixin:
         # ── Archive / Unarchive ───────────────────────────────────────────
         if mw.is_chat_archived(jid):
             ua_item = menu.Append(wx.ID_ANY, f"{i18n.t('unarchive_chat')}\tCtrl+Shift+Q")
-            self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_unarchive(j), ua_item)
+            menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_unarchive(j), ua_item)
         else:
             arch_item = menu.Append(wx.ID_ANY, f"{i18n.t('archive_chat')}\tCtrl+Shift+Q")
-            self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_archive(j), arch_item)
+            menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_archive(j), arch_item)
 
         # ── Pin / Unpin ───────────────────────────────────────────────────
-        if mw.is_chat_pinned(jid):
-            unpin_item = menu.Append(wx.ID_ANY, f"{i18n.t('unpin_chat')}\tCtrl+P")
-            self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_unpin(j), unpin_item)
-        else:
-            pin_item = menu.Append(wx.ID_ANY, f"{i18n.t('pin_chat')}\tCtrl+P")
-            self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_pin(j), pin_item)
+        pin_label, pin_action = self._chat_pin_action(jid)
+        pin_item = menu.Append(wx.ID_ANY, f"{i18n.t(pin_label)}\tCtrl+P")
+        menu.Bind(wx.EVT_MENU, lambda e: pin_action(jid), pin_item)
 
         lock_item = menu.Append(wx.ID_ANY, f"{i18n.t('lock_chat')}	Ctrl+Shift+T")
-        self.Bind(wx.EVT_MENU, lambda e, j=jid: mw.lock_chat(j), lock_item)
+        menu.Bind(wx.EVT_MENU, lambda e, j=jid: mw.lock_chat(j), lock_item)
 
         menu.AppendSeparator()
 
         # ── Stars ─────────────────────────────────────────────────────────
         sync_stars_item = menu.Append(wx.ID_ANY, i18n.t("star_sync_local"))
-        self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_sync_local_stars(j), sync_stars_item)
+        menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_sync_local_stars(j), sync_stars_item)
         if getattr(mw, "_star_sync_job", None) is not None:
             stop_stars_item = menu.Append(wx.ID_ANY, i18n.t("star_sync_stop"))
-            self.Bind(wx.EVT_MENU, lambda e: self._on_cancel_star_sync(), stop_stars_item)
+            menu.Bind(wx.EVT_MENU, lambda e: self._on_cancel_star_sync(), stop_stars_item)
 
         menu.AppendSeparator()
 
         # ── Clear / Delete / Leave ────────────────────────────────────────
         clear_item = menu.Append(wx.ID_ANY, f"{i18n.t('clear_chat')}\tCtrl+Shift+L")
-        self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_clear_chat(j), clear_item)
+        menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_clear_chat(j), clear_item)
 
         delete_item = menu.Append(wx.ID_ANY, f"{i18n.t('delete_chat')}\tDelete")
-        self.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_delete_chat(j), delete_item)
+        menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_delete_chat(j), delete_item)
 
         if is_group:
             leave_item = menu.Append(wx.ID_ANY, i18n.t("leave_group"))
-            self.Bind(
+            menu.Bind(
                 wx.EVT_MENU,
                 lambda e, j=jid: self._on_menu_leave_group(j),
                 leave_item,
             )
             add_member_item = menu.Append(wx.ID_ANY, i18n.t("add_member"))
-            self.Bind(
+            menu.Bind(
                 wx.EVT_MENU,
                 lambda e, j=jid: self._on_menu_add_member(j),
                 add_member_item,
@@ -181,12 +195,21 @@ class ChatMenuMixin:
                 and self.conversation_panel.IsShown()):
             menu.AppendSeparator()
             close_item = menu.Append(wx.ID_ANY, f"{i18n.t('close_conversation')}\tCtrl+W")
-            self.Bind(wx.EVT_MENU, self.on_context_menu_close, close_item)
+            menu.Bind(wx.EVT_MENU, self.on_context_menu_close, close_item)
 
         self._append_translation_chat_item(menu, jid)
         refresh_popup_shortcuts(self, 'chats', menu)
-        self.PopupMenu(menu)
-        menu.Destroy()
+        try:
+            if popup is not None:
+                from main_window.combined_chat_menus import whatsapp_pin_label, without_accelerator_labels
+
+                without_accelerator_labels(menu)
+                pin_item.SetItemLabel(whatsapp_pin_label(mw, pin_label).replace("&", "&&"))
+                popup.PopupMenu(menu)
+            else:
+                self.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     def on_context_menu_close(self, event):
         if self.conversation_panel.IsShown():
@@ -233,7 +256,7 @@ class ChatMenuMixin:
         mute_sub = wx.Menu()
         for key, secs in self.MUTE_PRESETS:
             item = mute_sub.Append(wx.ID_ANY, i18n.t(key))
-            self.Bind(
+            mute_sub.Bind(
                 wx.EVT_MENU,
                 lambda e, j=jid, s=secs: self._on_menu_mute(j, s),
                 item,
@@ -256,7 +279,7 @@ class ChatMenuMixin:
         menu = wx.Menu(i18n.t("mute_chat_menu_title"))
         for key, secs in self.MUTE_PRESETS:
             item = menu.Append(wx.ID_ANY, i18n.t(key))
-            self.Bind(
+            mute_sub.Bind(
                 wx.EVT_MENU,
                 lambda e, j=jid, s=secs: self._on_menu_mute(j, s),
                 item,
@@ -324,6 +347,11 @@ class ChatMenuMixin:
     def _on_menu_unarchive(self, jid: str):
         self.main_window.unarchive_chat(jid)
         self._confirm_chat_action("chat_action_unarchived")
+
+    def _chat_pin_action(self, jid):
+        if self.main_window.is_chat_pinned(jid):
+            return "unpin_chat", self._on_menu_unpin
+        return "pin_chat", self._on_menu_pin
 
     def _on_menu_pin(self, jid: str):
         self.main_window.pin_chat(jid)

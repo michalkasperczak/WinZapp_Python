@@ -7,6 +7,16 @@ application commands and are never intercepted by this catalog.
 """
 from core.keyboard_shortcuts import Shortcut
 
+TELEGRAM_CHAT_FILTERS = (
+    ("all", "conv_filter_all", "chats.ID_FILTER_ALL"),
+    ("unread", "conv_filter_unread", "chats.ID_FILTER_UNREAD"),
+    ("groups", "conv_filter_groups", "chats.ID_FILTER_GROUPS"),
+    ("individual", "conv_filter_individual", "chats.ID_FILTER_INDIVIDUAL"),
+    ("contacts", "telegram_filter_contacts", ""),
+    ("online", "telegram_filter_online", ""),
+    ("bots", "telegram_filter_bots", ""),
+)
+
 SHORTCUTS = (
     Shortcut('navigation.activate', 'navigation', 'activate', 'open', 0, 32, 0),
     Shortcut('main.ID_ALT_1', 'main', 'ID_ALT_1', 'shortcut_alt1_label', 1, 49, 0),
@@ -37,6 +47,7 @@ SHORTCUTS = (
       for digit in range(10)),
     Shortcut('navigation.messages', 'chats', 'ID_ALT_M_LIST', 'messages', 1, '@messages', 0),
     Shortcut('chats.ID_CTRL_F', 'chats', 'ID_CTRL_F', 'search_conversations', 2, 70, 0),
+    Shortcut('chats.paste_text', 'chats', 'paste_text', 'paste_text_in_chat', 2, 86, 0),
     Shortcut('chats.ID_CTRL_N', 'chats', 'ID_CTRL_N', 'shortcut_ctrl_n_label', 2, 78, 0),
     Shortcut('chats.ID_DELETE_CONV', 'chats', 'ID_DELETE_CONV', 'delete_chat', 0, 127, 0),
     Shortcut('chats.ID_ALT_SHIFT_C_LIST', 'chats', 'ID_ALT_SHIFT_C_LIST', 'shortcut_alt_shift_c_label', 5, 67, 0),
@@ -278,6 +289,19 @@ SHORTCUTS = (
     Shortcut('message_list.select_all', 'message_list', 'select_all', 'shortcut_ctrl_shift_space_label', 6, 32, 0),
     Shortcut('message_list.play', 'message_list', 'play', 'shortcut_space_label', 0, 32, 0),
     Shortcut('message_list.select', 'message_list', 'select', 'shortcut_ctrl_space_label', 2, 32, 0),
+    Shortcut('telegram_list.quote', 'telegram_list', 'quote', 'goto_quoted', 0, 314, 0),
+    Shortcut('telegram_list.reply', 'telegram_list', 'reply', 'telegram_return_to_reply', 0, 316, 0),
+    Shortcut('telegram_list.open_content', 'telegram_list', 'open_content', 'telegram_open_content', 2, 13, 0),
+    Shortcut('telegram_list.group_membership', 'telegram_list', 'group_membership', 'telegram_group_membership', 2, 79, 0),
+    Shortcut('telegram_list.forum_topics', 'telegram_list', 'forum_topics', 'telegram_forum_topics', 3, 367, 0),
+    Shortcut('telegram_list.previous_topic', 'telegram_list', 'previous_topic', 'telegram_previous_topic', 2, 366, 0),
+    Shortcut('telegram_list.next_topic', 'telegram_list', 'next_topic', 'telegram_next_topic', 2, 367, 0),
+    Shortcut('telegram_list.previous_media', 'telegram_list', 'previous_media', 'telegram_previous_media', 1, 315, 0),
+    Shortcut('telegram_list.next_media', 'telegram_list', 'next_media', 'telegram_next_media', 1, 317, 0),
+    Shortcut('telegram_list.previous_sender', 'telegram_list', 'previous_sender', 'telegram_previous_sender', 2, 315, 0),
+    Shortcut('telegram_list.next_sender', 'telegram_list', 'next_sender', 'telegram_next_sender', 2, 317, 0),
+    Shortcut('telegram_list.previous_forward', 'telegram_list', 'previous_forward', 'telegram_previous_forward', 1, 314, 0),
+    Shortcut('telegram_list.next_forward', 'telegram_list', 'next_forward', 'telegram_next_forward', 1, 316, 0),
     Shortcut('chat_selection.start', 'chat_selection', 'start', 'shortcut_select_start', 4, 313, 0),
     Shortcut('chat_selection.end', 'chat_selection', 'end', 'shortcut_select_end', 4, 312, 0),
     Shortcut('chat_selection.select_next', 'chat_selection', 'select_next', 'shortcut_shift_down_label', 4, 317, 0),
@@ -324,6 +348,7 @@ SHORTCUTS = (
     Shortcut('device.pick[7]', 'device', 'pick[7]', 'shortcut_pick_device', 0, 55, 0),
     Shortcut('device.pick[8]', 'device', 'pick[8]', 'shortcut_pick_device', 0, 56, 0),
     Shortcut('device.pick[9]', 'device', 'pick[9]', 'shortcut_pick_device', 0, 57, 0),
+    Shortcut('main.combined_chats', 'main', 'combined_chats', 'combined_chats', 3, 48, 0),
     Shortcut('main.account[1]', 'main', 'account[1]', 'shortcut_ctrl_alt_num_label', 3, 49, 0),
     Shortcut('main.account[2]', 'main', 'account[2]', 'shortcut_ctrl_alt_num_label', 3, 50, 0),
     Shortcut('main.account[3]', 'main', 'account[3]', 'shortcut_ctrl_alt_num_label', 3, 51, 0),
@@ -350,4 +375,6 @@ SHORTCUTS = (
     Shortcut('messages.ID_BOOKMARK[7]', 'main', 'ID_BOOKMARK[7]', 'shortcut_ctrl_num_label', 2, 55, 0),
     Shortcut('messages.ID_BOOKMARK[8]', 'main', 'ID_BOOKMARK[8]', 'shortcut_ctrl_num_label', 2, 56, 0),
     Shortcut('messages.ID_BOOKMARK[9]', 'main', 'ID_BOOKMARK[9]', 'shortcut_ctrl_num_label', 2, 57, 0),
+    *(Shortcut(f'telegram_chats.filter_{name}', 'telegram_chats', f'filter_{name}', label, 5, ord(str(index)), 0)
+      for index, (name, label, _) in enumerate(TELEGRAM_CHAT_FILTERS, 1)),
 )

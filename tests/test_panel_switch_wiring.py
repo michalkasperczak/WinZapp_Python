@@ -105,6 +105,7 @@ class _MW:
 
     on_alt_1 = MainWindow.on_alt_1
     on_alt_4 = MainWindow.on_alt_4
+    _show_whatsapp_chats = MainWindow._show_whatsapp_chats
     show_locked_chats_panel = MainWindow.show_locked_chats_panel
     _ensure_conversations_panel_visible = MainWindow._ensure_conversations_panel_visible
     _on_global_alt2 = MainWindow._on_global_alt2
@@ -127,6 +128,8 @@ class _MW:
         self.locked_conversations_panel.set_all_chats = lambda c, n: None
         self.status_panel = _Widget("status_panel", log)
         self.calls_panel = _Widget("calls_panel", log)
+        self.telegram_panel = None
+        self.combined_chats_panel = None
         self.db = MagicMock()
         self.db.get_messages.return_value = []
         self.db.get_message_count.return_value = 0

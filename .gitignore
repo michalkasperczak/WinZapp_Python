@@ -253,3 +253,6 @@ neonize_bridge/neonize_build/
 
 # Standalone Cargo invocations (normal builds use neonize_build/neteq-target).
 native/call_neteq/target/
+# Build-local Telegram configuration and compiled library.
+/client/telegram/application.json
+/client/telegram/native/tdjson.dll

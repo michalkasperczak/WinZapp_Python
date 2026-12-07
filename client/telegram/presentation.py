@@ -1,0 +1,140 @@
+"""Telegram rows using the same spoken vocabulary and order as WinZapp."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from core.chat_row_text import name_with_unread, unread_position
+from core.locale_format import preview_time_text
+from ui.conversation_panel.formatting import FormattingMixin
+from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
+
+from .call_history import call_label
+from .models import ChatPreview, MessagePreview
+
+
+@dataclass(frozen=True, slots=True)
+class Row:
+    key: object
+    label: str
+    message: MessagePreview | None = None
+
+
+def sender_label(window, service, chat, message) -> str:
+    if message.is_outgoing:
+        label = getattr(window, "self_reference_label", None)
+        return label() if label else window.i18n.t("ui_self_reference_eu")
+    if message.sender_id is not None and service is not None:
+        name = service.sender_name(message)
+        if name:
+            return name
+    return chat.title if chat is not None and chat.kind == "chatTypePrivate" else ""
+
+
+def message_body(panel, message) -> str:
+    i18n = panel.i18n
+    if message.call is not None:
+        return call_label(message.call, i18n.t, lambda seconds: FormattingMixin._format_duration(panel, seconds))
+    if message.kind in ("messageVoiceNote", "messageAudio"):
+        voice_mode = panel.main_window.settings.get("user_interface", {}).get("voice_message_mode", "voice_message")
+        key = "message_type_voice_message" if message.kind == "messageVoiceNote" and voice_mode == "voice_message" else "message_type_audio"
+        duration = FormattingMixin._format_duration(panel, message.duration)
+        body = i18n.t(key)
+        if duration:
+            body += f", {i18n.t('duration')}: {duration}"
+        return f"{body}, {message.text}" if message.text else body
+    media_key = {"messageDocument": "document", "messagePhoto": "photo", "messageVideo": "video",
+                 "messageVideoNote": "video"}.get(message.kind)
+    if media_key:
+        media = " ".join(part for part in (i18n.t(media_key), message.media_name) if part)
+        return f"{media}, {message.text}" if message.text else media
+    if message.kind == "messageContact":
+        return f"{i18n.t('telegram_shared_contact')}, {message.text}" if message.text else i18n.t("telegram_shared_contact")
+    return message.text or i18n.t("telegram_other_message")
+
+
+def chat_label(panel, chat: ChatPreview) -> str:
+    i18n = panel.i18n
+    title = chat.title.strip() or i18n.t("telegram_unnamed_chat")
+    if chat.is_bot:
+        title = f"{title}, {i18n.t('telegram_bot_label')}"
+    name = name_with_unread(title, chat.unread_count, i18n, unread_position(panel.main_window.settings))
+    return " ".join(part for part in (name, chat_preview_label(panel, chat)) if part)
+
+
+def chat_preview_label(panel, chat: ChatPreview) -> str:
+    i18n = panel.i18n
+    last = chat.last_preview
+    if last is None:
+        return chat.last_message
+    author = sender_label(panel.main_window, panel._service, chat, last)
+    preview = message_body(panel, last)
+    if author and (last.is_outgoing or chat.is_group):
+        preview = f"{author}: {preview}"
+    show_status = panel.main_window.settings.get("user_interface", {}).get("show_delivery_status_in_chat_list", True)
+    status = receipt_label(i18n, chat, last) if show_status else ""
+    return " ".join(part for part in (preview, preview_time_text(last.date, i18n), status) if part)
+
+
+def receipt_label(i18n, chat, message):
+    if message.is_outgoing and message.send_state:
+        state = {"messageSendingStatePending": "status_pending", "messageSendingStateFailed": "status_failed"}
+        return i18n.t(state[message.send_state]) if message.send_state in state else ""
+    if chat is None or chat.is_self:
+        return ""
+    if message.played:
+        return i18n.t("status_played")
+    if message.is_outgoing:
+        return i18n.t("status_read" if 0 < message.message_id <= chat.last_read_outbox_id else "status_sent")
+    return ""
+
+
+def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
+                  quoted: MessagePreview | None = None) -> str:
+    window = panel.main_window
+    i18n = panel.i18n
+    sender = sender_label(window, panel._service, chat, message)
+    quoted_sender = sender_label(window, panel._service, chat, quoted) if quoted else ""
+    replying = i18n.t("replying_to").format(name=quoted_sender) if quoted_sender else ""
+    hide_sender = not sender or (message.is_outgoing and hide_own_sender_enabled(window.settings))
+    parts = [row_lead(sender, replying, message_body(panel, message), hide_sender)]
+    if message.transcript and (message.key, message.message_id) in getattr(panel, "_inline_transcripts", ()):
+        parts.append(i18n.t("transcription_inline_spoken").format(text=message.transcript))
+    date = FormattingMixin._format_date(panel, message.date)
+    if date:
+        parts.append(date)
+    status = receipt_label(i18n, chat, message)
+    if status:
+        parts.append(status)
+    if message.edited:
+        parts.append(i18n.t("status_edited"))
+    if message.forwarded:
+        forwarded = i18n.t("telegram_forwarded")
+        parts.append(f"{forwarded}, {message.forward_author}" if message.forward_author else forwarded)
+    if quoted:
+        parts.append(f"{i18n.t('quoted_message_label')}: {message_body(panel, quoted)}")
+    row = ", ".join(parts)
+    if message.reactions:
+        reactions = ", ".join(f"{emoji}, {count} {i18n.t('total_label')}" for emoji, count in message.reactions)
+        row += f". {i18n.t('reactions_label')} {reactions}."
+    return row
+
+
+def timeline_rows(panel, chat, messages, unread_after, unread_hint):
+    by_id = {message.message_id: message for message in messages}
+    position = None
+    if unread_after is not None:
+        unread = [index for index, message in enumerate(messages)
+                  if not message.is_outgoing and message.message_id > unread_after]
+        if unread:
+            position, count = unread[0], max(unread_hint, len(unread))
+    rows = []
+    for index, message in enumerate(messages):
+        if index == position:
+            i18n = panel.i18n
+            label = (i18n.t("unread_sep_singular") if count == 1 else
+                     i18n.t("unread_sep_plural").format(count=count))
+            rows.append(Row(("unread", chat.key), label))
+        quote = by_id.get(message.reply_to_message_id)
+        rows.append(Row((message.key, message.message_id), message_label(panel, chat, message, quote), message))
+    return rows, position

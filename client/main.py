@@ -1501,6 +1501,18 @@ class MainWindow(
         from ui.contacts_panel import ContactsPanel
         self.contacts_panel = ContactsPanel(self, self.content_panel)
         self.contacts_panel.Hide()
+        from telegram.credentials import application_credentials
+        self.telegram_panel = None
+        telegram_credentials = application_credentials()
+        if telegram_credentials is not None:
+            from ui.telegram_panel import TelegramPanel
+            self.telegram_panel = TelegramPanel(self, self.content_panel, telegram_credentials)
+            self.telegram_panel.Hide()
+        self.combined_chats_panel = None
+        if self.account_id and self.registry:
+            from ui.combined_chats import CombinedChatsPanel
+            self.combined_chats_panel = CombinedChatsPanel(self, self.content_panel)
+            self.combined_chats_panel.Hide()
         # Communities (Alt+8) and Channels (Alt+9): panels like Calls
         from ui.dialogs.communities import CommunitiesPanel
         from ui.dialogs.channels import ChannelsPanel
@@ -1521,6 +1533,10 @@ class MainWindow(
         content_sizer.Add(self.communities_panel, 1, wx.EXPAND)
         content_sizer.Add(self.channels_panel, 1, wx.EXPAND)
         content_sizer.Add(self.contacts_panel, 1, wx.EXPAND)
+        if self.telegram_panel is not None:
+            content_sizer.Add(self.telegram_panel, 1, wx.EXPAND)
+        if self.combined_chats_panel is not None:
+            content_sizer.Add(self.combined_chats_panel, 1, wx.EXPAND)
         self.content_panel.SetSizer(content_sizer)
 
         # Main panel: nav sidebar on left, content on right
@@ -1671,6 +1687,10 @@ class MainWindow(
         self._window_ready = True
         self._ipc_released = False
         self._start_ipc_listener()
+        if self.combined_chats_panel is not None:
+            from main_window.combined_chats import receive_combined_open
+
+            wx.CallAfter(receive_combined_open, self)
         try:
             if getattr(self, "_ipc_listener", None) is not None:
                 self._ipc_listener.flush_queue()

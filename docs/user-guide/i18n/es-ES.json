@@ -59,6 +59,8 @@
   "incoming": "Llamada entrante",
   "channels": "Ventana Canales",
   "channel_people": "Administradores y seguidores del canal",
-  "call_participants": "Participantes de la llamada"
+  "call_participants": "Participantes de la llamada",
+  "telegram_chats": "Lista de chats de Telegram",
+  "telegram_list": "Mensajes y llamadas de Telegram"
  }
 }

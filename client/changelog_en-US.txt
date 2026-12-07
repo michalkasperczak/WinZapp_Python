@@ -1,5 +1,19 @@
 V3.0.1.0
 
+- Ctrl+V on a WhatsApp, Telegram or shared chat row pastes clipboard text into its message editor as a draft. For an account in another window, switch to that account first. In Telegram, Enter previews a photo. Space plays or pauses audio. Topics are shown with recent activity at the bottom. Alt+2 opens the latest message in the most active topic. The existing message-editor shortcut on a bot’s chat row resumes the last topic you wrote in during this session. Choose New topic and confirm a name to create one when permitted. In a bot’s message list, Tab reaches Bot commands and buttons when the message offers them. Enter opens the choices. Text commands and replies go into the editor as drafts. Telegram buttons with a built-in action run it when selected.
+
+- The shared list responds to chat changes and repaints individual visible rows as needed.
+
+- Each row names the chat and its service. With several accounts it also includes the account name. On first opening, the shared list gets focus before Telegram finishes connecting. Quick chat shortcuts use the selected chat’s account and service. For a quick chat in another window, switch to its account first.
+
+- Pinned chats come first and keep their order within each account. To open a view such as status updates or call history, first select an account from the Accounts menu.
+
+- Conversations from the accounts open in this window include a preview of the latest message.
+
+- The shared conversations list responds faster. Telegram's Individual filter shows people and Saved Messages, and Bots only shows bot chats.
+
+- Ctrl+Alt+0 opens the shared WhatsApp and Telegram list. Each row names the chat and its service. With several accounts it also includes the account name. Ctrl+F filters this list. The context menu uses the account of the selected conversation. Ctrl+Shift+S saves a Telegram attachment under its original name when available. The file format is kept.
+
 This release brings fixes on top of 3.0.0.0.
 
 FIXES

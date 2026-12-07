@@ -1,5 +1,19 @@
 V3.0.1.0
 
+- Ctrl+V en un chat de WhatsApp, Telegram o de la lista compartida pega el texto en el campo de mensaje como borrador. Si la cuenta está en otra ventana, cambia primero a esa cuenta. En Telegram, Enter muestra una foto y Espacio reproduce o pausa el audio. Los temas con actividad reciente quedan al final. Alt+2 abre el último mensaje del tema más reciente. Desde el chat del bot, el atajo del campo de mensaje vuelve al último tema en el que escribiste en esta sesión. Elige Nuevo tema y confirma el nombre si tienes permiso para crearlo. En un mensaje del bot, Tab lleva a Comandos y botones del bot cuando está disponible. Enter abre la lista. Los comandos de texto y las respuestas preparadas se insertan como borradores. Los botones con una acción propia la ejecutan al seleccionarlos.
+
+- La lista compartida responde a los cambios de los chats y vuelve a dibujar cada fila visible cuando hace falta.
+
+- Cada fila indica el nombre del chat y el servicio. Si hay varias cuentas, también indica el nombre de la cuenta. Al abrirla por primera vez, la lista compartida recibe el foco mientras Telegram se conecta. Los atajos de chats rápidos usan la cuenta y el servicio del chat seleccionado. Para usar un chat rápido de otra ventana, cambia primero a su cuenta.
+
+- Los chats fijados aparecen arriba y mantienen su orden dentro de cada cuenta. Para abrir una vista como los estados o el historial de llamadas, selecciona primero una cuenta en el menú Cuentas.
+
+- Las conversaciones de las cuentas abiertas en esta ventana incluyen una vista previa del último mensaje.
+
+- La lista compartida de conversaciones responde más rápido. En Telegram, Individuales muestra personas y Mensajes guardados, y Solo bots muestra chats con bots.
+
+- Ctrl+Alt+0 abre la lista compartida de WhatsApp y Telegram. Cada fila indica el nombre del chat y el servicio. Si hay varias cuentas, también indica el nombre de la cuenta. Ctrl+F filtra la lista. El menú contextual usa la cuenta de la conversación seleccionada. Ctrl+Mayús+S guarda los adjuntos de Telegram con su nombre original cuando está disponible. Se conserva el formato del archivo.
+
 Esta versión trae correcciones sobre la 3.0.0.0.
 
 CORRECCIONES

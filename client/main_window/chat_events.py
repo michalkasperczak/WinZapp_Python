@@ -304,6 +304,9 @@ class ChatEventsMixin:
         conversations_panel instance, not per-conversation, so this works
         even while looking at a different conversation than the one playing.
         """
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None and telegram.IsShownOnScreen() and telegram.toggle_telegram_playback():
+            return
         cp = getattr(self, "conversations_panel", None)
         if cp is not None:
             cp.toggle_current_audio_playback()
@@ -314,6 +317,9 @@ class ChatEventsMixin:
         focused (uses the selected row) or a conversation already open (uses
         that conversation), from anywhere in the window.
         """
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None and telegram.IsShownOnScreen() and telegram.run_navigation_shortcut("main.ID_ALT_T"):
+            return
         cp = getattr(self, "conversations_panel", None)
         if cp is None:
             return

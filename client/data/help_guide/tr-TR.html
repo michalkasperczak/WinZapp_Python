@@ -221,9 +221,10 @@
     <a href="#yedekler-kayitlar" class="nav-link">16. Yedekler ve günlükler</a>
     <a href="#mac" class="nav-link">17. Mac'te WinZapp</a>
     <a href="#depolama" class="nav-link">18. Depolama yöneticisi</a>
-    <a href="#kisayollar" class="nav-link">19. Klavye kısayolları</a>
-    <a href="#sorun-giderme" class="nav-link">20. Sorun giderme</a>
-    <a href="#kayit-defteri" class="nav-link">21. Kılavuz değişiklik günlüğü</a>
+    <a href="#telegram" class="nav-link">19. Telegram</a>
+    <a href="#kisayollar" class="nav-link">20. Klavye kısayolları</a>
+    <a href="#sorun-giderme" class="nav-link">21. Sorun giderme</a>
+    <a href="#kayit-defteri" class="nav-link">22. Kılavuz değişiklik günlüğü</a>
   </div>
 </nav>
 
@@ -254,6 +255,7 @@
         <li><a href="#yedekler-kayitlar">Yedekler ve günlükler</a></li>
         <li><a href="#mac">Mac'te WinZapp</a></li>
         <li><a href="#depolama">Depolama yöneticisi</a></li>
+        <li><a href="#telegram">Telegram</a></li>
         <li><a href="#kisayollar">Klavye kısayolları</a></li>
         <li><a href="#sorun-giderme">Sorun giderme</a></li>
         <li><a href="#kayit-defteri">Kılavuz değişiklik günlüğü</a></li>
@@ -945,6 +947,14 @@
 <p>Hesaplar &gt; Hesapları yönet içindeki "WinZapp başladığında tüm hesaplara bağlan" onay kutusu, WinZapp her başladığında eşleştirilmiş diğer tüm hesapları arka planda açar. Varsayılan olarak kapalıdır ve tek bir hesap için değil, tüm kurulum için geçerlidir.</p>
 <p>Bir hesabı silmek (Hesaplar &gt; Hesapları yönet, Sil düğmesi) ona ait her şeyi kaldırır: mesajlar, medya, ayarlar, WhatsApp oturumunu tutan tarayıcı profili ve bu profilin yedekleri. Hemen kaldırılamayan her şey WinZapp'ın bir sonraki başlatılışında tamamlanır. Hesap tek hesapsa o da silinebilir: WinZapp onay ister (varsayılan Hayır), kapanır ve sonraki başlatma ilk çalıştırma olur.</p>
 
+<h3 id="all-conversations">Tüm sohbetler</h3>
+<p>Ctrl+Alt+0 ortak WhatsApp ve Telegram listesini açar. Her satır sohbetin adını ve hizmeti belirtir. Birden çok hesap varsa hesap adı da belirtilir. Ctrl+F listeyi filtreler. Bağlam menüsü seçilen sohbetin hesabını kullanır.</p>
+<p>Ortak liste sohbet değişikliklerine yanıt verir ve gerektiğinde ilgili görünür satırları yeniden çizer.</p>
+<p>Varsayılan olarak Ctrl+Shift+F1 ile Ctrl+Shift+F10 arasındaki kısayollar hızlı sohbet açar. Ctrl+Shift+0 ile Ctrl+Shift+9 arasındaki kısayollar WhatsApp mesaj listesindeki yer işaretlerini kaldırır. Hızlı sohbet kısayolları seçili sohbetin hesabını ve hizmetini kullanır. Başka bir penceredeki hızlı sohbeti kullanmak için önce onun hesabına geçin.</p>
+<p>Sabitlenen sohbetler en üstte görünür ve her hesabın kendi sırasını korur. Alt+2 ve Alt+3 seçili sohbeti açıp son mesaja veya okunmamış mesajlara gider. Alt+4 ile Alt+9 arası ve Alt+0 bir hesap seçtikten sonra çalışır. Ctrl+P seçili sohbeti kendi hesabında sabitler veya sabitlemeyi kaldırır. Durum güncellemeleri veya arama geçmişi gibi bir görünümü açmak için önce Hesaplar menüsünden bir hesap seçin.</p>
+<p>Bu pencerede açık olan hesaplardaki sohbetler son mesajın önizlemesini içerir.</p>
+<p>Ada göre atlamak için harf yazın. Enter sohbeti açar. Shift+F10 menüyü açar. Alt+1 listeye döner.</p>
+
 <h3>Eşitleme</h3>
 <ul>
   <li><strong>F5</strong> tüm sohbetleri siler ve yeniden indirir (onay ister; varsayılan Hayır'dır ve "Tekrar gösterme" vardır).</li>
@@ -1119,8 +1129,35 @@
 
   </section>
 
+  <section id="telegram" class="wiki-section" aria-labelledby="h-telegram">
+    <h2 id="h-telegram">📨 19. Telegram</h2>
+<h3>Telegram sohbet listesi</h3>
+<p>Hesaplar menüsünden Telegram&#x27;ı seçin. F1 klavye yardımını açar.</p>
+<p>Alt+1 sohbet listesine döner. Alt+2 seçili sohbetteki son mesaja gider. Alt+3 o sohbetteki okunmamış mesajlara gider. Alt+0 Kayıtlı Mesajlar&#x27;ı açar.</p>
+<p>Ctrl+N, Telegram&#x27;da arama seçeneği olan kişi listesini açar. Ctrl+F geçerli sohbet listesinde arar.</p>
+<p>Sohbet listesinde Alt+Shift+F filtreleri açar. Alt+Shift+1 ile Alt+Shift+7 aşağıdaki filtreleri sırayla seçer — Tümü, Okunmamış, Gruplar, Bireysel, Yalnızca kişiler, Çevrimiçi kişiler, Yalnızca botlar.</p>
+<p>Bireysel, kişilerle özel sohbetleri ve Kayıtlı Mesajları gösterir. Bot sohbetleri için Yalnızca botlar filtresini seçin.</p>
+<h3>Hızlı sohbetler</h3>
+<p>Hızlı sohbet atamak için sohbeti seçin veya açın ve Ctrl+Alt+Shift ile F1 ile F10 arasındaki bir tuşa basın. Aynı Telegram oturumunda sohbeti açmak için Ctrl+Shift ile aynı işlev tuşuna basın. WhatsApp&#x27;ın kendi atamaları vardır. F10 sıfır numaralı yuvayı kullanır.</p>
+<h3>Telegram mesajları ve aramaları</h3>
+<p>Sohbet listesinin bağlam menüsündeki Paylaş, varsa profil bağlantısını veya kişiyi paylaşır.</p>
+<p>Mesaj listesinde Shift+Enter seçili metni WinZapp&#x27;te seçilen dile çevirir. Alt+Shift+T sesli veya görüntülü notun dökümünü bir pencerede açar. Alt+Shift+N dökümü mesaj satırında gösterir. Dökümün kullanılabilirliğini Telegram belirtir.</p>
+<p>Mesaj listesinde Ctrl+yukarı ok ve Ctrl+aşağı ok, aynı kişinin önceki veya sonraki mesajına gider. Özel sohbette seçili satıra göre sizin mesajlarınız veya diğer kişinin mesajları arasında dolaşır.</p>
+<p>Alt+6, Telegram arama geçmişini ana pencerede açar. Ctrl+Tab ve Ctrl+Shift+Tab filtreyi değiştirir, Alt+L arama listesine odaklanır ve F5 listeyi yeniler. Daha fazla arama göster eski kayıtları yükler. Enter seçili aramanın sohbetini açar. Bağlam menüsünden profili açabilir, kullanılabilir bir kişiyi ekleyebilir veya profil bilgilerini kopyalayabilirsiniz. Alt+1 sohbet listesine döner.</p>
+<p>Grup bağlam menüsünden Grup üyeleri seçeneğini seçin. Odak ilk üyededir. Tab arama alanına geçer, Enter seçili üyenin profilini açar.</p>
+<p>Konuları olan bir sohbet açıldığında odak konu listesindedir. Oklarla seçim yapın, Enter ile açın ve Tab ile aramaya geçin. Ctrl+PageUp ve Ctrl+PageDown, mesaj yazma alanından da komşu konuya geçer.</p>
+<p>Konuları olan açık bir sohbette Ctrl+Alt+PageDown, mesaj alanından da konu listesini açar.</p>
+<p>Shift+Enter, bir mesajı Telegram üzerinden çevirir. Çeviriyi ve orijinal dökümü okumak için desteklenen bir sesli mesajın veya video notunun bağlam menüsünden Yazıya dök ve çevir’i seçin.</p>
+
+<p id="telegram-attachment-save">Ctrl+Shift+S Telegram ekini varsa özgün adıyla kaydeder. Dosya biçimi korunur.</p>
+<p>WhatsApp, Telegram veya ortak listedeki bir sohbette Ctrl+V, panodaki metni mesaj alanına taslak olarak yapıştırır. Hesap başka bir penceredeyse önce o hesaba geçin.</p>
+<p>Telegram’da Enter fotoğrafı önizler, Boşluk sesi oynatır veya duraklatır. En son etkin olan konular listenin sonundadır. Alt+2 en güncel konudaki son mesajı açar. Bot sohbetinde yazma alanı kısayolu bu oturumda yazdığınız son konuya döner. İzin varsa Yeni konu seçeneğini seçin ve konunun adını onaylayın.</p>
+<p>Bir bot mesajında Tab, varsa Bot komutları ve düğmeleri düğmesine gider. Enter seçenekleri açar. Metin komutları ve hazır yanıtlar taslak olarak eklenir. Kendi eylemi olan düğmeler seçildiğinde o eylemi gerçekleştirir.</p>
+
+  </section>
+
   <section id="kisayollar" class="wiki-section" aria-labelledby="h-kisayollar">
-    <h2 id="h-kisayollar">⌨️ 19. Klavye kısayolları</h2>
+    <h2 id="h-kisayollar">⌨️ 20. Klavye kısayolları</h2>
 <div class="callout info">
   <div class="callout-title">ℹ️ Koddan üretilen liste</div>
   Aşağıdaki tablolar WinZapp'ın kısayol kataloğundan otomatik olarak üretilir ve fabrika tuşlarını gösterir. Programda da F1 ile veya Yardım &gt; Klavye kısayolları içinde görünürler. Herhangi bir tuş Ayarlar'ın Klavye kısayolları sekmesinde değiştirilebilir.
@@ -1156,6 +1193,7 @@
 <tr><td class="field-name">Ctrl+Alt+Shift+B</td><td>Medyayı indir</td></tr>
 <tr><td class="field-name">Ctrl+Alt+Shift+O</td><td>Çevrimdışı mod</td></tr>
 <tr><td class="field-name">Ctrl+Shift+K</td><td>Kilitli sohbetler kasasını kapat ve gizle</td></tr>
+<tr><td class="field-name">Ctrl+Alt+0</td><td>Tüm sohbetler</td></tr>
 <tr><td class="field-name">Ctrl+Alt+1 a 9</td><td>Eşleşen eşlenmiş hesaba geç</td></tr>
 <tr><td class="field-name">Ctrl+F4</td><td>Diğerlerini açık bırakarak geçerli hesabı kapat</td></tr>
 <tr><td class="field-name">Ctrl+0 a 9</td><td>Odaklanılan mesaja yer işareti koy veya mevcut yer işaretine git</td></tr>
@@ -1176,6 +1214,7 @@
 <tr><th>Kısayol</th><th>İşlem</th></tr>
 <tr><td class="field-name">Alt+M</td><td>Mesajlar</td></tr>
 <tr><td class="field-name">Ctrl+F</td><td>Sohbetlerde ara</td></tr>
+<tr><td class="field-name">Ctrl+V</td><td>Seçili sohbete metin yapıştır</td></tr>
 <tr><td class="field-name">Ctrl+N</td><td>Yeni sohbet</td></tr>
 <tr><td class="field-name">Delete</td><td>Sohbeti sil</td></tr>
 <tr><td class="field-name">Alt+Shift+C</td><td>Telefon numarasını kopyala</td></tr>
@@ -1479,6 +1518,34 @@
 <tr><th>Kısayol</th><th>İşlem</th></tr>
 <tr><td class="field-name">F5</td><td>Yöneticileri ve takipçileri yeniden oku</td></tr>
 </table>
+<h3>Telegram mesajları ve aramaları</h3>
+<table class="field-table">
+<tr><th>Kısayol</th><th>İşlem</th></tr>
+<tr><td class="field-name">Sol Ok</td><td>Alıntılanan mesaja git</td></tr>
+<tr><td class="field-name">Sağ Ok</td><td>Yanıta dön</td></tr>
+<tr><td class="field-name">Ctrl+Enter</td><td>Bağlantıyı veya eki aç</td></tr>
+<tr><td class="field-name">Ctrl+O</td><td>Gruba katıl veya gruptan ayrıl</td></tr>
+<tr><td class="field-name">Ctrl+Alt+Page Down</td><td>Konular</td></tr>
+<tr><td class="field-name">Ctrl+Page Up</td><td>Önceki konu</td></tr>
+<tr><td class="field-name">Ctrl+Page Down</td><td>Sonraki konu</td></tr>
+<tr><td class="field-name">Alt+Yukarı Ok</td><td>Bağlantı veya ek içeren önceki ileti</td></tr>
+<tr><td class="field-name">Alt+Aşağı Ok</td><td>Bağlantı veya ek içeren sonraki ileti</td></tr>
+<tr><td class="field-name">Ctrl+Yukarı Ok</td><td>Aynı göndericinin önceki iletisi</td></tr>
+<tr><td class="field-name">Ctrl+Aşağı Ok</td><td>Aynı göndericinin sonraki iletisi</td></tr>
+<tr><td class="field-name">Alt+Sol Ok</td><td>Önceki iletilen ileti</td></tr>
+<tr><td class="field-name">Alt+Sağ Ok</td><td>Sonraki iletilen ileti</td></tr>
+</table>
+<h3>Telegram sohbet listesi</h3>
+<table class="field-table">
+<tr><th>Kısayol</th><th>İşlem</th></tr>
+<tr><td class="field-name">Alt+Shift+1</td><td>Tümü</td></tr>
+<tr><td class="field-name">Alt+Shift+2</td><td>Okunmamış</td></tr>
+<tr><td class="field-name">Alt+Shift+3</td><td>Gruplar</td></tr>
+<tr><td class="field-name">Alt+Shift+4</td><td>Bireysel</td></tr>
+<tr><td class="field-name">Alt+Shift+5</td><td>Yalnızca kişiler</td></tr>
+<tr><td class="field-name">Alt+Shift+6</td><td>Çevrimiçi kişiler</td></tr>
+<tr><td class="field-name">Alt+Shift+7</td><td>Yalnızca botlar</td></tr>
+</table>
 <h3>Tuşu atanmamış komutlar</h3>
 <p>Bu komutlar Ayarlar’daki Klavye kısayolları sekmesinde bulunur, ancak tuşsuz gelir. Kullanmak isterseniz orada bir tuş seçin.</p>
 <table class="field-table">
@@ -1508,7 +1575,7 @@
   </section>
 
   <section id="sorun-giderme" class="wiki-section" aria-labelledby="h-sorun-giderme">
-    <h2 id="h-sorun-giderme">🧰 20. Sorun giderme</h2>
+    <h2 id="h-sorun-giderme">🧰 21. Sorun giderme</h2>
 <table class="field-table">
   <tr><th>Durum</th><th>Ne yapmalı</th></tr>
   <tr><td>WinZapp yeniden eşleştirmenizi istiyor</td><td>Numara veya QR koduyla eşleştirin. Sohbetleriniz yalnızca farklı bir numara bağlarsanız silinir. Sebepsiz yere olduysa, yeniden açmadan önce <code>log.log</code> ve <code>shutdown_audit.log</code> dosyalarını saklayın.</td></tr>
@@ -1530,11 +1597,18 @@
   </section>
 
   <section id="kayit-defteri" class="wiki-section" aria-labelledby="h-kayit-defteri">
-    <h2 id="h-kayit-defteri">📝 21. Kılavuz değişiklik günlüğü</h2>
+    <h2 id="h-kayit-defteri">📝 22. Kılavuz değişiklik günlüğü</h2>
 <p>Arapça artık Ayarlar > Genel > Dil bölümünde ve Windows yükleyicisi ile kaldırma programında kullanılabilir.</p>
 <p class="lead">Özellik getiren her yeni alpha kılavuza eklenir. Bu liste kılavuzun hangi alpha'ya kadar tam olduğunu ve her turda neyin eklendiğini gösterir.</p>
 <table class="field-table">
   <tr><th>Alpha</th><th>Kılavuza girenler</th></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>WhatsApp, Telegram veya ortak listedeki bir sohbette Ctrl+V, panodaki metni mesaj alanına taslak olarak yapıştırır. Hesap başka bir penceredeyse önce o hesaba geçin. Telegram’da Enter fotoğrafı önizler, Boşluk sesi oynatır veya duraklatır. En son etkin olan konular listenin sonundadır. Alt+2 en güncel konudaki son mesajı açar. Bot sohbetinde yazma alanı kısayolu bu oturumda yazdığınız son konuya döner. İzin varsa Yeni konu seçeneğini seçin ve konunun adını onaylayın. Bir bot mesajında Tab, varsa Bot komutları ve düğmeleri düğmesine gider. Enter seçenekleri açar. Metin komutları ve hazır yanıtlar taslak olarak eklenir. Kendi eylemi olan düğmeler seçildiğinde o eylemi gerçekleştirir.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ortak liste sohbet değişikliklerine yanıt verir ve gerektiğinde ilgili görünür satırları yeniden çizer.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Her satır sohbetin adını ve hizmeti belirtir. Birden çok hesap varsa hesap adı da belirtilir. Ortak liste ilk açılışta Telegram bağlanırken odağı alır. Hızlı sohbet kısayolları seçili sohbetin hesabını ve hizmetini kullanır. Başka bir penceredeki hızlı sohbeti kullanmak için önce onun hesabına geçin.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Sabitlenen sohbetler en üstte görünür ve her hesabın kendi sırasını korur. Durum güncellemeleri veya arama geçmişi gibi bir görünümü açmak için önce Hesaplar menüsünden bir hesap seçin.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Bu pencerede açık olan hesaplardaki sohbetler son mesajın önizlemesini içerir.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ortak sohbet listesi daha hızlı tepki verir. Telegram&#x27;da Bireysel filtresi kişileri ve Kayıtlı Mesajları, Yalnızca botlar filtresi bot sohbetlerini gösterir.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+Alt+0 ortak WhatsApp ve Telegram listesini açar. Her satır sohbetin adını ve hizmeti belirtir. Birden çok hesap varsa hesap adı da belirtilir. Ctrl+F listeyi filtreler. Bağlam menüsü seçilen sohbetin hesabını kullanır. Ctrl+Shift+S Telegram ekini varsa özgün adıyla kaydeder. Dosya biçimi korunur.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Gönderilen mesajlar: Neonize motorunda, gönderdiğiniz mesajlar WinZapp yeniden açıldığında konuşmadan kaybolabiliyordu, çünkü bir kopyaları saklanmıyordu. Gönderilen her mesaj artık gönderimi onaylanır onaylanmaz saklanıyor.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Neonize grup aramaları: her kişinin sesinin kendi NetEQ oynatması vardır; kaybolan bir ses paketi, bazı telefonların sonraki pakette gönderdiği kopyadan kurtarılır.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Sabitlenen mesajlar: "Sabitlenen mesajlar" penceresinde mesaj listesinin bağlam menüsü ve kısayolları; seçili mesajlarda "Seçilenlerin sabitlemesini kaldır" ve Ctrl+Shift+P; "Bir sohbet açılınca kaç mesajın sabitlendiğini duyur" seçeneği.</td></tr>

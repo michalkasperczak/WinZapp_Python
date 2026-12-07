@@ -221,9 +221,10 @@
     <a href="#backups-logs" class="nav-link">16. Backups and logs</a>
     <a href="#mac" class="nav-link">17. WinZapp on the Mac</a>
     <a href="#storage" class="nav-link">18. Storage manager</a>
-    <a href="#shortcuts" class="nav-link">19. Keyboard shortcuts</a>
-    <a href="#troubleshooting" class="nav-link">20. Troubleshooting</a>
-    <a href="#changelog" class="nav-link">21. Guide update log</a>
+    <a href="#telegram" class="nav-link">19. Telegram</a>
+    <a href="#shortcuts" class="nav-link">20. Keyboard shortcuts</a>
+    <a href="#troubleshooting" class="nav-link">21. Troubleshooting</a>
+    <a href="#changelog" class="nav-link">22. Guide update log</a>
   </div>
 </nav>
 
@@ -254,6 +255,7 @@
         <li><a href="#backups-logs">Backups and logs</a></li>
         <li><a href="#mac">WinZapp on the Mac</a></li>
         <li><a href="#storage">Storage manager</a></li>
+        <li><a href="#telegram">Telegram</a></li>
         <li><a href="#shortcuts">Keyboard shortcuts</a></li>
         <li><a href="#troubleshooting">Troubleshooting</a></li>
         <li><a href="#changelog">Guide update log</a></li>
@@ -945,6 +947,14 @@
 <p>In Accounts &gt; Manage accounts, the check box "Connect all accounts when WinZapp starts" makes WinZapp open every other paired account in the background each time it starts. It is off by default and applies to the whole installation, not to a single account.</p>
 <p>Deleting an account (Accounts &gt; Manage accounts, Delete button) removes everything it owns: messages, media, settings, the browser profile that holds the WhatsApp login and that profile's backups. Anything that cannot be removed right away is finished the next time WinZapp starts. When the account is the only one, it can be deleted too: WinZapp asks for confirmation (No is the default), closes, and the next start is a first run.</p>
 
+<h3 id="all-conversations">All conversations</h3>
+<p>Ctrl+Alt+0 opens the shared WhatsApp and Telegram list. Each row names the chat and its service. With several accounts it also includes the account name. Ctrl+F filters this list. The context menu uses the account of the selected conversation.</p>
+<p>The shared list responds to chat changes and repaints individual visible rows as needed.</p>
+<p>By default Ctrl+Shift+F1 through Ctrl+Shift+F10 open quick chats, and Ctrl+Shift+0 through Ctrl+Shift+9 remove bookmarks in the WhatsApp message list. Quick chat shortcuts use the selected chat’s account and service. For a quick chat in another window, switch to its account first.</p>
+<p>Pinned chats come first and keep their order within each account. Alt+2 and Alt+3 open the selected chat at its latest or unread messages. Alt+4 through Alt+9 and Alt+0 act within the account you select. Ctrl+P pins or unpins the selected chat in its account. To open a view such as status updates or call history, first select an account from the Accounts menu.</p>
+<p>Conversations from the accounts open in this window include a preview of the latest message.</p>
+<p>Type letters to jump by name. Enter opens the conversation. Shift+F10 opens the menu. Alt+1 returns to the list.</p>
+
 <h3>Sync</h3>
 <ul>
   <li><strong>F5</strong> deletes and downloads all chats again (asks for confirmation, with No as the default and "Don't show again").</li>
@@ -1119,8 +1129,35 @@
 
   </section>
 
+  <section id="telegram" class="wiki-section" aria-labelledby="h-telegram">
+    <h2 id="h-telegram">📨 19. Telegram</h2>
+<h3>Telegram chats</h3>
+<p>Open Telegram from the Accounts menu. Use F1 for the panel&#x27;s keyboard help.</p>
+<p>Alt+1 returns to the chat list. Alt+2 opens the last message in the highlighted chat. Alt+3 goes to its unread messages. Alt+0 opens Saved Messages.</p>
+<p>Ctrl+N opens a contact picker with an option to search Telegram. Ctrl+F searches the current chat list.</p>
+<p>On the chat list, Alt+Shift+F opens the filters. Alt+Shift+1 to Alt+Shift+7 select the following filters in order — All, Unread, Groups, Individual, Contacts only, Online contacts and people, Bots only.</p>
+<p>Individual shows private chats with people, including Saved Messages. Choose Bots only for bot chats.</p>
+<h3>Quick chats</h3>
+<p>To assign a quick chat, focus its row or open the conversation and press Ctrl+Alt+Shift+F1 to F10. In that Telegram session, press Ctrl+Shift with the same function key to open it. WhatsApp has its own assignments. F10 belongs to slot zero.</p>
+<h3>Telegram messages and calls</h3>
+<p>On the chat list, Share in the context menu offers the profile link or contact when available.</p>
+<p>On the message list, Shift+Enter translates the selected text into the language chosen in WinZapp. Alt+Shift+T opens a voice or video note transcript in a window. Alt+Shift+N shows it in the message row. Telegram indicates when a transcript is available.</p>
+<p>On the message list, Ctrl+Up and Ctrl+Down go to the previous or next message from the same sender. In a private chat they follow your messages or the other person&#x27;s messages, depending on the selected row.</p>
+<p>Alt+6 opens Telegram call history in the main window. Ctrl+Tab and Ctrl+Shift+Tab change filters, Alt+L focuses the call list, and F5 refreshes it. Choose Show more calls to load older entries. Enter opens the selected call&#x27;s chat. From the call&#x27;s context menu you can view the profile, add an available contact or copy profile details. Alt+1 returns to the chat list.</p>
+<p>Choose Group members in a group&#x27;s context menu. Focus starts on the first member. Tab opens the search field and Enter on a member opens their profile.</p>
+<p>When you open a chat with topics, focus starts on the topic list. Use the arrows to select, Enter to open and Tab to search. In a topic, Ctrl+PageUp and Ctrl+PageDown switch to the adjacent topic, including from the message composer.</p>
+<p>In an open chat with topics, Ctrl+Alt+PageDown opens the topic list, including from the message composer.</p>
+<p>Shift+Enter translates one message through Telegram. Choose Transcribe and translate from the context menu of a supported voice or video note to read the translation and the original transcript.</p>
+
+<p id="telegram-attachment-save">Ctrl+Shift+S saves a Telegram attachment under its original name when available. The file format is kept.</p>
+<p>Ctrl+V on a WhatsApp, Telegram or shared chat row pastes clipboard text into its message editor as a draft. For an account in another window, switch to that account first.</p>
+<p>In Telegram, Enter previews a photo. Space plays or pauses audio. Topics are shown with recent activity at the bottom. Alt+2 opens the latest message in the most active topic. The existing message-editor shortcut on a bot’s chat row resumes the last topic you wrote in during this session. Choose New topic and confirm a name to create one when permitted.</p>
+<p>In a bot’s message list, Tab reaches Bot commands and buttons when the message offers them. Enter opens the choices. Text commands and replies go into the editor as drafts. Telegram buttons with a built-in action run it when selected.</p>
+
+  </section>
+
   <section id="shortcuts" class="wiki-section" aria-labelledby="h-shortcuts">
-    <h2 id="h-shortcuts">⌨️ 19. Keyboard shortcuts</h2>
+    <h2 id="h-shortcuts">⌨️ 20. Keyboard shortcuts</h2>
 <div class="callout info">
   <div class="callout-title">ℹ️ List generated from the code</div>
   The tables below are generated automatically from WinZapp's shortcut catalog and show the factory keys. They also appear in the program, on F1 or Help &gt; Keyboard shortcuts. Any key can be changed in the Keyboard shortcuts tab of Settings.
@@ -1156,6 +1193,7 @@
 <tr><td class="field-name">Ctrl+Alt+Shift+B</td><td>Download media</td></tr>
 <tr><td class="field-name">Ctrl+Alt+Shift+O</td><td>Offline mode</td></tr>
 <tr><td class="field-name">Ctrl+Shift+K</td><td>Close and hide the locked-chats vault</td></tr>
+<tr><td class="field-name">Ctrl+Alt+0</td><td>All conversations</td></tr>
 <tr><td class="field-name">Ctrl+Alt+1 a 9</td><td>Switch to the matching paired account</td></tr>
 <tr><td class="field-name">Ctrl+F4</td><td>Close the current account, keeping the others open</td></tr>
 <tr><td class="field-name">Ctrl+0 a 9</td><td>Bookmark the focused message, or jump to an existing bookmark</td></tr>
@@ -1176,6 +1214,7 @@
 <tr><th>Shortcut</th><th>Action</th></tr>
 <tr><td class="field-name">Alt+M</td><td>Messages</td></tr>
 <tr><td class="field-name">Ctrl+F</td><td>Search chats</td></tr>
+<tr><td class="field-name">Ctrl+V</td><td>Paste text into the selected chat</td></tr>
 <tr><td class="field-name">Ctrl+N</td><td>New chat</td></tr>
 <tr><td class="field-name">Delete</td><td>Delete chat</td></tr>
 <tr><td class="field-name">Alt+Shift+C</td><td>Copy phone number</td></tr>
@@ -1479,6 +1518,34 @@
 <tr><th>Shortcut</th><th>Action</th></tr>
 <tr><td class="field-name">F5</td><td>Read the admins and followers again</td></tr>
 </table>
+<h3>Telegram messages and calls</h3>
+<table class="field-table">
+<tr><th>Shortcut</th><th>Action</th></tr>
+<tr><td class="field-name">Left Arrow</td><td>Go to quoted message</td></tr>
+<tr><td class="field-name">Right Arrow</td><td>Return to the reply</td></tr>
+<tr><td class="field-name">Ctrl+Enter</td><td>Open link or attachment</td></tr>
+<tr><td class="field-name">Ctrl+O</td><td>Join or leave group</td></tr>
+<tr><td class="field-name">Ctrl+Alt+Page Down</td><td>Topics</td></tr>
+<tr><td class="field-name">Ctrl+Page Up</td><td>Previous topic</td></tr>
+<tr><td class="field-name">Ctrl+Page Down</td><td>Next topic</td></tr>
+<tr><td class="field-name">Alt+Up Arrow</td><td>Previous message with a link or attachment</td></tr>
+<tr><td class="field-name">Alt+Down Arrow</td><td>Next message with a link or attachment</td></tr>
+<tr><td class="field-name">Ctrl+Up Arrow</td><td>Previous message from the same sender</td></tr>
+<tr><td class="field-name">Ctrl+Down Arrow</td><td>Next message from the same sender</td></tr>
+<tr><td class="field-name">Alt+Left Arrow</td><td>Previous forwarded message</td></tr>
+<tr><td class="field-name">Alt+Right Arrow</td><td>Next forwarded message</td></tr>
+</table>
+<h3>Telegram chats</h3>
+<table class="field-table">
+<tr><th>Shortcut</th><th>Action</th></tr>
+<tr><td class="field-name">Alt+Shift+1</td><td>All</td></tr>
+<tr><td class="field-name">Alt+Shift+2</td><td>Unread</td></tr>
+<tr><td class="field-name">Alt+Shift+3</td><td>Groups</td></tr>
+<tr><td class="field-name">Alt+Shift+4</td><td>Individual</td></tr>
+<tr><td class="field-name">Alt+Shift+5</td><td>Contacts only</td></tr>
+<tr><td class="field-name">Alt+Shift+6</td><td>Online contacts and people</td></tr>
+<tr><td class="field-name">Alt+Shift+7</td><td>Bots only</td></tr>
+</table>
 <h3>Commands with no key assigned</h3>
 <p>These commands exist in the Keyboard shortcuts tab of Settings but come with no key. Pick one there if you want to use them.</p>
 <table class="field-table">
@@ -1508,7 +1575,7 @@
   </section>
 
   <section id="troubleshooting" class="wiki-section" aria-labelledby="h-troubleshooting">
-    <h2 id="h-troubleshooting">🧰 20. Troubleshooting</h2>
+    <h2 id="h-troubleshooting">🧰 21. Troubleshooting</h2>
 <table class="field-table">
   <tr><th>Situation</th><th>What to do</th></tr>
   <tr><td>WinZapp asks you to pair again</td><td>Pair with number or QR code. Your chats are only deleted if you connect a different number. If it happened for no reason, keep <code>log.log</code> and <code>shutdown_audit.log</code> before opening it again.</td></tr>
@@ -1530,11 +1597,18 @@
   </section>
 
   <section id="changelog" class="wiki-section" aria-labelledby="h-changelog">
-    <h2 id="h-changelog">📝 21. Guide update log</h2>
+    <h2 id="h-changelog">📝 22. Guide update log</h2>
 <p>Arabic is now available in Settings > General > Language, with Arabic text in the Windows installer and uninstaller.</p>
 <p class="lead">Every new alpha that brings features is added to the guide. This list shows up to which alpha the guide is complete and what was added in each round.</p>
 <table class="field-table">
   <tr><th>Alpha</th><th>What went into the guide</th></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+V on a WhatsApp, Telegram or shared chat row pastes clipboard text into its message editor as a draft. For an account in another window, switch to that account first. In Telegram, Enter previews a photo. Space plays or pauses audio. Topics are shown with recent activity at the bottom. Alt+2 opens the latest message in the most active topic. The existing message-editor shortcut on a bot’s chat row resumes the last topic you wrote in during this session. Choose New topic and confirm a name to create one when permitted. In a bot’s message list, Tab reaches Bot commands and buttons when the message offers them. Enter opens the choices. Text commands and replies go into the editor as drafts. Telegram buttons with a built-in action run it when selected.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>The shared list responds to chat changes and repaints individual visible rows as needed.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Each row names the chat and its service. With several accounts it also includes the account name. On first opening, the shared list gets focus before Telegram finishes connecting. Quick chat shortcuts use the selected chat’s account and service. For a quick chat in another window, switch to its account first.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Pinned chats come first and keep their order within each account. To open a view such as status updates or call history, first select an account from the Accounts menu.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Conversations from the accounts open in this window include a preview of the latest message.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>The shared conversations list responds faster. Telegram&#x27;s Individual filter shows people and Saved Messages, and Bots only shows bot chats.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+Alt+0 opens the shared WhatsApp and Telegram list. Each row names the chat and its service. With several accounts it also includes the account name. Ctrl+F filters this list. The context menu uses the account of the selected conversation. Ctrl+Shift+S saves a Telegram attachment under its original name when available. The file format is kept.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Sent messages: with the Neonize engine, messages you sent could disappear from the conversation when WinZapp was reopened, because no copy of them was stored. Each sent message is now stored as soon as its delivery is confirmed.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Neonize group calls: each person's audio has its own NetEQ playback; a lost audio packet is recovered from the copy some phones send in the next one.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Pinned messages: the "Pinned messages" window has the message list's context menu and shortcuts; "Unpin selected" and Ctrl+Shift+P on selected messages; the "Announce how many messages are pinned when a chat opens" option.</td></tr>

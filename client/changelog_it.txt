@@ -1,5 +1,19 @@
 V3.0.1.0
 
+- Ctrl+V su una chat di WhatsApp, Telegram o dell’elenco comune incolla il testo nel campo del messaggio come bozza. Per un account in un’altra finestra, passa prima a quell’account. In Telegram, Invio mostra l’anteprima di una foto e Spazio riproduce o mette in pausa l’audio. Gli argomenti con attività recente sono in fondo. Alt+2 apre l’ultimo messaggio dell’argomento più recente. Dalla chat del bot, la scorciatoia del campo del messaggio torna all’ultimo argomento in cui hai scritto durante questa sessione. Per creare un argomento, scegli Nuovo argomento e conferma il nome se hai il permesso. Su un messaggio del bot, Tab raggiunge Comandi e pulsanti del bot quando disponibile. Invio apre l’elenco. I comandi di testo e le risposte pronte diventano bozze. I pulsanti con un’azione propria la eseguono quando vengono selezionati.
+
+- L’elenco comune reagisce alle modifiche delle chat e aggiorna le singole righe visibili quando serve.
+
+- Ogni riga indica il nome della chat e il servizio. Se ci sono più account, indica anche il nome dell’account. Alla prima apertura l’elenco comune riceve il focus mentre Telegram si connette. Le scorciatoie delle chat rapide usano l’account e il servizio della chat selezionata. Per usare una chat rapida di un’altra finestra, passa prima al suo account.
+
+- Le chat fissate sono in cima e mantengono il proprio ordine all'interno di ogni account. Per aprire una vista come gli aggiornamenti di stato o la cronologia delle chiamate, scegli prima un account dal menu Account.
+
+- Le conversazioni degli account aperti in questa finestra includono un'anteprima dell'ultimo messaggio.
+
+- L'elenco comune delle conversazioni risponde più rapidamente. Su Telegram, Individuale mostra persone e Messaggi salvati e Solo bot mostra le chat con i bot.
+
+- Ctrl+Alt+0 apre l'elenco comune di WhatsApp e Telegram. Ogni riga indica il nome della chat e il servizio. Se ci sono più account, indica anche il nome dell’account. Ctrl+F filtra l'elenco. Il menu contestuale usa l'account della conversazione selezionata. Ctrl+Maiusc+S salva gli allegati Telegram con il nome originale, quando disponibile. Il formato del file viene conservato.
+
 This release brings fixes on top of 3.0.0.0.
 
 FIXES

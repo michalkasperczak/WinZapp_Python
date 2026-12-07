@@ -982,6 +982,9 @@ class ConversationsPanel(
             self.conversation_panel,
             style=wx.TE_MULTILINE | wx.TE_PROCESS_ENTER | wx.TE_DONTWRAP,
         )
+        from main_window.combined_chats import AccessibleCombinedMessageField
+
+        self.message_field.SetAccessible(AccessibleCombinedMessageField(self.main_window))
         self.message_field.Bind(wx.EVT_TEXT,       self.on_change_message_field)
         self.message_field.Bind(wx.EVT_TEXT_ENTER, self.on_send_message)
         self.message_field.Bind(wx.EVT_KEY_DOWN,   self._on_message_field_key_down)
@@ -1188,7 +1191,9 @@ class ConversationsPanel(
 
         label = self.main_window.i18n.t("messages").replace("&", "")
         control.InsertColumn(0, label, width=360)
-        accessible = AccessibleMessagesListControl(label)
+        from main_window.combined_chats import whatsapp_conversation_name
+
+        accessible = AccessibleMessagesListControl(label, lambda: whatsapp_conversation_name(self.main_window))
         control.SetAccessible(accessible)
         if hasattr(self, "_messages_list_accessibles"):
             self._messages_list_accessibles[mode] = accessible

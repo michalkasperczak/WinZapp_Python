@@ -1,5 +1,5 @@
-"""The content panels that are not chat lists: Status, Calls, Communities and
-Channels. One content panel is on screen at a time.
+"""The content panels that are not chat lists: Status, Calls, Communities,
+Channels, Contacts and Telegram. One content panel is on screen at a time.
 
 Every place that puts a chat list (or a conversation) on screen hides these
 first; it used to name Status and Calls one by one in eight places, and a
@@ -9,9 +9,78 @@ the switch Alt+8, Alt+9 and the navigation list make to Communities and
 Channels: the same as Alt+6 makes to Calls.
 """
 
+from dataclasses import dataclass
+import logging
+
+
+@dataclass(frozen=True, slots=True)
+class SidePanelCommand:
+    navigation_key: str
+    panel_name: str
+    label_key: str
+    help_key: str
+    fixed_shortcut: str = ""
+
+    def available(self, window):
+        return getattr(window, self.panel_name, None) is not None
+
+    def active(self, window):
+        panel = getattr(window, self.panel_name, None)
+        return bool(panel is not None and getattr(panel, "IsShownOnScreen", lambda: False)())
+
+    def shortcut_id(self, window):
+        if self.fixed_shortcut:
+            return self.fixed_shortcut if self.available(window) else None
+        slots = getattr(window, "_account_hotkey_slots", None)
+        if self.available(window) and slots is not None:
+            slot = next((digit for digit in range(1, 10) if digit not in slots), None)
+            if slot is not None:
+                return f"main.account[{slot}]"
+        return None
+
+    def menu_label(self, window):
+        from ui.shortcut_bindings import popup_item_label
+
+        label = window.i18n.t(self.label_key)
+        shortcut = self.shortcut_id(window)
+        return popup_item_label(window, label, shortcut) if shortcut else label
+
+    def help_label(self, window):
+        label, _, shortcut = self.menu_label(window).partition("\t")
+        return f"{label} ({shortcut})" if shortcut else label
+
+    def add_accounts_item(self, window, menu, item_id):
+        if not self.available(window):
+            return None
+        menu.AppendSeparator()
+        return menu.Append(item_id, self.menu_label(window))
+
+    def execute(self, window):
+        panel = getattr(window, self.panel_name, None)
+        if self.active(window):
+            panel.restore_focus()
+            return panel
+        if panel is not None and not getattr(panel, "can_show", lambda: True)():
+            return None
+        panel = show_side_panel(window, self.panel_name)
+        if panel is not None:
+            panel.on_show()
+        return panel
+
+
+TELEGRAM_COMMAND = SidePanelCommand(
+    "telegram", "telegram_panel", "telegram_nav", "telegram_help_entry")
+COMBINED_CHATS_COMMAND = SidePanelCommand(
+    "combined_chats", "combined_chats_panel", "combined_chats", "combined_chats_help", "main.combined_chats")
+ACCOUNT_NAVIGATION_SHORTCUTS = frozenset((
+    "main.ID_ALT_4", "main.ID_ALT_5", "main.ID_ALT_6", "main.ID_ALT_7",
+    "main.ID_COMMUNITIES", "main.ID_CHANNELS", "main.ID_STARRED",
+))
+
+
 #: attribute names on the main window, in the content sizer's order
 SIDE_PANELS = ("status_panel", "calls_panel", "communities_panel", "channels_panel",
-               "contacts_panel")
+               "contacts_panel", "telegram_panel", "combined_chats_panel")
 #: the chat lists, which show_chat_panel() switches between
 CHAT_LIST_PANELS = ("archived_conversations_panel", "locked_conversations_panel")
 
@@ -24,9 +93,22 @@ def side_panels(mw):
 
 def hide_side_panels(mw, keep=None):
     """Hide every side panel but *keep*."""
+    leaving_shared = (COMBINED_CHATS_COMMAND.active(mw)
+                      and keep is not getattr(mw, COMBINED_CHATS_COMMAND.panel_name))
     for panel in side_panels(mw):
         if panel is not keep:
             panel.Hide()
+            on_hide = getattr(panel, "on_hide", None)
+            if on_hide is not None:
+                on_hide()
+    if leaving_shared:
+        refresh_navigation_labels(mw)
+
+
+def refresh_navigation_labels(mw):
+    navigation = getattr(mw, "navigation_panel", None)
+    if navigation is not None:
+        navigation.rebuild_items()
 
 
 def show_side_panel(mw, name):
@@ -62,6 +144,15 @@ def show_contacts(mw):
     if panel is not None:
         panel.on_show()
     return panel
+
+
+def close_telegram(window):
+    panel = getattr(window, "telegram_panel", None)
+    if panel is not None:
+        try:
+            panel.close()
+        except Exception:
+            logging.exception("[telegram] could not close the local session")
 
 
 def show_communities(mw, select=""):

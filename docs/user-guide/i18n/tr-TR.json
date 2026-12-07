@@ -59,6 +59,8 @@
   "incoming": "Gelen arama",
   "channels": "Kanallar penceresi",
   "channel_people": "Kanal yöneticileri ve takipçileri",
-  "call_participants": "Arama katılımcıları"
+  "call_participants": "Arama katılımcıları",
+  "telegram_chats": "Telegram sohbet listesi",
+  "telegram_list": "Telegram mesajları ve aramaları"
  }
 }

@@ -221,9 +221,10 @@
     <a href="#zalohy-protokoly" class="nav-link">16. Zálohy a protokoly</a>
     <a href="#mac" class="nav-link">17. WinZapp na Macu</a>
     <a href="#uloziste" class="nav-link">18. Správce úložiště</a>
-    <a href="#zkratky" class="nav-link">19. Klávesové zkratky</a>
-    <a href="#reseni-problemu" class="nav-link">20. Řešení potíží</a>
-    <a href="#zaznam" class="nav-link">21. Záznam změn návodu</a>
+    <a href="#telegram" class="nav-link">19. Telegram</a>
+    <a href="#zkratky" class="nav-link">20. Klávesové zkratky</a>
+    <a href="#reseni-problemu" class="nav-link">21. Řešení potíží</a>
+    <a href="#zaznam" class="nav-link">22. Záznam změn návodu</a>
   </div>
 </nav>
 
@@ -254,6 +255,7 @@
         <li><a href="#zalohy-protokoly">Zálohy a protokoly</a></li>
         <li><a href="#mac">WinZapp na Macu</a></li>
         <li><a href="#uloziste">Správce úložiště</a></li>
+        <li><a href="#telegram">Telegram</a></li>
         <li><a href="#zkratky">Klávesové zkratky</a></li>
         <li><a href="#reseni-problemu">Řešení potíží</a></li>
         <li><a href="#zaznam">Záznam změn návodu</a></li>
@@ -945,6 +947,14 @@
 <p>V Účty &gt; Správa účtů zaškrtávací políčko "Při spuštění WinZappu připojit všechny účty" způsobí, že WinZapp při každém spuštění otevře na pozadí všechny ostatní spárované účty. Ve výchozím stavu je vypnuto a platí pro celou instalaci, ne pro jediný účet.</p>
 <p>Odstranění účtu (Účty &gt; Správa účtů, tlačítko Delete) smaže vše, co mu patří: zprávy, média, nastavení, profil prohlížeče, který uchovává přihlášení k WhatsAppu, a zálohy tohoto profilu. Co nelze odstranit hned, dokončí se při příštím spuštění WinZappu. Když je účet jediný, lze ho také odstranit: WinZapp požádá o potvrzení (výchozí je Ne), zavře se a příští spuštění je první spuštění.</p>
 
+<h3 id="all-conversations">Všechny konverzace</h3>
+<p>Ctrl+Alt+0 otevře společný seznam WhatsAppu a Telegramu. Každý řádek uvádí název chatu a službu. Při více účtech uvádí také název účtu. Ctrl+F seznam filtruje. Kontextová nabídka používá účet vybrané konverzace.</p>
+<p>Společný seznam reaguje na změny chatů a podle potřeby překresluje jednotlivé viditelné řádky.</p>
+<p>Ve výchozím nastavení Ctrl+Shift+F1 až Ctrl+Shift+F10 otevírají rychlé chaty a Ctrl+Shift+0 až Ctrl+Shift+9 odstraňují záložky v seznamu zpráv WhatsAppu. Zkratky rychlých chatů používají účet a službu vybraného chatu. Chcete-li použít rychlý chat z jiného okna, přepněte nejprve na jeho účet.</p>
+<p>Připnuté chaty jsou nahoře a zachovávají pořadí v rámci každého účtu. Alt+2 a Alt+3 otevřou vybraný chat u poslední nebo nepřečtené zprávy. Alt+4 až Alt+9 a Alt+0 fungují po výběru účtu. Ctrl+P připne nebo odepne vybraný chat v jeho účtu. Chcete-li otevřít například stavy nebo historii hovorů, nejprve vyberte účet v nabídce Účty.</p>
+<p>Konverzace z účtů otevřených v tomto okně obsahují náhled poslední zprávy.</p>
+<p>Písmena přesouvají výběr podle názvu. Enter otevře konverzaci. Shift+F10 otevře nabídku. Alt+1 vrátí seznam.</p>
+
 <h3>Synchronizace</h3>
 <ul>
   <li><strong>F5</strong> smaže všechny chaty a stáhne je znovu (požádá o potvrzení, s výchozí volbou Ne a "Už nezobrazovat").</li>
@@ -1119,8 +1129,35 @@
 
   </section>
 
+  <section id="telegram" class="wiki-section" aria-labelledby="h-telegram">
+    <h2 id="h-telegram">📨 19. Telegram</h2>
+<h3>Seznam chatů Telegramu</h3>
+<p>V nabídce Účty zvolte Telegram. Klávesa F1 otevře nápovědu ke klávesnici.</p>
+<p>Alt+1 se vrátí do seznamu chatů. Alt+2 otevře poslední zprávu ve vybraném chatu. Alt+3 přejde na nepřečtené zprávy v tomto chatu. Alt+0 otevře Uložené zprávy.</p>
+<p>Ctrl+N otevře výběr kontaktu s možností hledat v Telegramu. Ctrl+F prohledá aktuální seznam chatů.</p>
+<p>V seznamu chatů otevře Alt+Shift+F nabídku filtrů. Alt+Shift+1 až Alt+Shift+7 vyberou v tomto pořadí tyto filtry — Vše, Nepřečtené, Skupiny, Jednotlivci, Pouze kontakty, Osoby online, Pouze boti.</p>
+<p>Jednotlivci zobrazí soukromé chaty s lidmi a uložené zprávy. Chaty s boty najdete pod filtrem Pouze boti.</p>
+<h3>Rychlé chaty</h3>
+<p>Chcete-li přiřadit rychlý chat, vyberte jej v seznamu nebo jej otevřete a stiskněte Ctrl+Alt+Shift s klávesou F1 až F10. V této relaci Telegramu jej pak otevřete stisknutím Ctrl+Shift se stejnou funkční klávesou. WhatsApp má vlastní přiřazení. F10 odpovídá číslu nula.</p>
+<h3>Zprávy a hovory Telegramu</h3>
+<p>V místní nabídce seznamu chatů je v podnabídce Sdílet k dispozici odkaz na profil nebo odeslání kontaktu, pokud jsou dostupné.</p>
+<p>V seznamu zpráv přeloží Shift+Enter vybraný text do jazyka nastaveného ve WinZappu. Alt+Shift+T otevře přepis hlasové nebo videozprávy v okně. Alt+Shift+N ho zobrazí na řádku zprávy. Dostupnost přepisu určuje Telegram.</p>
+<p>V seznamu zpráv přejde Ctrl+šipka nahoru nebo dolů na předchozí nebo další zprávu stejného odesílatele. V soukromém chatu prochází podle vybraného řádku vaše zprávy nebo zprávy druhého účastníka.</p>
+<p>Alt+6 otevře historii hovorů Telegramu v hlavním okně. Ctrl+Tab a Ctrl+Shift+Tab mění filtr, Alt+L přesune fokus do seznamu a F5 seznam obnoví. Tlačítko Zobrazit další hovory načte starší záznamy. Enter otevře chat vybraného hovoru. Z místní nabídky lze zobrazit profil, přidat kontakt, pokud je dostupný, nebo zkopírovat údaje profilu. Alt+1 se vrátí do seznamu chatů.</p>
+<p>V místní nabídce skupiny zvolte Členové skupiny. Fokus začne na prvním členovi. Tab přejde do pole hledání a Enter na členovi otevře jeho profil.</p>
+<p>V konverzacích s tématy je výchozí fokus na seznamu témat. Šipky vybírají, Enter otevírá a Tab přejde k hledání. Ctrl+PageUp a Ctrl+PageDown přejdou na sousední téma i z pole pro psaní zprávy.</p>
+<p>V otevřené konverzaci s tématy otevře Ctrl+Alt+PageDown seznam témat i z pole pro psaní zprávy.</p>
+<p>Shift+Enter přeloží jednu zprávu přes Telegram. U podporované hlasové zprávy nebo videopoznámky zvolte v místní nabídce Přepsat a přeložit, abyste si mohli přečíst překlad i původní přepis.</p>
+
+<p id="telegram-attachment-save">Ctrl+Shift+S uloží přílohu Telegramu pod původním názvem, je-li k dispozici. Formát souboru se zachová.</p>
+<p>Ctrl+V na chatu ve WhatsAppu, Telegramu nebo společném seznamu vloží text do pole zprávy jako koncept. Pokud je účet v jiném okně, nejdřív na něj přepněte.</p>
+<p>V Telegramu Enter zobrazí fotografii a mezerník přehrává nebo pozastavuje zvuk. Témata s nejnovější aktivitou jsou dole. Alt+2 otevře poslední zprávu v nejnovějším tématu. Zkratka pro pole zprávy v chatu bota se vrátí do posledního tématu, ve kterém jste v této relaci psali. Pokud máte oprávnění, zvolte Nové téma a potvrďte jeho název.</p>
+<p>U zprávy bota přejde Tab na Příkazy a tlačítka bota, pokud jsou dostupné. Enter otevře seznam. Textové příkazy a připravené odpovědi se vloží jako koncept. Tlačítka s vlastní akcí ji po výběru provedou.</p>
+
+  </section>
+
   <section id="zkratky" class="wiki-section" aria-labelledby="h-zkratky">
-    <h2 id="h-zkratky">⌨️ 19. Klávesové zkratky</h2>
+    <h2 id="h-zkratky">⌨️ 20. Klávesové zkratky</h2>
 <div class="callout info">
   <div class="callout-title">ℹ️ Seznam vygenerovaný z kódu</div>
   Níže uvedené tabulky se generují automaticky z katalogu zkratek WinZappu a zobrazují výchozí klávesy. Najdete je také v programu, na klávese F1 nebo v nabídce Nápověda &gt; Klávesové zkratky. Libovolnou klávesu lze změnit na kartě Klávesové zkratky v Nastavení.
@@ -1156,6 +1193,7 @@
 <tr><td class="field-name">Ctrl+Alt+Shift+B</td><td>Stáhnout média</td></tr>
 <tr><td class="field-name">Ctrl+Alt+Shift+O</td><td>Režim offline</td></tr>
 <tr><td class="field-name">Ctrl+Shift+K</td><td>Zavřít a skrýt trezor zamčených chatů</td></tr>
+<tr><td class="field-name">Ctrl+Alt+0</td><td>Všechny konverzace</td></tr>
 <tr><td class="field-name">Ctrl+Alt+1 a 9</td><td>Přepnout na odpovídající spárovaný účet</td></tr>
 <tr><td class="field-name">Ctrl+F4</td><td>Zavřít aktuální účet, ostatní nechat otevřené</td></tr>
 <tr><td class="field-name">Ctrl+0 a 9</td><td>Označit záložkou zprávu s fokusem, nebo přejít na existující záložku</td></tr>
@@ -1176,6 +1214,7 @@
 <tr><th>Zkratka</th><th>Akce</th></tr>
 <tr><td class="field-name">Alt+Y</td><td>Zprávy</td></tr>
 <tr><td class="field-name">Ctrl+F</td><td>Hledat v chatech</td></tr>
+<tr><td class="field-name">Ctrl+V</td><td>Vložit text do vybraného chatu</td></tr>
 <tr><td class="field-name">Ctrl+N</td><td>Nový chat</td></tr>
 <tr><td class="field-name">Delete</td><td>Smazat chat</td></tr>
 <tr><td class="field-name">Alt+Shift+C</td><td>Kopírovat telefonní číslo</td></tr>
@@ -1479,6 +1518,34 @@
 <tr><th>Zkratka</th><th>Akce</th></tr>
 <tr><td class="field-name">F5</td><td>Znovu načíst správce a sledující</td></tr>
 </table>
+<h3>Zprávy a hovory Telegramu</h3>
+<table class="field-table">
+<tr><th>Zkratka</th><th>Akce</th></tr>
+<tr><td class="field-name">Šipka vlevo</td><td>Přejít na citovanou zprávu</td></tr>
+<tr><td class="field-name">Šipka vpravo</td><td>Zpět na odpověď</td></tr>
+<tr><td class="field-name">Ctrl+Enter</td><td>Otevřít odkaz nebo přílohu</td></tr>
+<tr><td class="field-name">Ctrl+O</td><td>Připojit se ke skupině nebo ji opustit</td></tr>
+<tr><td class="field-name">Ctrl+Alt+Page Down</td><td>Témata</td></tr>
+<tr><td class="field-name">Ctrl+Page Up</td><td>Předchozí téma</td></tr>
+<tr><td class="field-name">Ctrl+Page Down</td><td>Další téma</td></tr>
+<tr><td class="field-name">Alt+Šipka nahoru</td><td>Předchozí zpráva s odkazem nebo přílohou</td></tr>
+<tr><td class="field-name">Alt+Šipka dolů</td><td>Další zpráva s odkazem nebo přílohou</td></tr>
+<tr><td class="field-name">Ctrl+Šipka nahoru</td><td>Předchozí zpráva od stejného odesílatele</td></tr>
+<tr><td class="field-name">Ctrl+Šipka dolů</td><td>Další zpráva od stejného odesílatele</td></tr>
+<tr><td class="field-name">Alt+Šipka vlevo</td><td>Předchozí přeposlaná zpráva</td></tr>
+<tr><td class="field-name">Alt+Šipka vpravo</td><td>Další přeposlaná zpráva</td></tr>
+</table>
+<h3>Seznam chatů Telegramu</h3>
+<table class="field-table">
+<tr><th>Zkratka</th><th>Akce</th></tr>
+<tr><td class="field-name">Alt+Shift+1</td><td>Vše</td></tr>
+<tr><td class="field-name">Alt+Shift+2</td><td>Nepřečtené</td></tr>
+<tr><td class="field-name">Alt+Shift+3</td><td>Skupiny</td></tr>
+<tr><td class="field-name">Alt+Shift+4</td><td>Jednotlivci</td></tr>
+<tr><td class="field-name">Alt+Shift+5</td><td>Pouze kontakty</td></tr>
+<tr><td class="field-name">Alt+Shift+6</td><td>Osoby online</td></tr>
+<tr><td class="field-name">Alt+Shift+7</td><td>Pouze boti</td></tr>
+</table>
 <h3>Příkazy bez přiřazené klávesy</h3>
 <p>Tyto příkazy existují na kartě Klávesové zkratky v Nastavení, ale nemají přiřazenou klávesu. Chcete-li je používat, vyberte tam klávesu.</p>
 <table class="field-table">
@@ -1508,7 +1575,7 @@
   </section>
 
   <section id="reseni-problemu" class="wiki-section" aria-labelledby="h-reseni-problemu">
-    <h2 id="h-reseni-problemu">🧰 20. Řešení potíží</h2>
+    <h2 id="h-reseni-problemu">🧰 21. Řešení potíží</h2>
 <table class="field-table">
   <tr><th>Situace</th><th>Co dělat</th></tr>
   <tr><td>WinZapp vás žádá o nové spárování</td><td>Spárujte pomocí čísla nebo QR kódu. Vaše chaty se smažou, jen pokud připojíte jiné číslo. Pokud se to stalo bez důvodu, uschovejte <code>log.log</code> a <code>shutdown_audit.log</code>, než program znovu otevřete.</td></tr>
@@ -1530,11 +1597,18 @@
   </section>
 
   <section id="zaznam" class="wiki-section" aria-labelledby="h-zaznam">
-    <h2 id="h-zaznam">📝 21. Záznam změn návodu</h2>
+    <h2 id="h-zaznam">📝 22. Záznam změn návodu</h2>
 <p>Arabština je nyní dostupná v Nastavení > Obecné > Jazyk, včetně arabského textu v instalačním a odinstalačním programu pro Windows.</p>
 <p class="lead">Každá nová alpha, která přináší funkce, se přidává do návodu. Tento seznam ukazuje, do které alphy je průvodce úplný a co bylo přidáno v každém kole.</p>
 <table class="field-table">
   <tr><th>Alpha</th><th>Co přibylo do návodu</th></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+V na chatu ve WhatsAppu, Telegramu nebo společném seznamu vloží text do pole zprávy jako koncept. Pokud je účet v jiném okně, nejdřív na něj přepněte. V Telegramu Enter zobrazí fotografii a mezerník přehrává nebo pozastavuje zvuk. Témata s nejnovější aktivitou jsou dole. Alt+2 otevře poslední zprávu v nejnovějším tématu. Zkratka pro pole zprávy v chatu bota se vrátí do posledního tématu, ve kterém jste v této relaci psali. Pokud máte oprávnění, zvolte Nové téma a potvrďte jeho název. U zprávy bota přejde Tab na Příkazy a tlačítka bota, pokud jsou dostupné. Enter otevře seznam. Textové příkazy a připravené odpovědi se vloží jako koncept. Tlačítka s vlastní akcí ji po výběru provedou.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Společný seznam reaguje na změny chatů a podle potřeby překresluje jednotlivé viditelné řádky.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Každý řádek uvádí název chatu a službu. Při více účtech uvádí také název účtu. Při prvním otevření získá společný seznam fokus ještě před dokončením připojení k Telegramu. Zkratky rychlých chatů používají účet a službu vybraného chatu. Chcete-li použít rychlý chat z jiného okna, přepněte nejprve na jeho účet.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Připnuté chaty jsou nahoře a zachovávají pořadí v rámci každého účtu. Chcete-li otevřít například stavy nebo historii hovorů, nejprve vyberte účet v nabídce Účty.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Konverzace z účtů otevřených v tomto okně obsahují náhled poslední zprávy.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Společný seznam konverzací reaguje rychleji. V Telegramu filtr Jednotlivci zobrazí lidi a uložené zprávy, filtr Pouze boti zobrazí chaty s boty.</td></tr>
+  <tr><td class="field-name">3.0.1.0</td><td>Ctrl+Alt+0 otevře společný seznam WhatsAppu a Telegramu. Každý řádek uvádí název chatu a službu. Při více účtech uvádí také název účtu. Ctrl+F seznam filtruje. Kontextová nabídka používá účet vybrané konverzace. Ctrl+Shift+S uloží přílohu Telegramu pod původním názvem, je-li k dispozici. Formát souboru se zachová.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Odeslané zprávy: u enginu Neonize mohly vámi odeslané zprávy po novém otevření WinZapp z konverzace zmizet, protože se neukládala žádná jejich kopie. Každá odeslaná zpráva se nyní uloží, jakmile je odeslání potvrzeno.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Skupinové hovory Neonize: zvuk každé osoby má vlastní přehrávání pomocí NetEQ; ztracený zvukový paket se obnoví z kopie, kterou některé telefony posílají v dalším.</td></tr>
   <tr><td class="field-name">3.0.0.0</td><td>Připnuté zprávy: okno „Připnuté zprávy“ má místní nabídku a zkratky seznamu zpráv; „Odepnout vybrané“ a Ctrl+Shift+P s vybranými zprávami; volba „Při otevření chatu ohlásit počet připnutých zpráv“.</td></tr>

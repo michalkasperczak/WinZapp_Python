@@ -1,0 +1,48 @@
+"""Show the selected Telegram message's delivery and read information."""
+
+from __future__ import annotations
+
+from core.locale_format import preview_time_text
+
+from .panel_dialogs import show_profile_text
+from .presentation import receipt_label, sender_label
+
+
+class TelegramReceiptsMixin:
+    def _show_telegram_message_data(self):
+        service, message, chat = self._service, self._selected_message(), self._current_chat
+        if service is None or message is None or chat is None:
+            return
+        def valid():
+            return self._selection_is("messages", message.key, message.message_id)
+
+        def show(extra=()):
+            i18n = self.i18n
+            current = service.chat(chat.key) or chat
+            lines = (sender_label(self.main_window, service, current, message), preview_time_text(message.date, i18n),
+                     receipt_label(i18n, current, message), *extra)
+            show_profile_text(self, i18n.t("message_data"), list(filter(None, lines)))
+
+        properties = self._properties_for(message) or {}
+        if message.is_outgoing and properties.get("can_get_read_date"):
+            def read_date(result):
+                stamp = result.get("read_date") if result.get("@type") == "messageReadDateRead" else None
+                if stamp:
+                    show([f"{self.i18n.t('status_read')}, {preview_time_text(stamp, self.i18n)}"])
+                else:
+                    show()
+            future = service.message_action(message.key, message.message_id, "getMessageReadDate")
+            self._after_operation(future, read_date, valid=valid, fallback=show)
+        elif message.is_outgoing and properties.get("can_get_viewers"):
+            def viewers(result):
+                lines = []
+                for entry in result.get("viewers") or ():
+                    profile = service.user_identity(entry.get("user_id"))
+                    if profile and profile.title:
+                        stamp = preview_time_text(entry.get("view_date") or 0, self.i18n)
+                        lines.append(f"{profile.title}, {self.i18n.t('status_read')}, {stamp}".rstrip(", "))
+                show(lines)
+            future = service.message_action(message.key, message.message_id, "getMessageViewers")
+            self._after_operation(future, viewers, valid=valid, fallback=show)
+        else:
+            show()

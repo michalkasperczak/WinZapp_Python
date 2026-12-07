@@ -1,0 +1,470 @@
+"""Chat and message actions of the Telegram panel."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import wx
+
+from .list_rows import focus_row, focused_index, sync_rows
+from .models import emoji_choices
+from .panel_message_actions import copy_allowed
+from .panel_operations import accepts
+from .panel_search import filter_chats
+from .presentation import Row, chat_label, message_label, timeline_rows
+from ui.clipboard_text import read_clipboard_text
+from ui.conversation_panel.typing_row import typing_row_enabled
+
+
+class TelegramChatsMixin:
+    def _init_chat_view(self):
+        self._chat_rows = []
+        self._message_rows = []
+        self._chat_refresh_call = None
+        self._unread_row = None
+        self._unread_after = None
+        self._unread_hint = 0
+        self._reset_history()
+        self._changing_message_rows = False
+        self._drafts = {}
+
+    def _focus_chats(self):
+        from main_window.combined_chats import return_to_combined_chats
+
+        if return_to_combined_chats(self.main_window):
+            return
+        if self.auth_pane.IsShown():
+            self.restore_focus()
+            return
+        self._pending_message_jump = None
+        self._switch_chat_list(False)
+        if self.calls_pane.IsShown():
+            self._show_pane("chats", focus=False)
+        index = focused_index(self.chats_list)
+        focus_row(self.chats_list, max(0, index), take_focus=True)
+
+    def _require_open_chat(self):
+        if self._current_chat is not None:
+            if not self.messages_pane.IsShown():
+                self._show_pane("messages", focus=False)
+                if self._history_dirty:
+                    self._schedule_history_refresh()
+            return True
+        self.main_window.output(self.i18n.t("no_chat_open"), interrupt=True)
+        return False
+
+    def _focus_composer(self):
+        if self._require_open_chat() and self.composer.IsEnabled():
+            self.composer.SetFocus()
+
+    def _focus_chat_composer(self):
+        selected = self._selected_chat()
+        if selected and selected.is_forum:
+            self._jump_to_forum_topic(selected, self._focus_composer, composing=True)
+        else:
+            self._focus_composer()
+
+    def _can_paste_chat_text(self, chat):
+        return bool(chat and self._service and (chat.can_send or chat.can_create_topic)
+                    and not self._voice_pending())
+
+    def _paste_selected_chat_text(self):
+        chat = self._selected_chat()
+        if self._can_paste_chat_text(chat) and (text := read_clipboard_text()):
+            self._open_chat_preview(chat, after_open=lambda: self._paste_open_chat_text(chat.key, text))
+
+    def _paste_message_list_text(self):
+        if self._current_chat is not None and (text := read_clipboard_text()):
+            self._paste_open_chat_text(self._current_chat.key, text)
+
+    def _paste_open_chat_text(self, key, text):
+        chat = self._current_chat
+        if (chat and (chat.key == key or key.topic_id is None and replace(chat.key, topic_id=None) == key)
+                and accepts(chat, "messageText")
+                and self.composer.IsShownOnScreen() and self.composer.IsEnabled() and self.composer.IsEditable()):
+            self.composer.SetFocus()
+            self.composer.WriteText(text)
+
+    def _focus_messages(self):
+        if self._require_open_chat():
+            index = focused_index(self.messages_list)
+            focus_row(self.messages_list, index, take_focus=True)
+
+    def _focus_message_row(self, index):
+        focus_row(self.messages_list, index, take_focus=True)
+        self._view_focused_message(index)
+        self._update_message_actions()
+
+    def _focus_opened_chat(self):
+        mode = self.main_window.settings.get("user_interface", {}).get("focus_on_open", "message_field")
+        if mode == "unread_or_last" or not self.composer.IsEnabled():
+            self._focus_messages()
+        else:
+            self._focus_composer()
+
+    def _jump_chat_history(self, jump_handler):
+        jump = getattr(self, jump_handler)
+        if self._command_view(wx.Window.FindFocus()) != "chats":
+            jump()
+            return
+        selected = self._selected_chat()
+        if selected is None:
+            self.main_window.output(self.i18n.t("no_chat_open"), interrupt=True)
+            return
+        if selected.is_forum and jump_handler == "_focus_latest_message":
+            self._jump_to_forum_topic(selected, jump)
+            return
+        current = self._current_chat
+        if (selected.is_forum and current and current.key.topic_id is not None
+                and replace(current.key, topic_id=None) == selected.key):
+            jump()
+            return
+        self._open_chat_preview(selected, after_open=jump)
+
+    def _focus_latest_message(self):
+        if not self._require_open_chat():
+            return
+        if not self._history_at_latest:
+            self._pending_message_jump = self._focus_latest_message
+            self.messages_list.SetFocus()
+            self._return_to_recent_history()
+            return
+        if not self._history_ready or self._history_dirty or self._history_loading:
+            self._pending_message_jump = self._focus_latest_message
+            self.messages_list.SetFocus()
+            if self._history_dirty and not self._history_loading:
+                self._schedule_history_refresh()
+            return
+        if not self._messages:
+            self.main_window.output(self.i18n.t("chat_is_empty"), interrupt=True)
+            return
+        index = next((i for i in range(len(self._message_rows) - 1, -1, -1)
+                      if self._message_rows[i].message is not None), None)
+        if index is not None:
+            focus_row(self.messages_list, index, take_focus=True)
+
+    def _focus_unread_messages(self):
+        if not self._require_open_chat():
+            return
+        if not getattr(self, "_history_at_latest", True):
+            self._pending_message_jump = self._focus_unread_messages
+            self.messages_list.SetFocus()
+            self._return_to_recent_history()
+            return
+        if not self._history_ready or self._history_dirty or self._history_loading:
+            self._pending_message_jump = self._focus_unread_messages
+            self.messages_list.SetFocus()
+            if self._history_dirty and not self._history_loading:
+                self._schedule_history_refresh()
+            return
+        if self._unread_row is None:
+            self.main_window.output(self.i18n.t("no_unread_in_conv"), interrupt=True)
+            return
+        focus_row(self.messages_list, self._unread_row, take_focus=True)
+        self.main_window.output(self._message_rows[self._unread_row].label, interrupt=True)
+
+    def _chat_label(self, chat):
+        activity = self._activity_text(chat, include_topics=True)
+        label = chat_label(self, chat)
+        return f"{label}, {activity}" if activity else label
+
+    def _schedule_chat_refresh(self):
+        if self.IsShownOnScreen() and self._chat_refresh_call is None:
+            self._chat_refresh_call = wx.CallLater(120, self._flush_chat_refresh)
+
+    def _flush_chat_refresh(self):
+        self._chat_refresh_call = None
+        if not self.IsBeingDeleted() and self.IsShownOnScreen():
+            self._refresh_chats()
+
+    def _cancel_chat_refresh(self):
+        if self._chat_refresh_call is not None:
+            self._chat_refresh_call.Stop()
+            self._chat_refresh_call = None
+
+    def _refresh_chats(self, *, restore_key=None):
+        if self._service is None or self._service.authorization_state != "authorizationStateReady":
+            return
+        chats = self._service.chats(archived=self._archive_open)
+        chats = self._filtered_chat_types(chats)
+        options = self.main_window.settings.get("user_interface", {})
+        chats = filter_chats(chats, self.chat_search.GetValue(), options.get("search_normalization", "off"),
+                             self._service.chat_identity)
+        rows = [Row(chat.key, self._chat_label(chat)) for chat in chats]
+        previous, self._chat_rows = self._chat_rows, rows
+        self._chats = chats
+        if previous != rows:
+            sync_rows(self.chats_list, previous, rows, fallback=0, text_limit=511)
+        if self._status_key == "telegram_archive_empty" and (chats or not self._archive_open):
+            self._set_status("telegram_connected", announce=False)
+        if restore_key is not None:
+            index = next((i for i, chat in enumerate(chats) if chat.key == restore_key), 0)
+            focus_row(self.chats_list, index)
+        if self._current_chat is not None:
+            original = self._current_chat
+            updated = self._service.chat(original.key)
+            if updated is None and original.key.topic_id is not None:
+                updated = replace(original, can_send=False, can_send_voice=False, can_send_documents=False,
+                                  media_permissions=frozenset())
+            if updated is not None and updated != original:
+                self._current_chat = updated
+                can_send = accepts(updated, "messageText")
+                if self.composer.IsEnabled() != can_send:
+                    self.composer.Enable(can_send)
+                self._refresh_action_buttons()
+                if (updated.title, updated.topic_name) != (original.title, original.topic_name):
+                    self._refresh_chat_heading()
+                if self.messages_pane.IsShown() and (updated.title, updated.last_read_outbox_id) != (
+                        original.title, original.last_read_outbox_id):
+                    self._refresh_messages()
+
+    def _on_open_chat(self, event):
+        self._open_selected_chat(event.GetIndex())
+
+    def _open_selected_chat(self, index=None):
+        if index is None:
+            index = focused_index(self.chats_list)
+        if not 0 <= index < len(self._chats) or self._service is None:
+            return
+        self._open_chat_preview(self._chats[index])
+
+    def _open_chat_preview(self, chat, *, choose_topic=True, after_open=None):
+        if choose_topic and chat.is_forum and chat.key.topic_id is None:
+            self._open_topic_list(chat, after_open=after_open, prefer_current=False)
+            return
+        if self._current_chat is not None:
+            if chat.key == self._current_chat.key:
+                if chat.key.topic_id is not None:
+                    self._remember_opened_topic(chat.key)
+                self._clear_search_after_open(chat)
+                self._require_open_chat()
+                if after_open is None:
+                    self._focus_opened_chat()
+                else:
+                    after_open()
+                return
+            if self._voice_pending():
+                self.main_window.output(self.i18n.t("telegram_voice_ready" if self._voice_state == "ready"
+                                                   else "recording_in_progress"))
+                return
+            self._close_current_chat()
+        self._current_chat = chat
+        if chat.key.topic_id is not None:
+            self._remember_opened_topic(chat.key)
+        self._clear_search_after_open(chat)
+        self._unread_after = chat.last_read_inbox_id if chat.unread_count else None
+        self._unread_hint = chat.unread_count
+        draft, self._reply_to = self._drafts.get(chat.key, ("", None))
+        self.composer.ChangeValue(draft)
+        self.composer.SetInsertionPointEnd()
+        self.reply_status.SetLabel(self.i18n.t("telegram_replying") if self._reply_to else "")
+        self._refresh_chat_heading()
+        self.composer.Enable(accepts(chat, "messageText"))
+        self._refresh_action_buttons()
+        self._show_pane("messages", focus=False)
+        if after_open is None:
+            self._focus_opened_chat()
+        else:
+            self.messages_list.SetFocus()
+        self._set_status("telegram_loading_messages", announce=False)
+        self._service.open_chat(chat.key)
+        if chat.is_bot:
+            self._open_bot_chat(chat)
+        self._load_history()
+        if after_open is not None:
+            after_open()
+
+    def _message_label(self, message):
+        return message_label(self, self._current_chat, message)
+
+    def _refresh_messages(self):
+        if self._current_chat is None:
+            rows, separator = [], None
+        else:
+            rows, separator = timeline_rows(self, self._current_chat, self._messages,
+                                           self._unread_after, self._unread_hint)
+            if typing_row_enabled(self.main_window.settings):
+                activity = self._activity_text(self._current_chat)
+                if activity:
+                    rows.append(Row(("activity", self._current_chat.key), activity))
+        self._unread_row = separator
+        self._set_message_rows(rows)
+        self._update_message_actions()
+
+    def _update_message_actions(self):
+        self._refresh_action_buttons()
+        self._prime_message_properties()
+
+    def _view_focused_message(self, index):
+        if (self._service is None or self._current_chat is None or self._changing_message_rows
+                or not self.messages_list.HasFocus() or not self.messages_list.IsShownOnScreen()):
+            return
+        message = self._message_at(index)
+        if message is not None and not message.is_outgoing:
+            target = message.key, message.message_id
+            if target != self._last_viewed_message:
+                self._last_viewed_message = target
+                self._service.view_messages(target[0], [target[1]])
+
+    def _on_message_focused(self, event):
+        if self._changing_message_rows:
+            return
+        self._view_focused_message(event.GetIndex())
+        self._update_message_actions()
+        if event.GetIndex() == 0 and self.messages_list.HasFocus():
+            self._load_older_history()
+
+    def _on_send_text(self, event=None):
+        if (self._service is None or self._current_chat is None
+                or not accepts(self._current_chat, "messageText") or self._sending):
+            return
+        text = self.composer.GetValue()
+        if not text.strip():
+            return
+        self._sending = True
+        self._stop_sending_activity()
+        self.send_button.Enable(False)
+        self._set_status("status_pending", announce=False)
+        key = self._current_chat.key
+        future = self._service.send_text(key, text, reply_to=self._reply_to)
+        future.add_done_callback(lambda f: wx.CallAfter(self._finish_send, key, f, text))
+
+    def _finish_send(self, key, future, sent_text):
+        self._sending = False
+        self.send_button.Enable(bool(self._current_chat and self._current_chat.can_send))
+        if future.exception() is not None:
+            self._set_status("telegram_action_failed")
+            return
+        if self._current_chat is None or self._current_chat.key != key:
+            draft = self._drafts.get(key)
+            if draft is not None and draft[0] == sent_text:
+                self._drafts.pop(key, None)
+            return
+        if self.composer.GetValue() == sent_text:
+            self.composer.Clear()
+        self._reply_to = None
+        self.reply_status.SetLabel("")
+        self._refresh_action_buttons()
+        self._schedule_history_refresh()
+
+    def _selected_message(self):
+        return self._message_at(focused_index(self.messages_list))
+
+    def _message_at(self, index):
+        chat = self._current_chat
+        if chat is None or not 0 <= index < len(self._message_rows):
+            return None
+        message = self._message_rows[index].message
+        return message if message is not None and message.key == chat.key else None
+
+    def _on_reply(self, event=None):
+        message = self._selected_message()
+        if (message is None or not message.can_reply or self._current_chat is None or not self._current_chat.can_send
+                or not (self._properties_for(message) or {}).get("can_be_replied", True)):
+            return
+        self._reply_to = message.message_id
+        label = self.i18n.t("telegram_replying")
+        self.reply_status.SetLabel(label)
+        self.composer.SetFocus()
+        self.main_window.output(label)
+        self._refresh_action_buttons()
+
+    def _cancel_reply(self, event=None):
+        self._reply_to = None
+        self.reply_status.SetLabel("")
+        self._refresh_action_buttons()
+        self.composer.SetFocus()
+
+    def _copy_message(self, event=None):
+        message = self._selected_message()
+        if copy_allowed(self._current_chat, message, self._properties_for(message)):
+            self._copy_to_clipboard(message.text)
+
+    def _on_react(self, event=None):
+        message = self._selected_message()
+        if self._reaction_pending or message is None or self._service is None or self._current_chat is None:
+            return
+        self._reaction_pending = True
+        self._refresh_action_buttons()
+        service = self._service
+        key, message_id = self._current_chat.key, message.message_id
+        future = service.available_reactions(key, message_id)
+        future.add_done_callback(lambda f: wx.CallAfter(self._choose_reaction, service, key, message_id, f))
+
+    def _choose_reaction(self, service, key, message_id, future):
+        if self.IsBeingDeleted() or self._service is not service:
+            return
+        self._reaction_pending = False
+        self._refresh_action_buttons()
+        selected = self._selected_message()
+        if not self.IsShownOnScreen() or not selected or (selected.key, selected.message_id) != (key, message_id):
+            return
+        if future.exception() is not None:
+            self._set_status("telegram_action_failed")
+            return
+        choices = emoji_choices(future.result())
+        if not choices:
+            self._set_status("telegram_no_reactions")
+            return
+        dialog = wx.SingleChoiceDialog(self, self.i18n.t("telegram_choose_reaction"),
+                                       self.i18n.t("telegram_react"), choices)
+        try:
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            emoji = dialog.GetStringSelection()
+        finally:
+            dialog.Destroy()
+        if emoji and self._service is service:
+            future = service.add_reaction(key, message_id, emoji)
+            future.add_done_callback(lambda f: wx.CallAfter(self._on_action_result, f,
+                                                              "telegram_reaction_added"))
+
+    def _on_attach(self, event=None):
+        if self._service is None or self._current_chat is None or not accepts(self._current_chat, "messageDocument"):
+            return
+        dialog = wx.FileDialog(self, self.i18n.t("telegram_choose_attachment"),
+                               style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            path = dialog.GetPath()
+        finally:
+            dialog.Destroy()
+        future = self._service.send_document(self._current_chat.key, path)
+        self._set_status("status_pending", announce=False)
+        future.add_done_callback(lambda f: wx.CallAfter(self._on_action_result, f))
+
+    def _on_back(self, event=None):
+        if self._voice_pending():
+            return
+        from main_window.combined_chats import return_to_combined_chats
+
+        if return_to_combined_chats(self.main_window):
+            self._close_current_chat()
+            return
+        self._close_current_chat()
+        self._show_pane("chats")
+
+    def _close_current_chat(self):
+        self._bot_menu_followup = None
+        self._stop_sending_activity()
+        self._stop_playback()
+        self._cancel_history_refresh()
+        if self._service is not None and self._current_chat is not None:
+            if self._current_chat.is_bot:
+                self._clear_chat_sponsor()
+            key = self._current_chat.key
+            draft = self.composer.GetValue()
+            if draft or self._reply_to is not None:
+                self._drafts[key] = (draft, self._reply_to)
+            else:
+                self._drafts.pop(key, None)
+            self._service.close_chat(key)
+        self._current_chat = None
+        self._reset_history()
+        self._last_viewed_message = None
+        self._unread_after = self._unread_row = None
+        self._unread_hint = 0
+        self._set_message_rows([])
+        self._reply_to = None
+        self.reply_status.SetLabel("")

@@ -896,6 +896,9 @@ class ConnectionMixin:
             # Time offline is not a message's age for automatic transcription.
             from core.transcription import auto_queue
             auto_queue.listening_gaps.connection_changed(connected)
+            combined = getattr(self, "combined_chats_panel", None)
+            if combined is not None:
+                wx.CallAfter(combined.schedule_refresh)
         if was != connected and hasattr(self, "_sync_online_presence"):
             wx.CallAfter(self._sync_online_presence)
         if was != connected and hasattr(self, "_invalidate_contact_presence"):

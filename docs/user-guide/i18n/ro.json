@@ -59,6 +59,8 @@
   "incoming": "Apel primit",
   "channels": "Fereastra Canale",
   "channel_people": "Administratorii și urmăritorii canalului",
-  "call_participants": "Participanții la apel"
+  "call_participants": "Participanții la apel",
+  "telegram_chats": "Lista conversațiilor Telegram",
+  "telegram_list": "Mesaje și apeluri Telegram"
  }
 }

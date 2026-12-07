@@ -3,6 +3,7 @@ import os
 import sys
 import wx
 from core.conversation_view import ARCHIVED, MAIN
+from main_window.content_panels import COMBINED_CHATS_COMMAND
 from traceback import format_exc
 from core.sound_system import SoundSystem
 from ui.conversations import ConversationsPanel
@@ -130,6 +131,10 @@ class NavigationPanel(wx.Panel):
         if index < 0 or index >= len(self._nav_keys):
             return
         key = self._nav_keys[index]
+
+        if key == "conversations" and COMBINED_CHATS_COMMAND.active(mw):
+            COMBINED_CHATS_COMMAND.execute(mw)
+            return
 
         if key == "settings":
             mw.open_settings()

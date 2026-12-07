@@ -1,6 +1,7 @@
 """Numbered chats and optional zero-key workaround without opening wx windows."""
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import wx
 
@@ -10,6 +11,7 @@ from core.shortcut_catalog import SHORTCUTS
 from main_window.quick_chats import QuickChatsMixin
 from main_window.window_chrome import WindowChromeMixin
 from main_window.win32_helpers import BOOKMARK_ZERO_HOTKEY_ID
+from telegram.models import ChatKey
 
 
 class Event:
@@ -194,6 +196,42 @@ def test_quick_keys_leave_bookmark_removal_defaults_intact():
         assert binding_for(by_id[f"main.quick_chat_assign[{digit}]"], {}, lambda key: key) == (7, fkey)
         assert binding_for(by_id[f"messages.ID_BOOKMARK_REMOVE[{digit}]"], {}, lambda key: key) == (6, ord(str(digit)))
         assert binding_for(by_id[f"messages.ID_TEMP_BOOKMARK_REMOVE[{digit}]"], {}, lambda key: key) == (7, ord(str(digit)))
+
+
+def test_shared_function_keys_use_the_selected_service_and_account(monkeypatch):
+    app = App()
+    app.account_id = "private"
+    app.settings["quick_chats"]["1"] = "person@s.whatsapp.net"
+    selected = SimpleNamespace(key=ChatKey("telegram", "private", 42))
+    telegram = SimpleNamespace(_open_telegram_quick_chat=Mock())
+    combined = SimpleNamespace(
+        IsShownOnScreen=lambda: True, selected=lambda: selected, can_show=lambda: True,
+        sources=SimpleNamespace(telegram=telegram, telegram_chat=lambda key: object()),
+    )
+    app.combined_chats_panel = combined
+    panel_command = SimpleNamespace(execute=Mock(return_value=telegram))
+    monkeypatch.setattr("main_window.content_panels.TELEGRAM_COMMAND", panel_command)
+    open_slot = Event(wx.MOD_CONTROL | wx.MOD_SHIFT, wx.WXK_F1)
+    app._on_quick_chat_char(open_slot)
+    assert app.spoken == ["Empty 1"]
+    panel_command.execute.assert_not_called()
+    assert app.opened == []
+
+    app.settings["quick_chats"]["telegram"] = {"1": {"chat_id": 88, "topic_id": None}}
+    app._on_quick_chat_char(open_slot)
+    panel_command.execute.assert_called_once_with(app)
+    telegram._open_telegram_quick_chat.assert_called_once_with(1)
+    assert app.opened == []
+
+    selected.key = ChatKey("whatsapp", "private", "other@s.whatsapp.net")
+    app._on_quick_chat_char(open_slot)
+    assert app.opened == [("person@s.whatsapp.net", "main")]
+    selected.key = ChatKey("whatsapp", "outside", "other@s.whatsapp.net")
+    app._on_quick_chat_char(open_slot)
+    assert app.spoken[-1] == "Unavailable 1" and len(app.opened) == 1
+    numeric = Event(wx.MOD_CONTROL | wx.MOD_SHIFT, ord("1"))
+    app._on_quick_chat_char(numeric)
+    assert numeric.skipped and len(app.opened) == 1
 
 
 def test_zero_key_is_held_only_while_active_and_opens_slot():

@@ -1,0 +1,96 @@
+"""Find public Telegram groups and let the user preview or join one."""
+
+from __future__ import annotations
+
+import re
+
+import wx
+
+from .models import ChatKey
+from .panel_dialogs import Choice, choose
+
+
+def public_group_request(query):
+    value = query.strip()
+    if re.fullmatch(r"@[A-Za-z0-9_]{1,32}", value):
+        return {"@type": "searchPublicChat", "username": value[1:]}
+    return {"@type": "searchPublicChats", "query": value}
+
+
+def public_chat_choices(service, ids, *, groups_only):
+    kinds = {"chatTypeSupergroup"} if groups_only else {"chatTypeSupergroup", "chatTypePrivate"}
+    choices = []
+    for chat_id in dict.fromkeys(ids):
+        if not isinstance(chat_id, int) or isinstance(chat_id, bool) or not chat_id:
+            continue
+        key = ChatKey("telegram", service.account_id, chat_id)
+        chat = service.chat(key)
+        if chat is None or chat.kind not in kinds or not chat.title.strip():
+            continue
+        profile = service.chat_identity(key)
+        label = ", ".join(part for part in (chat.title, getattr(profile, "mention", "")) if part)
+        choices.append(Choice(key, label))
+    return choices
+
+
+class TelegramGroupSearchMixin:
+    def _on_search_public_groups(self):
+        query = self._text_answer("telegram_search_groups", "telegram_group_search_query")
+        self._search_telegram_directory(query, groups_only=True)
+
+    def _on_search_public(self):
+        query = self.chat_search.GetValue().strip()
+        if not query:
+            query = self._text_answer("telegram_search_public", "telegram_public_search_query")
+        self._search_telegram_directory(query, groups_only=False)
+
+    def _search_telegram_directory(self, query, *, groups_only):
+        if not query or not query.strip() or not self._can_open_group_dialog():
+            return
+        service = self._service
+        request = service.request(public_group_request(query))
+
+        def display(result):
+            if result.get("@type") == "chat":
+                service.remember_chat(result)
+                ids = [result.get("id")]
+            else:
+                ids = result.get("chat_ids") or ()
+            choices = public_chat_choices(service, ids, groups_only=groups_only)
+            if not choices:
+                self._set_status("no_results")
+                return
+            title = self.i18n.t("telegram_search_groups" if groups_only else "telegram_search_public")
+            selection = choose(self, title, title, choices)
+            if selection and self._service is service:
+                selected = service.chat(selection[0])
+                if selected is None or self._voice_pending():
+                    return
+                if selected.is_group:
+                    self._select_public_group(service, selected.key)
+                else:
+                    self._open_chat_preview(selected)
+
+        self._after_operation(request, display, valid=self._can_open_group_dialog)
+
+    def _select_public_group(self, service, key):
+        group = service.chat(key)
+        if group is None or not group.is_group or self._voice_pending():
+            self._set_status("telegram_action_failed")
+            return
+        if group.member_chat:
+            self._open_chat_preview(group)
+            return
+        if not group.can_join:
+            self._open_chat_preview(group)
+            return
+        message = self.i18n.t("telegram_group_search_choice").format(name=group.title)
+        with wx.MessageDialog(self, message, self.i18n.t("group_data"), wx.YES_NO | wx.CANCEL) as dialog:
+            dialog.SetYesNoLabels(self.i18n.t("telegram_open_chat"), self.i18n.t("group_join_action"))
+            choice = dialog.ShowModal()
+        if self._service is not service or not self._can_open_group_dialog():
+            return
+        if choice == wx.ID_YES:
+            self._open_chat_preview(group)
+        elif choice == wx.ID_NO:
+            self._join_known_group(group)

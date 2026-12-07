@@ -109,16 +109,14 @@ class ChatLockMixin:
 
     def _chat_lock_vault_holds(self, jid: str) -> bool:
         """Whether WinZapp's own vault locks this chat (not the phone's lock)."""
-        candidates = self._chat_lock_candidates(jid)
         vault = getattr(self, "_chat_lock_vault", None)
+        locked = vault.locked_jids if vault is not None else frozenset()
         fingerprints = getattr(self, "_chat_lock_fingerprints", set())
-        return (
-            vault is not None
-            and any(vault.is_locked(candidate) for candidate in candidates)
-        ) or any(
-            jid_fingerprint(self.key, candidate) in fingerprints
-            for candidate in candidates
-        )
+        if not (locked or fingerprints):
+            return False
+        candidates = self._chat_lock_candidates(jid)
+        return not locked.isdisjoint(candidates) or bool(fingerprints and any(
+            jid_fingerprint(self.key, candidate) in fingerprints for candidate in candidates))
 
     def is_chat_locked(self, jid: str) -> bool:
         """Hidden by either lock: WinZapp's own vault, or WhatsApp's Chat Lock
@@ -343,6 +341,10 @@ class ChatLockMixin:
 
         canonical = self._chat_lock_canonical_jid(jid)
         vault.lock_chat(canonical)
+        combined = getattr(self, "combined_chats_panel", None)
+        if combined is not None:
+            combined.sources.directory.invalidate_index()
+            combined.schedule_refresh()
         invalidate_storage_visibility(self)
         self._persist_chat_lock_vault()
         cp = getattr(self, "conversations_panel", None)

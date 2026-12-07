@@ -59,6 +59,8 @@
   "incoming": "Ligação recebida",
   "channels": "Janela Canais",
   "channel_people": "Administradores e seguidores do canal",
-  "call_participants": "Participantes da chamada"
+  "call_participants": "Participantes da chamada",
+  "telegram_chats": "Lista de conversas do Telegram",
+  "telegram_list": "Mensagens e chamadas do Telegram"
  }
 }

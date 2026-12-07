@@ -538,6 +538,8 @@ class SessionLifecycleMixin:
             # mid-flush.
             self._shutdown_audit(
                 f"{phase} — teardown capped at {self._WINDOWS_SHUTDOWN_BUDGET}s")
+            from main_window.content_panels import close_telegram
+            close_telegram(self)
             self._stop_wpp_server(budget=self._WINDOWS_SHUTDOWN_BUDGET)
         except Exception:
             logging.exception("[%s] Failed to stop WPPConnect cleanly", phase)

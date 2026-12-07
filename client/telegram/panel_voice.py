@@ -1,0 +1,217 @@
+"""Record, send, or discard a Telegram voice note."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from threading import Thread
+
+import wx
+
+from app_paths import data_path
+from .microphone import MicCapture, is_available
+from .voice import encode_note, encoder_path
+
+
+class TelegramVoiceMixin:
+    def _init_voice(self):
+        self._voice_state = "idle"
+        self._voice_token = 0
+        self._voice_capture = None
+        self._voice_clip = None
+        self._voice_send_id = None
+        self._voice_events = {}
+        self._voice_supported = is_available() and encoder_path().is_file()
+        self._voice_send_after_encoding = False
+        self._voice_reply_target = None
+
+    def _voice_available(self):
+        return self._voice_supported
+
+    def _voice_pending(self):
+        return self._voice_state != "idle"
+
+    def recording_speech_is_muted(self) -> bool:
+        return (self._voice_state in ("recording", "paused") and bool(
+            self.main_window.settings.get("speech_content", {}).get("silence_while_recording", False)))
+
+    def _voice_record_or_stop(self):
+        if self._voice_state in ("recording", "paused"):
+            self._stop_voice()
+            return
+        if self._voice_state != "idle" or not self._voice_available():
+            return
+        self._stop_playback()
+        self._voice_token += 1
+        token = self._voice_token
+        self._set_voice_state("opening")
+        device = getattr(self.main_window, "effective_input_device_name", "")
+        Thread(target=self._open_voice_worker, args=(token, device), daemon=True).start()
+
+    def _open_voice_worker(self, token, device):
+        capture = MicCapture(device, on_full=lambda: wx.CallAfter(self._stop_voice, token))
+        opened = capture.open()
+        wx.CallAfter(self._voice_opened, token, capture if opened else None)
+
+    def _voice_opened(self, token, capture):
+        if token != self._voice_token or self.IsBeingDeleted():
+            if capture:
+                Thread(target=capture.close, daemon=True).start()
+            return
+        if self._voice_state == "discarding":
+            self._release_voice(token, capture)
+            return
+        if capture is None:
+            self._set_voice_state("idle", "voice_recording_device_failed")
+            return
+        self._voice_capture = capture
+        sounded = self._play_effect("voicemsg_startrecording_sound")
+        self._set_voice_state("recording", "recording_in_progress", announce=not sounded)
+
+    def _toggle_voice_pause(self):
+        if self._voice_state not in ("recording", "paused"):
+            return
+        paused = self._voice_state == "recording"
+        self._voice_capture.set_paused(paused)
+        self._set_voice_state("paused" if paused else "recording",
+                              "recording_paused" if paused else "recording_in_progress")
+
+    def _voice_send_command(self):
+        if self._voice_state in ("recording", "paused"):
+            self._stop_voice(send=True)
+        elif self._voice_state == "ready":
+            self._send_voice()
+
+    def _stop_voice(self, token=None, *, send=False):
+        if self._voice_state not in ("recording", "paused") or token not in (None, self._voice_token):
+            return
+        self._voice_send_after_encoding = send
+        capture, self._voice_capture = self._voice_capture, None
+        self._set_voice_state("processing", "telegram_preparing_voice", announce=False)
+        Thread(target=self._encode_voice_worker, args=(self._voice_token, capture), daemon=True).start()
+
+    def _encode_voice_worker(self, token, capture):
+        try:
+            audio = encode_note(capture.finish(), capture.rate, capture.channels,
+                                Path(data_path("telegram", "voice-drafts")))
+        except Exception:
+            audio = None
+        wx.CallAfter(self._voice_encoded, token, audio)
+
+    def _voice_encoded(self, token, audio):
+        if token != self._voice_token or self.IsBeingDeleted() or self._voice_state == "discarding":
+            if audio is not None:
+                audio[0].unlink(missing_ok=True)
+            if token == self._voice_token and not self.IsBeingDeleted():
+                self._set_voice_state("idle", focus="record")
+            return
+        if audio is None:
+            self._set_voice_state("idle", "media_audio_convert_failed", focus="record")
+            return
+        self._voice_clip = audio
+        if self._voice_send_after_encoding and self._service and self._current_chat:
+            self._set_voice_state("ready")
+            self._send_voice()
+        else:
+            self._set_voice_state("ready", "telegram_voice_ready", focus="send_voice", announce=False)
+
+    def _discard_voice(self):
+        state = self._voice_state
+        if state in ("opening", "processing"):
+            self._set_voice_state("discarding")
+        elif state in ("recording", "paused"):
+            capture, self._voice_capture = self._voice_capture, None
+            self._set_voice_state("discarding")
+            self._release_voice(self._voice_token, capture)
+        elif state == "ready":
+            self._clear_voice_clip()
+            self._set_voice_state("idle", focus="record")
+
+    def _release_voice(self, token, capture):
+        def release():
+            if capture is not None:
+                capture.close()
+            wx.CallAfter(self._voice_released, token)
+
+        Thread(target=release, daemon=True).start()
+
+    def _voice_released(self, token):
+        if token == self._voice_token and not self.IsBeingDeleted():
+            self._set_voice_state("idle", focus="record")
+
+    def _set_voice_state(self, state, status=None, focus=None, *, announce=True):
+        previous = self._voice_state
+        self._voice_state = state
+        if state == "recording" and previous != state:
+            self._send_activity("chatActionRecordingVoiceNote")
+        elif previous == "recording" and state != previous:
+            self._stop_sending_activity()
+        self._refresh_action_buttons()
+        if status:
+            self._set_status(status, announce=announce and not self.recording_speech_is_muted())
+        if focus and self.messages_pane.IsShownOnScreen():
+            self._action_buttons[focus].SetFocus()
+
+    def _clear_voice_clip(self):
+        clip, self._voice_clip = self._voice_clip, None
+        if clip is not None:
+            try:
+                clip[0].unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    def _send_voice(self):
+        path, duration = self._voice_clip
+        self._voice_send_id = None
+        self._voice_events.clear()
+        key = self._current_chat.key
+        reply_to = self._reply_to
+        self._voice_reply_target = reply_to
+        self._set_voice_state("sending", "telegram_sending_message", announce=False)
+        try:
+            future = self._service.send_voice_note(key, str(path), duration, reply_to=reply_to)
+        except (OSError, ValueError):
+            self._finish_voice_send(False)
+            return
+        token = self._voice_token
+        future.add_done_callback(lambda f: wx.CallAfter(self._voice_request_done, token, f))
+
+    def _voice_request_done(self, token, future):
+        if token != self._voice_token or self._voice_state != "sending" or self.IsBeingDeleted():
+            return
+        if future.exception() is not None:
+            self._finish_voice_send(False)
+            return
+        response = future.result()
+        self._voice_send_id = response.get("id")
+        state = response.get("sending_state")
+        if (state or {}).get("@type") == "messageSendingStateFailed":
+            self._finish_voice_send(False)
+            return
+        if not state:
+            self._finish_voice_send(True)
+        elif self._voice_send_id in self._voice_events:
+            self._finish_voice_send(self._voice_events[self._voice_send_id])
+
+    def _observe_voice_send(self, data, succeeded):
+        if self._voice_state != "sending" or not data.get("old_message_id"):
+            return False
+        if self._voice_send_id == data["old_message_id"]:
+            self._finish_voice_send(succeeded)
+            return True
+        if self._voice_send_id is None and data.get("content_type") == "messageVoiceNote":
+            self._voice_events[data["old_message_id"]] = succeeded
+            return True
+        return False
+
+    def _finish_voice_send(self, succeeded):
+        self._voice_events.clear()
+        self._voice_send_id = None
+        if succeeded:
+            if self._reply_to == self._voice_reply_target:
+                self._reply_to = None
+                self.reply_status.SetLabel("")
+            self._clear_voice_clip()
+            self._set_voice_state("idle", "status_sent", announce=False)
+        else:
+            self._set_voice_state("ready", "telegram_voice_send_failed", focus="send_voice")
+        self._voice_reply_target = None

@@ -48,8 +48,8 @@ class CombinedChatPreviews:
 
     @staticmethod
     def _text(preview):
-        # ListView displays a single line. Its existing limit still leaves
-        # room for the contact and account labels that come first.
+        # ListView displays a single line. CombinedChat.label() shortens this
+        # further to make room for the other parts of the row.
         return " ".join(preview[:511].split())
 
     def remember_whatsapp(self, chat, preview):

@@ -21,6 +21,7 @@ from ui.combined_chats import CombinedChatsPanel
 from ui.conversation_panel.chat_menu import ChatMenuMixin
 from ui.navigation import NavigationPanel
 from ui.shortcut_bindings import navigation_shortcut_label
+from ui.telegram_panel import TelegramPanel
 
 
 def conversation(provider, account, identifier, label, name="Łukasz"):
@@ -38,7 +39,35 @@ def test_same_contact_is_separate_and_searchable_by_name_service_and_account():
     assert prefix_target(chats, "l", 2) == 2
     assert prefix_target(chats, "Lu", 3) == 0
     labels = {"telegram_unread_count": "Nieprzeczytane: {count}"}
-    assert telegram.label(labels.__getitem__) == "Łukasz, TG, Telegram, Nieprzeczytane: 2"
+    assert telegram.label(labels.__getitem__) == "Łukasz, Nieprzeczytane: 2, TG, Telegram"
+
+
+@pytest.mark.parametrize("provider, chat_id, service", [
+    ("whatsapp", "example@s.whatsapp.net", "WhatsApp"), ("telegram", 42, "Telegram")])
+@pytest.mark.parametrize("account, ending", [("", ""), ("Prywatne", "Prywatne, ")])
+def test_a_row_ends_with_the_service_even_after_a_long_message(provider, chat_id, service, account, ending):
+    row = replace(conversation(provider, "private", chat_id, account), unread=0)
+    assert row.label(str, "Do jutra 20:51") == f"Łukasz, Do jutra 20:51, {ending}{service}"
+    for preview in ("a" * 511, "😀" * 511, "a" + "😀" * 511):
+        label = row.label(str, preview)
+        assert label.startswith(f"Łukasz, {preview[:200]}") and label.endswith(f", {ending}{service}")
+        # One unit may stay free where the next emoji did not fit.
+        assert len(label.encode("utf-16-le")) // 2 in (510, 511)
+
+
+@pytest.mark.parametrize("account, expected", [("", "Łukasz, Telegram"), ("TG", "Łukasz, TG, Telegram")])
+def test_an_open_telegram_chat_names_the_account_only_when_there_is_one(account, expected):
+    row = conversation("telegram", "private", 42, account)
+    heading = Mock(GetLabelText=lambda: "")
+    window = SimpleNamespace(combined_chats_panel=SimpleNamespace(opened_row=row, owns_open_conversation=lambda: True))
+    panel = SimpleNamespace(
+        main_window=window, i18n=SimpleNamespace(t=str), chat_heading=heading,
+        _current_chat=SimpleNamespace(title="Łukasz", topic_name="", is_group=False),
+        composer_label=Mock(), composer_accessible=Mock(), composer=Mock(),
+        messages_accessible=Mock(), messages_list=Mock())
+    TelegramPanel._refresh_chat_heading(panel)
+    heading.SetLabelText.assert_called_once_with(expected)
+    panel.messages_list.SetName.assert_called_once_with(f"messages, {expected}")
 
 
 def test_pins_precede_recent_ordinary_chats_and_keep_each_accounts_order():
@@ -48,8 +77,8 @@ def test_pins_precede_recent_ordinary_chats_and_keep_each_accounts_order():
     tg_first = replace(conversation("telegram", "private", 7, "TG"), pin_rank=0, timestamp=64)
     recent = replace(conversation("telegram", "private", 8, "TG"), timestamp=200)
     assert order_chats([recent, wa_second, tg_first, wa_first]) == [tg_first, wa_first, wa_second, recent]
-    assert "Telegram, pinned_suffix, " in tg_first.label(
-        lambda key: "Unread {count}" if key == "telegram_unread_count" else key, "Preview")
+    assert tg_first.label(lambda key: "Unread {count}" if key == "telegram_unread_count" else key, "Preview") == (
+        "Łukasz, pinned_suffix, Unread 2, Preview, TG, Telegram")
 
 
 def test_menu_keyboard_and_help_share_the_same_command_and_shortcut():

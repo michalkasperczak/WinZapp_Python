@@ -18023,6 +18023,12 @@ msgid "Channel info"
 msgstr "Informace o kanálu"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_operations.py client/telegram/presentation.py
+msgctxt "telegram_channel_label"
+msgid "Channel"
+msgstr "Kanál"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_channel_search_choice"
 msgid "Open the channel {name} to preview it, or follow it."

@@ -8,14 +8,15 @@ import pytest
 import wx
 
 import telegram.panel_groups as panel_groups
+import telegram.panel_operations as panel_operations
 from telegram.models import ChatKey, ChatPreview
 from telegram.panel_chat_actions import TelegramChatActionsMixin, chats_in_list
 from telegram.panel_chat_filters import CHAT_FILTERS, available_filters
 from telegram.panel_group_search import public_chat_choices
 from telegram.panel_groups import TelegramGroupsMixin
-from telegram.panel_operations import accepts
+from telegram.panel_operations import TelegramOperationsMixin, accepts
 from telegram.panel_profiles import profile_lines, profile_title
-from telegram.presentation import chat_preview_label, message_label
+from telegram.presentation import chat_label, chat_preview_label, message_label
 from telegram.profiles import Profile
 from telegram.service import TelegramEvent
 from tests.test_telegram_panel_commands import Panel
@@ -91,7 +92,7 @@ def test_only_the_owner_and_posting_admins_can_write(service, status, can_post):
 def test_rows_do_not_repeat_the_channel_name(service):
     i18n = SimpleNamespace(t=lambda key: key, language="en-US")
     window = SimpleNamespace(i18n=i18n, settings={}, self_reference_label=lambda: "You")
-    panel = SimpleNamespace(i18n=i18n, main_window=window, _service=service)
+    panel = SimpleNamespace(i18n=i18n, main_window=window, _service=service, _open_list="channels")
     channel = service.chat(ChatKey("telegram", "account", CHANNEL))
     group = service.chat(ChatKey("telegram", "account", GROUP))
     assert message_label(panel, channel, channel.last_preview).startswith("News")
@@ -100,6 +101,22 @@ def test_rows_do_not_repeat_the_channel_name(service):
     assert "reactions_label" in message_label(panel, group, liked)
     assert message_label(panel, group, group.last_preview).startswith(f"Chat {GROUP}")
     assert chat_preview_label(panel, channel).startswith("News")
+
+
+def test_lists_shared_with_other_chats_say_which_one_is_a_channel(service, monkeypatch):
+    i18n = SimpleNamespace(t=lambda key: key, language="en-US")
+    owner = {"@type": "chatMemberStatusCreator", "is_member": True}
+    channel = add_supergroup(service, CHANNEL, owner)
+    panel = SimpleNamespace(i18n=i18n, main_window=SimpleNamespace(i18n=i18n, settings={}), _service=service)
+    for name, spoken in (("channels", False), ("archive", True), ("chats", True)):
+        panel._open_list = name
+        assert ("telegram_channel_label" in chat_label(panel, channel)) is spoken
+    choose = Mock(return_value=None)
+    monkeypatch.setattr(panel_operations, "choose", choose)
+    TelegramOperationsMixin._select_destination(panel, "forward")
+    labels = {choice.value.chat_id: choice.label for choice in choose.call_args.args[3]}
+    assert "telegram_channel_label" in labels[CHANNEL]
+    assert "telegram_channel_label" not in labels[GROUP]
 
 
 def test_public_group_search_leaves_channels_to_the_general_search(service):

@@ -20,11 +20,16 @@ class Row:
     message: MessagePreview | None = None
 
 
+def posted_by_channel(chat, message) -> bool:
+    return bool(chat and message and chat.is_channel and message.sender_is_chat
+                and message.sender_id == chat.key.chat_id)
+
+
 def sender_label(window, service, chat, message) -> str:
     if message.is_outgoing:
         label = getattr(window, "self_reference_label", None)
         return label() if label else window.i18n.t("ui_self_reference_eu")
-    if chat is not None and chat.is_channel and message.sender_is_chat and message.sender_id == chat.key.chat_id:
+    if posted_by_channel(chat, message):
         return ""  # The channel's name is already the name of its list.
     if message.sender_id is not None and service is not None:
         name = service.sender_name(message)
@@ -60,6 +65,8 @@ def chat_label(panel, chat: ChatPreview) -> str:
     title = chat.title.strip() or i18n.t("telegram_unnamed_chat")
     if chat.is_bot:
         title = f"{title}, {i18n.t('telegram_bot_label')}"
+    elif chat.is_channel and panel._open_list != "channels":
+        title = f"{title}, {i18n.t('telegram_channel_label')}"
     name = name_with_unread(title, chat.unread_count, i18n, unread_position(panel.main_window.settings))
     return " ".join(part for part in (name, chat_preview_label(panel, chat)) if part)
 

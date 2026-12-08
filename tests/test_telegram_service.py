@@ -102,7 +102,7 @@ def test_account_isolation():
     assert transport.sent == []
 
 
-def test_unsupported_channel_and_secret_chat_are_not_exposed():
+def test_channel_of_unknown_membership_and_secret_chat_are_not_exposed():
     service, _, _ = make_service()
     for chat_id, kind in ((1, "chatTypeSupergroup"), (2, "chatTypeSecret")):
         service.process({"@type": "updateNewChat", "chat": {

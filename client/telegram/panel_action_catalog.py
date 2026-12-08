@@ -13,6 +13,7 @@ from .panel_profiles import profile_title
 from .panel_message_view import telegram_transcription_available
 from .panel_translation import telegram_translation_allowed, telegram_translation_available
 from .panel_timeline_navigation import can_follow_sender
+from .presentation import posted_by_channel
 
 
 SHARED_CHAT_ACTIONS = frozenset((
@@ -158,8 +159,9 @@ class TelegramActionCatalogMixin:
                       "telegram_open_attachment" if open_file and not open_links else "telegram_open_content")
         chat = self._current_chat
         group = bool(chat and chat.is_group and self._service)
-        # Every post in a channel comes from the channel itself.
         channel = bool(chat and chat.is_channel)
+        # Such a post has no sender apart from the channel.
+        channel_post = posted_by_channel(chat, selected)
         bot = bool(chat and chat.is_bot and self._service)
         sponsor = self._sponsor if chat and chat.shows_ads and self._service else None
         transcribable = bool(self._service and telegram_transcription_available(selected, properties))
@@ -211,7 +213,7 @@ class TelegramActionCatalogMixin:
             Action("copy_content_link", "copy_link" if not links or len(selected.links) == 1 else "links_list_label",
                    "_copy_content_link", links, ("messages.ID_CTRL_SHIFT_C",), list_only=True),
             Action("copy_link", "telegram_copy_message_link", "_copy_message_link", bool(properties.get("can_get_link"))),
-            Action("sender_profile", "telegram_sender_profile", "_on_profile", bool(profile and not channel),
+            Action("sender_profile", "telegram_sender_profile", "_on_profile", bool(profile and not channel_post),
                    args=("messages",)),
             Action("add_contact", "add_contact", "_on_add_contact",
                    self._can_add_contact(contact_profile), args=(contact_view,)),
@@ -222,7 +224,7 @@ class TelegramActionCatalogMixin:
             *self._forum_actions(chat),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=("current",)),
             Action("sender_media", "telegram_sender_media", "_browse_sender_media",
-                   bool(media_sender(selected) and not channel)),
+                   bool(media_sender(selected) and not channel_post)),
             Action("search_in_chat", "search_in_conv", "_search_in_telegram_chat", bool(chat), ("messages.ID_CTRL_SHIFT_F",)),
             self._group_membership_action(chat, "current"),
             Action("forward", "forward_message", "_forward_selected", bool(can_copy and properties.get("can_be_forwarded")),

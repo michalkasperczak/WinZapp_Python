@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Kanały Telegrama mają własną listę, tak jak w WhatsAppie: Kanały w nawigacji głównej albo Alt+9. Kanały można czytać, zacząć i przestać obserwować, a także publikować w tych, w których masz do tego uprawnienia.
+- Listę kanałów Telegrama otwiera pozycja Kanały w nawigacji głównej lub Alt+9. Możesz czytać i obserwować kanały oraz publikować tam, gdzie masz do tego uprawnienia.
 
 - Na wspólnej liście wiersz kończy się nazwą komunikatora. Przy kilku kontach tuż przed nią jest nazwa konta.
 - Gdy wrócisz z Telegrama lub ze wspólnej listy do widoku WhatsAppa, w nawigacji głównej znajdziesz pozycje WhatsAppa, w tym Kanały, Społeczności i Status. W rozmowie WhatsApp otwartej ze wspólnej listy Alt+1 i pierwsza pozycja nawigacji wracają do listy Wszystkie rozmowy.

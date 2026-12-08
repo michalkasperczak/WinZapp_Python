@@ -18258,6 +18258,12 @@ msgid "Channel info"
 msgstr "Datos del canal"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_operations.py client/telegram/presentation.py
+msgctxt "telegram_channel_label"
+msgid "Channel"
+msgstr "Canal"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_channel_search_choice"
 msgid "Open the channel {name} to preview it, or follow it."

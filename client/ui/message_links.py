@@ -9,14 +9,43 @@ from ui.shortcut_bindings import command_key_event, popup_item_label
 
 
 class _AccessibleLink(wx.Accessible):
+    """The native shape of a SysLink, a client area with one link in it.
+
+    Windows reports focus on the link, child 1. Only the names differ from
+    the native ones, which double every "&" in the address.
+    """
+
     def __init__(self, address):
         super().__init__()
         self.address = address
 
+    def GetChildCount(self):
+        return wx.ACC_OK, 1
+
+    def GetChild(self, childId):
+        return wx.ACC_OK, self if childId == 0 else None
+
     def GetName(self, childId):
+        return wx.ACC_OK, self.address
+
+    def GetRole(self, childId):
+        return wx.ACC_OK, wx.ROLE_SYSTEM_LINK if childId else wx.ROLE_SYSTEM_CLIENT
+
+    def GetState(self, childId):
         if childId == 0:
-            return wx.ACC_OK, self.address
-        return wx.ACC_NOT_IMPLEMENTED, ""
+            return wx.ACC_NOT_IMPLEMENTED, 0
+        focused = wx.ACC_STATE_SYSTEM_FOCUSED if self.GetWindow().HasFocus() else 0
+        return wx.ACC_OK, wx.ACC_STATE_SYSTEM_FOCUSABLE | focused
+
+    def GetLocation(self, elementId):
+        return wx.ACC_OK, self.GetWindow().GetScreenRect()
+
+    def DoDefaultAction(self, childId):
+        if childId == 0:
+            return wx.ACC_NOT_IMPLEMENTED
+        window = self.GetWindow()
+        wx.PostEvent(window, wx.adv.HyperlinkEvent(window, window.GetId(), self.address))
+        return wx.ACC_OK
 
 
 class _AccessibleLinkList(AccessibleMessagesListControl):

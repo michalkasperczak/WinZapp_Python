@@ -66,7 +66,12 @@ def test_single_url_is_a_native_link_and_enter_opens_it(links_panel):
     link = panel._link_ctrl
     assert isinstance(link, wx.adv.HyperlinkCtrl)
     assert link.GetLabel() == link.GetURL() == FIRST
-    assert _AccessibleLink(FIRST).GetName(0) == (wx.ACC_OK, FIRST)
+    # Windows reports focus on child 1, so a screen reader needs its name and role.
+    accessible = _AccessibleLink(FIRST)
+    assert accessible.GetChildCount() == (wx.ACC_OK, 1)
+    assert accessible.GetName(0) == accessible.GetName(1) == (wx.ACC_OK, FIRST)
+    assert accessible.GetRole(0) == (wx.ACC_OK, wx.ROLE_SYSTEM_CLIENT)
+    assert accessible.GetRole(1) == (wx.ACC_OK, wx.ROLE_SYSTEM_LINK)
     assert panel._links_panel.IsShown()
     assert panel._links_list is None
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+from subprocess import CalledProcessError
 from pathlib import Path
 from threading import Thread
 
@@ -49,10 +51,16 @@ class TelegramVoiceMixin:
 
     def _open_voice_worker(self, token, device):
         capture = MicCapture(device, on_full=lambda: wx.CallAfter(self._stop_voice, token))
-        opened = capture.open()
-        wx.CallAfter(self._voice_opened, token, capture if opened else None)
+        if not capture.open():
+            wx.CallAfter(self._voice_opened, token, None, "voice_recording_device_failed")
+        elif capture.wait_for_audio():
+            wx.CallAfter(self._voice_opened, token, capture)
+        else:
+            capture.close()
+            logging.warning("[telegram] microphone opened but delivered no audio")
+            wx.CallAfter(self._voice_opened, token, None, "telegram_voice_no_audio")
 
-    def _voice_opened(self, token, capture):
+    def _voice_opened(self, token, capture, error=None):
         if token != self._voice_token or self.IsBeingDeleted():
             if capture:
                 Thread(target=capture.close, daemon=True).start()
@@ -61,7 +69,7 @@ class TelegramVoiceMixin:
             self._release_voice(token, capture)
             return
         if capture is None:
-            self._set_voice_state("idle", "voice_recording_device_failed")
+            self._set_voice_state("idle", error, focus="record")
             return
         self._voice_capture = capture
         sounded = self._play_effect("voicemsg_startrecording_sound")
@@ -90,14 +98,24 @@ class TelegramVoiceMixin:
         Thread(target=self._encode_voice_worker, args=(self._voice_token, capture), daemon=True).start()
 
     def _encode_voice_worker(self, token, capture):
+        audio = None
+        error = "telegram_voice_encode_failed"
         try:
-            audio = encode_note(capture.finish(), capture.rate, capture.channels,
-                                Path(data_path("telegram", "voice-drafts")))
-        except Exception:
-            audio = None
-        wx.CallAfter(self._voice_encoded, token, audio)
+            chunks = capture.finish()
+            if any(chunks):
+                audio = encode_note(chunks, capture.rate, capture.channels,
+                                    Path(data_path("telegram", "voice-drafts")))
+                error = None
+            else:
+                logging.warning("[telegram] voice recording ended without audio")
+                error = "telegram_voice_no_audio"
+        except CalledProcessError as exc:
+            logging.warning("[telegram] voice encoder exited with code %s", exc.returncode)
+        except Exception as exc:
+            logging.warning("[telegram] could not prepare voice recording: %s", type(exc).__name__)
+        wx.CallAfter(self._voice_encoded, token, audio, error)
 
-    def _voice_encoded(self, token, audio):
+    def _voice_encoded(self, token, audio, error):
         if token != self._voice_token or self.IsBeingDeleted() or self._voice_state == "discarding":
             if audio is not None:
                 audio[0].unlink(missing_ok=True)
@@ -105,7 +123,7 @@ class TelegramVoiceMixin:
                 self._set_voice_state("idle", focus="record")
             return
         if audio is None:
-            self._set_voice_state("idle", "media_audio_convert_failed", focus="record")
+            self._set_voice_state("idle", error, focus="record")
             return
         self._voice_clip = audio
         if self._voice_send_after_encoding and self._service and self._current_chat:

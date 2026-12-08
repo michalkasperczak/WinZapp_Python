@@ -17,6 +17,7 @@ except ImportError:  # no wheel for this Python: the panel says "unavailable"
     pyaudio = None
 
 _FRAMES_PER_BUFFER = 4096
+_FIRST_AUDIO_TIMEOUT = 2.0
 _MAX_CAPTURE_SECONDS = 300
 
 
@@ -34,6 +35,7 @@ class MicCapture:
         self._pa = None
         self._stream = None
         self._lock = threading.Lock()
+        self._has_audio = threading.Event()
         self._bytes = 0
         self._full = False
         self._paused = False
@@ -66,6 +68,10 @@ class MicCapture:
         self.close()
         return False
 
+    def wait_for_audio(self) -> bool:
+        """Wait on the worker for the first input buffer after opening."""
+        return self._has_audio.wait(_FIRST_AUDIO_TIMEOUT)
+
     def finish(self) -> list:
         """Stop and release the device; the PCM chunks captured."""
         self._release()
@@ -89,18 +95,24 @@ class MicCapture:
     def _try_open(self, device_index) -> bool:
         for rate, channels in recording_configs_for(device_index, self._pa,
                                                     prefer_stereo=False):
+            stream = None
             try:
                 stream = self._pa.open(
                     rate=rate, channels=channels, format=self._audio.paInt16,
                     input=True, input_device_index=device_index,
                     frames_per_buffer=_FRAMES_PER_BUFFER,
-                    stream_callback=self._callback,
+                    stream_callback=self._callback, start=False,
                 )
                 self.rate, self.channels = rate, channels
                 stream.start_stream()
                 self._stream = stream
                 return True
             except Exception:
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
                 continue
         return False
 
@@ -108,8 +120,10 @@ class MicCapture:
         # PortAudio's thread: keep it short.
         notify = False
         with self._lock:
-            if not self._full and not self._paused:
+            if in_data and not self._full and not self._paused:
                 self.chunks.append(in_data)
+                if self._bytes == 0:
+                    self._has_audio.set()
                 self._bytes += len(in_data)
                 limit = self.rate * self.channels * 2 * _MAX_CAPTURE_SECONDS
                 if limit > 0 and self._bytes >= limit:

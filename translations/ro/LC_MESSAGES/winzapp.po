@@ -19077,6 +19077,16 @@ msgid "Video"
 msgstr "Video"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_encode_failed"
+msgid "Could not prepare the voice message for sending."
+msgstr "Mesajul vocal nu a putut fi pregătit pentru trimitere."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_no_audio"
+msgid "The microphone did not capture any audio."
+msgstr "Microfonul nu a captat niciun sunet."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_voice_note"
 msgid "Voice message"
 msgstr "Mesaj vocal"

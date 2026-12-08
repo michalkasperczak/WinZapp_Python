@@ -98,12 +98,18 @@ def test_keyboard_routes_shift_f10_to_message_menu():
 
 def test_ctrl_r_uses_winzapp_semantics_and_record_button_can_prepare_a_draft():
     panel = Panel()
-    assert panel._find_action_for_key("messages", (2, ord("R"))) == "record"
+    chord = (2, ord("R"))
+    assert panel._find_action_for_key("messages", chord) == "record"
+    panel._voice_state = "opening"
+    assert panel._find_action_for_key("messages", chord) is None
+    actions = {action.name: action for action in panel._actions("messages") if action.enabled}
+    assert "record" not in actions and "send_voice" not in actions
+    assert "discard_voice" in actions
     for state in ("recording", "paused", "ready"):
         panel._voice_state = state
         actions = {action.name: action for action in panel._actions("messages") if action.enabled}
         assert "back" not in actions
-        assert panel._find_action_for_key("messages", (2, ord("R"))) == "send_voice"
+        assert panel._find_action_for_key("messages", chord) == "send_voice"
         if state == "recording":
             assert actions["record"].label == "telegram_stop_recording"
             assert panel._find_action_for_key("messages", (6, ord("P"))) == "pause_voice"

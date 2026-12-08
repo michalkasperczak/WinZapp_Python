@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- I canali di Telegram hanno un proprio elenco, come in WhatsApp: Canali nella navigazione principale o Alt+9. Puoi leggere i canali, seguirli, smettere di seguirli e pubblicare in quelli in cui hai il permesso.
+
 - Ogni riga dell’elenco condiviso termina con il nome del servizio. Se ci sono più account, il nome dell’account lo precede.
 - Tornando a WhatsApp da Telegram o dall’elenco condiviso, nella navigazione principale compaiono le voci di WhatsApp, tra cui Canali, Community e Stato. In una chat di WhatsApp aperta dall’elenco condiviso, Alt+1 e la prima voce di navigazione riportano a Tutte le conversazioni.
 - I link nei messaggi di Telegram si aprono con Tab e Invio come in WhatsApp, anche nelle chat aperte dall'elenco condiviso.

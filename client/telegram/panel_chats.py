@@ -6,8 +6,11 @@ from dataclasses import replace
 
 import wx
 
+from core.listed_chats import channels_listed
+
 from .list_rows import focus_row, focused_index, sync_rows
 from .models import emoji_choices
+from .panel_chat_actions import EMPTY_LISTS, chats_in_list
 from .panel_message_actions import copy_allowed
 from .panel_operations import accepts
 from .panel_search import filter_chats
@@ -33,7 +36,7 @@ class TelegramChatsMixin:
             self.restore_focus()
             return
         self._pending_message_jump = None
-        self._switch_chat_list(False)
+        self._switch_chat_list("chats")
         if self.calls_pane.IsShown():
             self._show_pane("chats", focus=False)
         index = focused_index(self.chats_list)
@@ -181,7 +184,8 @@ class TelegramChatsMixin:
     def _refresh_chats(self, *, restore_key=None):
         if self._service is None or self._service.authorization_state != "authorizationStateReady":
             return
-        chats = self._service.chats(archived=self._archive_open)
+        chats = chats_in_list(self._service, self._open_list,
+                              show_channels=channels_listed(self.main_window.settings))
         chats = self._filtered_chat_types(chats)
         options = self.main_window.settings.get("user_interface", {})
         chats = filter_chats(chats, self.chat_search.GetValue(), options.get("search_normalization", "off"),
@@ -193,7 +197,7 @@ class TelegramChatsMixin:
             index = focused_index(self.chats_list)
             fallback = min(max(0, index), len(rows) - 1)
             sync_rows(self.chats_list, previous, rows, fallback=fallback, text_limit=511)
-        if self._status_key == "telegram_archive_empty" and (chats or not self._archive_open):
+        if self._status_key in EMPTY_LISTS.values() and (chats or self._status_key != EMPTY_LISTS.get(self._open_list)):
             self._set_status("telegram_connected", announce=False)
         if restore_key is not None:
             index = next((i for i, chat in enumerate(chats) if chat.key == restore_key), 0)
@@ -266,7 +270,7 @@ class TelegramChatsMixin:
             self.messages_list.SetFocus()
         self._set_status("telegram_loading_messages", announce=False)
         self._service.open_chat(chat.key)
-        if chat.is_bot:
+        if chat.shows_ads:
             self._open_bot_chat(chat)
         self._load_history()
         if after_open is not None:
@@ -449,7 +453,7 @@ class TelegramChatsMixin:
         self._stop_playback()
         self._cancel_history_refresh()
         if self._service is not None and self._current_chat is not None:
-            if self._current_chat.is_bot:
+            if self._current_chat.shows_ads:
                 self._clear_chat_sponsor()
             key = self._current_chat.key
             draft = self.composer.GetValue()

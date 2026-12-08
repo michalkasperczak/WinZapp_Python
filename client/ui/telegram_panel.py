@@ -15,7 +15,7 @@ from telegram.panel_audio_speed import TelegramAudioSpeedMixin
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin
 from telegram.panel_bot_chat import TelegramBotChatMixin
 from telegram.panel_call_history import TelegramCallHistoryMixin
-from telegram.panel_chat_actions import TelegramChatActionsMixin
+from telegram.panel_chat_actions import CHAT_LISTS, TelegramChatActionsMixin
 from telegram.panel_chat_filters import TelegramChatFiltersMixin
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import MESSAGE_ROW_BUTTONS, TelegramCommandsMixin
@@ -437,6 +437,9 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._schedule_chat_refresh()
         elif event.kind in ("message", "message_changed"):
             data = event.data or {}
+            if (data.get("interaction") and self._current_chat is not None and self._current_chat.is_channel
+                    and data.get("chat_id") == self._current_chat.key.chat_id):
+                return  # Views and reactions, which a channel's rows do not show.
             self._observe_call_history_change(event.kind, data)
             if event.kind == "message_changed":
                 ids = data.get("message_ids") or ([data["message_id"]] if data.get("message_id") else ())
@@ -651,7 +654,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.chat_search_label.SetLabel(i18n.t("search_conversations"))
         self.chat_search_accessible.label = i18n.t("search_conversations")
         self.public_search_button.SetLabel(i18n.t("telegram_search_public"))
-        chat_list_key = "archived_chats" if self._archive_open else "conversations"
+        chat_list_key = CHAT_LISTS[self._open_list]
         self.chats_accessible.label = i18n.t(chat_list_key)
         self.messages_accessible.label = i18n.t("messages")
         for control, key in ((self.chats_list, chat_list_key), (self.messages_list, "messages")):

@@ -5,10 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .panel_bot_buttons import available_bot_buttons
-from .panel_chat_filters import CHAT_FILTERS
+from .panel_chat_filters import available_filters
 from .panel_content import message_content_choices, openable_url
 from .panel_media_browser import media_sender
 from .panel_message_actions import copy_allowed, message_delete_scopes
+from .panel_profiles import profile_title
 from .panel_message_view import telegram_transcription_available
 from .panel_translation import telegram_translation_allowed, telegram_translation_available
 from .panel_timeline_navigation import can_follow_sender
@@ -54,12 +55,18 @@ def profile_copy_actions(profile, *, view="chats"):
 class TelegramActionCatalogMixin:
     def _filter_actions(self, ready):
         return tuple(Action(f"filter_{key}", label, "_set_chat_filter", ready, keys, args=(key,),
-                            context=False, chat_list_only=True) for key, label, keys in CHAT_FILTERS)
+                            context=False, chat_list_only=True) for key, label, keys in available_filters(self._open_list))
 
     def _group_membership_action(self, chat, view):
-        enabled = bool(chat and chat.is_group and (chat.member_chat or chat.can_join)
+        enabled = bool(chat and chat.has_membership and (chat.member_chat or chat.can_join)
                        and chat.key not in self._chat_update_pending and not self._voice_pending())
-        return Action("group_membership", "leave_group" if chat and chat.member_chat else "group_join_action",
+        if chat and chat.is_channel:
+            # Telegram gives a channel to someone else after its owner leaves.
+            enabled = enabled and not (chat.is_owner and chat.member_chat)
+            label = "channels_unfollow" if chat.member_chat else "channels_follow"
+        else:
+            label = "leave_group" if chat and chat.member_chat else "group_join_action"
+        return Action("group_membership", label,
                       "_on_group_membership", enabled, ("telegram_list.group_membership",),
                       list_only=view == "current", chat_list_only=view == "chats", args=(view,))
 
@@ -110,7 +117,7 @@ class TelegramActionCatalogMixin:
             *self._filter_actions(ready),
             Action("quick_chats", "quick_chats_menu", "_choose_telegram_quick_chat_slot", bool(chat and ready),
                    args=(view,)),
-            Action("profile", "group_data" if chat and chat.is_group else "telegram_profile", "_on_profile",
+            Action("profile", profile_title(chat), "_on_profile",
                    bool(profile), ("chats.ID_CONV_DATA_LIST",), args=(view,)),
             Action("group_members", "telegram_group_members", "_on_group_members", members, args=(view,)),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=(view,)),
@@ -151,8 +158,10 @@ class TelegramActionCatalogMixin:
                       "telegram_open_attachment" if open_file and not open_links else "telegram_open_content")
         chat = self._current_chat
         group = bool(chat and chat.is_group and self._service)
+        # Every post in a channel comes from the channel itself.
+        channel = bool(chat and chat.is_channel)
         bot = bool(chat and chat.is_bot and self._service)
-        sponsor = self._sponsor if bot else None
+        sponsor = self._sponsor if chat and chat.shows_ads and self._service else None
         transcribable = bool(self._service and telegram_transcription_available(selected, properties))
         translatable = bool(self._service and telegram_translation_available(chat, selected))
         contact_view = "messages"
@@ -202,15 +211,18 @@ class TelegramActionCatalogMixin:
             Action("copy_content_link", "copy_link" if not links or len(selected.links) == 1 else "links_list_label",
                    "_copy_content_link", links, ("messages.ID_CTRL_SHIFT_C",), list_only=True),
             Action("copy_link", "telegram_copy_message_link", "_copy_message_link", bool(properties.get("can_get_link"))),
-            Action("sender_profile", "telegram_sender_profile", "_on_profile", bool(profile), args=("messages",)),
+            Action("sender_profile", "telegram_sender_profile", "_on_profile", bool(profile and not channel),
+                   args=("messages",)),
             Action("add_contact", "add_contact", "_on_add_contact",
                    self._can_add_contact(contact_profile), args=(contact_view,)),
-            Action("group_info", "group_data", "_on_profile", group, args=("current",)),
+            Action("group_info", profile_title(chat), "_on_profile", bool(group or channel and self._service),
+                   args=("current",)),
             Action("group_members", "telegram_group_members", "_on_group_members",
                    bool(group and self._service.can_view_group_members(chat.key)), args=("current",)),
             *self._forum_actions(chat),
             Action("chat_media", "telegram_chat_media", "_browse_chat_media", bool(chat), args=("current",)),
-            Action("sender_media", "telegram_sender_media", "_browse_sender_media", bool(media_sender(selected))),
+            Action("sender_media", "telegram_sender_media", "_browse_sender_media",
+                   bool(media_sender(selected) and not channel)),
             Action("search_in_chat", "search_in_conv", "_search_in_telegram_chat", bool(chat), ("messages.ID_CTRL_SHIFT_F",)),
             self._group_membership_action(chat, "current"),
             Action("forward", "forward_message", "_forward_selected", bool(can_copy and properties.get("can_be_forwarded")),

@@ -24,6 +24,8 @@ def sender_label(window, service, chat, message) -> str:
     if message.is_outgoing:
         label = getattr(window, "self_reference_label", None)
         return label() if label else window.i18n.t("ui_self_reference_eu")
+    if chat is not None and chat.is_channel and message.sender_is_chat and message.sender_id == chat.key.chat_id:
+        return ""  # The channel's name is already the name of its list.
     if message.sender_id is not None and service is not None:
         name = service.sender_name(message)
         if name:
@@ -114,7 +116,9 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     if quoted:
         parts.append(f"{i18n.t('quoted_message_label')}: {message_body(panel, quoted)}")
     row = ", ".join(parts)
-    if message.reactions:
+    # In a channel the counts keep changing, and each change would make a
+    # screen reader read the focused post again.
+    if message.reactions and not (chat is not None and chat.is_channel):
         reactions = ", ".join(f"{emoji}, {count} {i18n.t('total_label')}" for emoji, count in message.reactions)
         row += f". {i18n.t('reactions_label')} {reactions}."
     return row

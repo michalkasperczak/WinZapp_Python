@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 
 import wx
@@ -18,6 +19,30 @@ def contact_choices(service, response):
     contacts = service.contact_identities(response.get("user_ids") or ())
     return sorted((Choice(profile.user_id, ", ".join(filter(None, (profile.title, profile.mention))))
                    for profile in contacts), key=lambda choice: choice.label.casefold())
+
+
+@dataclass(frozen=True, slots=True)
+class MembershipWords:
+    join: str
+    join_confirm: str
+    joined: str
+    pending: str
+    leave: str
+    leave_confirm: str
+    left: str
+    preview: str
+
+
+GROUP_WORDS = MembershipWords(
+    "group_join_action", "telegram_join_group_confirm", "telegram_group_joined", "telegram_group_join_pending",
+    "leave_group", "telegram_leave_group_confirm", "telegram_group_left", "telegram_group_search_choice")
+CHANNEL_WORDS = MembershipWords(
+    "channels_follow", "telegram_channel_follow_confirm", "channels_followed", "telegram_channel_follow_pending",
+    "channels_unfollow", "telegram_channel_unfollow_confirm", "channels_unfollowed", "telegram_channel_search_choice")
+
+
+def membership_words(chat):
+    return CHANNEL_WORDS if chat.is_channel else GROUP_WORDS
 
 
 class TelegramGroupsMixin:
@@ -121,13 +146,14 @@ class TelegramGroupsMixin:
     def _on_group_membership(self, view):
         chat = self._chat_in_view(view) if view == "shared_chats" else (
             self._selected_chat() if view == "chats" else self._current_chat)
-        if chat is None or not chat.is_group or self._voice_pending() or chat.key in self._chat_update_pending:
+        if chat is None or not chat.has_membership or self._voice_pending() or chat.key in self._chat_update_pending:
             return
         if chat.member_chat:
             self._on_leave_group(chat)
         elif chat.can_join:
-            prompt = self.i18n.t("telegram_join_group_confirm").format(name=chat.title)
-            if wx.MessageBox(prompt, self.i18n.t("group_join_action"), wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
+            words = membership_words(chat)
+            prompt = self.i18n.t(words.join_confirm).format(name=chat.title)
+            if wx.MessageBox(prompt, self.i18n.t(words.join).replace("&", ""), wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
                 self._join_known_group(chat)
 
     def _join_known_group(self, chat):
@@ -143,17 +169,18 @@ class TelegramGroupsMixin:
                     latest = service.chat(chat.key)
                     if latest is not None and self._can_open_group_dialog() and not self._voice_pending():
                         self._open_chat_preview(latest)
-                    self._set_status("telegram_group_joined")
+                    self._set_status(membership_words(chat).joined)
                 case "chatJoinResultRequestSent":
-                    self._set_status("telegram_group_join_pending")
+                    self._set_status(membership_words(chat).pending)
                 case _:
                     self._set_status("telegram_action_failed")
 
         self._chat_update(chat.key, request, joined)
 
     def _on_leave_group(self, chat):
-        message = self.i18n.t("telegram_leave_group_confirm").format(name=chat.title)
-        if wx.MessageBox(message, self.i18n.t("leave_group"), wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
+        words = membership_words(chat)
+        message = self.i18n.t(words.leave_confirm).format(name=chat.title)
+        if wx.MessageBox(message, self.i18n.t(words.leave).replace("&", ""), wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
             service = self._service
             current = service.chat(chat.key) if service else None
             if current is None or not current.member_chat:
@@ -162,7 +189,7 @@ class TelegramGroupsMixin:
             def left(_):
                 if self._current_chat is not None and self._current_chat.key == chat.key:
                     self._on_back()
-                self._set_status("telegram_group_left")
+                self._set_status(words.left)
 
             self._chat_update(chat.key, service.chat_action(chat.key, "leaveChat"), left)
 
@@ -183,15 +210,17 @@ class TelegramGroupsMixin:
 
         def preview(info):
             kind = (info.get("type") or {}).get("@type")
-            if kind not in ("inviteLinkChatTypeBasicGroup", "inviteLinkChatTypeSupergroup") or info.get("subscription_info"):
+            words = {"inviteLinkChatTypeBasicGroup": GROUP_WORDS, "inviteLinkChatTypeSupergroup": GROUP_WORDS,
+                     "inviteLinkChatTypeChannel": CHANNEL_WORDS}.get(kind)
+            if words is None or info.get("subscription_info"):
                 self._set_status("telegram_group_invite_unsupported")
                 return
-            message = self.i18n.t("telegram_join_group_confirm").format(name=info.get("title") or "")
-            if wx.MessageBox(message, self.i18n.t("group_join_title"), wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
+            message = self.i18n.t(words.join_confirm).format(name=info.get("title") or "")
+            if wx.MessageBox(message, self.i18n.t(words.join).replace("&", ""), wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
                 request = service.request({"@type": "joinChatByInviteLink", "invite_link": link})
                 self._after_operation(request, lambda result: self._set_status({
-                    "chatJoinResultSuccess": "telegram_group_joined",
-                    "chatJoinResultRequestSent": "telegram_group_join_pending",
+                    "chatJoinResultSuccess": words.joined,
+                    "chatJoinResultRequestSent": words.pending,
                 }.get(result.get("@type"), "telegram_group_invite_unsupported")))
 
         self._after_operation(future, preview, valid=self._can_open_group_dialog)

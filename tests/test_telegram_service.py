@@ -154,5 +154,5 @@ def test_message_send_confirmation_and_reaction_updates():
         TelegramEvent("sent", {"chat_id": 9, "old_message_id": -1, "new_message_id": 10, "content_type": None}),
         TelegramEvent("send_failed", {"chat_id": 9, "old_message_id": -2, "new_message_id": 11,
                                       "content_type": "messageVoiceNote"}),
-        TelegramEvent("message_changed", {"chat_id": 9, "message_id": 10}),
+        TelegramEvent("message_changed", {"chat_id": 9, "message_id": 10, "interaction": True}),
     ]

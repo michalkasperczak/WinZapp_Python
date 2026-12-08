@@ -17,7 +17,7 @@ class Panel(TelegramCommandsMixin, TelegramChatsMixin, TelegramContentMixin, Tel
         self._service = SimpleNamespace(authorization_state="authorizationStateReady")
         self.key = ChatKey("telegram", "test", 10)
         self._current_chat = ChatPreview(self.key, "Sample", "", 0, 0, True, "chatTypePrivate", True, True)
-        self._archive_open = False
+        self._open_list = "chats"
         self._reply_to = None
         self._pending_file_id = None
         self._voice_state = "idle"

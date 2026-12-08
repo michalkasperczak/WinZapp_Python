@@ -4318,7 +4318,8 @@ msgctxt "channels_followed"
 msgid "You now follow this channel."
 msgstr "Tento kanál teď sledujete."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
+#: client/ui/dialogs/channels.py
 #, python-brace-format
 msgctxt "channels_followers"
 msgid "Followers: {count}"
@@ -8360,7 +8361,6 @@ msgstr ""
 "seznam skupin, abyste nevytvořili duplikát."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_search.py
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py
 #: client/ui/conversation_panel/conversation_navigation.py
@@ -8476,7 +8476,6 @@ msgstr ""
 "skupině."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_search.py client/telegram/panel_groups.py
 msgctxt "group_join_action"
 msgid "&Join group or request approval"
 msgstr "Připojit &se ke skupině nebo požádat o schválení"
@@ -8560,7 +8559,7 @@ msgctxt "group_join_success"
 msgid "You joined the group."
 msgstr "Připojili jste se ke skupině."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "group_join_title"
 msgid "Join group by link"
 msgstr "Připojit se ke skupině přes odkaz"
@@ -9461,7 +9460,7 @@ msgctxt "last_seen_yesterday"
 msgid "Last seen yesterday at {time}"
 msgstr "Naposledy včera v {time}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py client/ui/group_actions.py
 msgctxt "leave_group"
@@ -18008,6 +18007,34 @@ msgid "Change API credentials"
 msgstr "Změnit údaje API"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_follow_confirm"
+msgid "Follow the channel {name}?"
+msgstr "Sledovat kanál {name}?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_follow_pending"
+msgid "Request to follow the channel sent."
+msgstr "Žádost o sledování kanálu byla odeslána."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_info"
+msgid "Channel info"
+msgstr "Informace o kanálu"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_search_choice"
+msgid "Open the channel {name} to preview it, or follow it."
+msgstr "Otevřít náhled kanálu {name}, nebo ho začít sledovat?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_unfollow_confirm"
+msgid "Unfollow the channel {name}?"
+msgstr "Přestat sledovat kanál {name}?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_archived"
 msgid "Chat archived."
 msgstr "Chat byl archivován."
@@ -18287,7 +18314,6 @@ msgid "Group owner"
 msgstr "Vlastník skupiny"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_search.py
 #, python-brace-format
 msgctxt "telegram_group_search_choice"
 msgid "Open the group {name} to preview it, or join it."
@@ -18317,7 +18343,7 @@ msgstr ""
 "Jednotlivci zobrazí soukromé chaty s lidmi a uložené zprávy. Chaty s boty "
 "najdete pod filtrem Pouze boti."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_join_group_confirm"
 msgid "Join the group {name}?"
@@ -18333,7 +18359,7 @@ msgctxt "telegram_latest_topic_message"
 msgid "Latest message in the most recent topic"
 msgstr "Poslední zpráva v nejnovějším tématu"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_leave_group_confirm"
 msgid "Leave the group {name}?"

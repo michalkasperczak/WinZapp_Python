@@ -4345,7 +4345,8 @@ msgctxt "channels_followed"
 msgid "You now follow this channel."
 msgstr "Artık bu kanalı takip ediyorsunuz."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
+#: client/ui/dialogs/channels.py
 #, python-brace-format
 msgctxt "channels_followers"
 msgid "Followers: {count}"
@@ -8400,7 +8401,6 @@ msgstr ""
 "denemeden önce grup listenizi kontrol edin."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_search.py
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py
 #: client/ui/conversation_panel/conversation_navigation.py
@@ -8516,7 +8516,6 @@ msgstr ""
 "kontrol edin."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_search.py client/telegram/panel_groups.py
 msgctxt "group_join_action"
 msgid "&Join group or request approval"
 msgstr "Gruba katıl &veya onay iste"
@@ -8597,7 +8596,7 @@ msgctxt "group_join_success"
 msgid "You joined the group."
 msgstr "Gruba katıldınız."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "group_join_title"
 msgid "Join group by link"
 msgstr "Gruba bağlantıyla katıl"
@@ -9500,7 +9499,7 @@ msgctxt "last_seen_yesterday"
 msgid "Last seen yesterday at {time}"
 msgstr "Son görülme dün {time}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py client/ui/group_actions.py
 msgctxt "leave_group"
@@ -18057,6 +18056,34 @@ msgid "Change API credentials"
 msgstr "API kimlik bilgilerini değiştir"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_follow_confirm"
+msgid "Follow the channel {name}?"
+msgstr "{name} kanalını takip etmek ister misiniz?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_follow_pending"
+msgid "Request to follow the channel sent."
+msgstr "Kanalı takip etme isteği gönderildi."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_info"
+msgid "Channel info"
+msgstr "Kanal bilgisi"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_search_choice"
+msgid "Open the channel {name} to preview it, or follow it."
+msgstr "{name} kanalını önizlemek için açın veya kanalı takip edin."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_unfollow_confirm"
+msgid "Unfollow the channel {name}?"
+msgstr "{name} kanalını takip etmeyi bırakmak ister misiniz?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_archived"
 msgid "Chat archived."
 msgstr "Sohbet arşivlendi."
@@ -18336,7 +18363,6 @@ msgid "Group owner"
 msgstr "Grup sahibi"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_search.py
 #, python-brace-format
 msgctxt "telegram_group_search_choice"
 msgid "Open the group {name} to preview it, or join it."
@@ -18366,7 +18392,7 @@ msgstr ""
 "Bireysel, kişilerle özel sohbetleri ve Kayıtlı Mesajları gösterir. Bot "
 "sohbetleri için Yalnızca botlar filtresini seçin."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_join_group_confirm"
 msgid "Join the group {name}?"
@@ -18382,7 +18408,7 @@ msgctxt "telegram_latest_topic_message"
 msgid "Latest message in the most recent topic"
 msgstr "En güncel konudaki son mesaj"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_leave_group_confirm"
 msgid "Leave the group {name}?"

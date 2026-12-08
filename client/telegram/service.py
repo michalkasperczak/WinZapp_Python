@@ -115,6 +115,23 @@ class TelegramService(TelegramDirectoryMixin):
     def load_chats(self, limit: int = 100, *, archived=False) -> Future:
         return self.request(load_chats(limit, archived=archived))
 
+    def load_all_chats(self) -> Future:
+        """Load the rest of the main list, until TDLib answers loadChats with
+        its "no more chats" error (404)."""
+        finished = Future()
+
+        def load_next(previous=None):
+            error = previous.exception() if previous is not None else None
+            if getattr(error, "code", None) == 404:
+                finished.set_result(None)
+            elif error is not None:
+                finished.set_exception(error)
+            else:
+                self.load_chats().add_done_callback(load_next)
+
+        load_next()
+        return finished
+
     def history(self, key: ChatKey, *, before_message_id: int = 0, offset: int = 0, limit: int = 50) -> Future:
         self._check_account(key)
         return self.request(get_history(key, before_message_id=before_message_id, offset=offset, limit=limit))
@@ -313,6 +330,8 @@ class TelegramService(TelegramDirectoryMixin):
                 "chat_id": response.get("chat_id"),
                 "message_id": response.get("message_id"),
             }
+            if kind == "updateMessageInteractionInfo":
+                data["interaction"] = True
             if kind == "updateDeleteMessages":
                 data["message_ids"] = response.get("message_ids")
                 data["from_cache"] = bool(response.get("from_cache"))

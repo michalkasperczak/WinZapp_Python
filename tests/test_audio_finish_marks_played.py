@@ -89,6 +89,7 @@ from ui.conversations import ConversationsPanel
 class _FakeAudioStream:
     def __init__(self, position, length):
         self._position = position
+        self.is_stopped = False
         self._length = length
 
     def get_position(self):
@@ -141,6 +142,7 @@ class _Stub:
         self._audio_tempo_ctrl = None
         self.audio_slider = _FakeSlider()
         self._in_auto_timer_stop = False
+        self._is_audio_playing = True
         self.conversation = None
         self._audio_conv_jid = ""
         self.stop_audio_calls = 0
@@ -177,6 +179,27 @@ class TestAudioFinishMarksPlayed:
         assert stub.stop_audio_calls == 1
         assert stub.hide_audio_controls_calls == 1
         assert stub.auto_chain_calls == [("m1", None)]
+
+    def test_stopped_tempo_channel_chains_even_before_the_reported_length(self):
+        msg = _audio_msg("m1", ptt=True)
+        stub = _Stub([msg, _audio_msg("m2", ptt=True)], "m1", 1000, 1000)
+        stub._audio_tempo_ctrl = _FakeAudioStream(990, 1000)
+        stub._audio_tempo_ctrl.is_stopped = True
+
+        stub.on_audio_timer(None)
+
+        assert stub.main_window.mark_played_calls == [msg]
+        assert stub.auto_chain_calls == [("m1", "m1")]
+
+    def test_queued_timer_does_not_finish_a_paused_message(self):
+        msg = _audio_msg("m1", ptt=True)
+        stub = _Stub([msg], "m1", 1000, 1000)
+        stub._is_audio_playing = False
+
+        stub.on_audio_timer(None)
+
+        assert stub.main_window.mark_played_calls == []
+        assert stub.auto_chain_calls == []
 
     def test_still_playing_does_not_mark_anything(self):
         msg = _audio_msg("m1")

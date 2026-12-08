@@ -9691,7 +9691,8 @@ msgid "Wait at least {seconds} seconds before checking again."
 msgstr "انتظر على الأقل {seconds} ثانية قبل التحقق مرة أخرى."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/shortcuts.py
-#: client/ui/dialogs/shortcuts_dialog.py client/ui/navigation.py
+#: client/ui/dialogs/shortcuts_dialog.py client/ui/dialogs/shortcuts_tab.py
+#: client/ui/navigation.py
 msgctxt "main_nav"
 msgid "&Main navigation"
 msgstr "ال&تنقل الرئيسي"
@@ -17890,6 +17891,12 @@ msgstr "تغيير بيانات واجهة البرمجة"
 msgctxt "telegram_chat_archived"
 msgid "Chat archived."
 msgstr "تمت أرشفة المحادثة."
+
+#. Telegram chat list deletion
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_deleted"
+msgid "Telegram chat deleted."
+msgstr "حُذفت محادثة Telegram."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format

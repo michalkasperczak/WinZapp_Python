@@ -1,5 +1,9 @@
 V3.0.1.0
 
+- La navigazione principale nella vista Telegram mostra le funzioni di Telegram. Il suono dei nuovi messaggi di Telegram funziona anche mentre usi WhatsApp.
+
+- WhatsApp e Telegram riproducono i messaggi vocali consecutivi in base all'impostazione. Canc funziona nell'elenco delle chat di Telegram e in quello condiviso. La scelta dell'opzione di eliminazione in Telegram conferma l'eliminazione del messaggio.
+
 - Ctrl+V su una chat di WhatsApp, Telegram o dell’elenco comune incolla il testo nel campo del messaggio come bozza. Per un account in un’altra finestra, passa prima a quell’account. In Telegram, Invio mostra l’anteprima di una foto e Spazio riproduce o mette in pausa l’audio. Gli argomenti con attività recente sono in fondo. Alt+2 apre l’ultimo messaggio dell’argomento più recente. Dalla chat del bot, la scorciatoia del campo del messaggio torna all’ultimo argomento in cui hai scritto durante questa sessione. Per creare un argomento, scegli Nuovo argomento e conferma il nome se hai il permesso. Su un messaggio del bot, Tab raggiunge Comandi e pulsanti del bot quando disponibile. Invio apre l’elenco. I comandi di testo e le risposte pronte diventano bozze. I pulsanti con un’azione propria la eseguono quando vengono selezionati.
 
 - L’elenco comune reagisce alle modifiche delle chat e aggiorna le singole righe visibili quando serve.

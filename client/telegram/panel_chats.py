@@ -29,10 +29,6 @@ class TelegramChatsMixin:
         self._drafts = {}
 
     def _focus_chats(self):
-        from main_window.combined_chats import return_to_combined_chats
-
-        if return_to_combined_chats(self.main_window):
-            return
         if self.auth_pane.IsShown():
             self.restore_focus()
             return
@@ -194,7 +190,9 @@ class TelegramChatsMixin:
         previous, self._chat_rows = self._chat_rows, rows
         self._chats = chats
         if previous != rows:
-            sync_rows(self.chats_list, previous, rows, fallback=0, text_limit=511)
+            index = focused_index(self.chats_list)
+            fallback = min(max(0, index), len(rows) - 1)
+            sync_rows(self.chats_list, previous, rows, fallback=fallback, text_limit=511)
         if self._status_key == "telegram_archive_empty" and (chats or not self._archive_open):
             self._set_status("telegram_connected", announce=False)
         if restore_key is not None:

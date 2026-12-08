@@ -5,13 +5,14 @@ import wx
 
 from core.keyboard_shortcuts import conflicts
 from core.shortcut_catalog import SHORTCUTS, TELEGRAM_CHAT_FILTERS
+from telegram.panel_chat_actions import TelegramChatActionsMixin
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_content import TelegramContentMixin
 from telegram.models import ChatKey, ChatPreview, MessagePreview
 
 
-class Panel(TelegramCommandsMixin, TelegramChatsMixin, TelegramContentMixin):
+class Panel(TelegramCommandsMixin, TelegramChatsMixin, TelegramContentMixin, TelegramChatActionsMixin):
     def __init__(self):
         self._service = SimpleNamespace(authorization_state="authorizationStateReady")
         self.key = ChatKey("telegram", "test", 10)

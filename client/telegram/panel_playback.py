@@ -12,6 +12,8 @@ from threading import Event, Lock, Thread
 import wx
 
 from core.audio_transcode import transcode_audio_to_wav
+from core.playback_controls import voice_sequence_enabled, voice_sequence_follows_focus
+from .list_rows import focus_row, focused_index
 from .panel_audio_speed import SPEED_STEPS, configured_speed, open_speed_stream
 from .voice import encoder_path, play_audio
 
@@ -29,6 +31,7 @@ class Playback:
     scratch: TemporaryDirectory | None = None
     source: object | None = None
     speed_index: int | None = None
+    in_sequence: bool = False
 
 
 class TelegramPlaybackMixin:
@@ -50,13 +53,13 @@ class TelegramPlaybackMixin:
         if self._can_play_message(message) and not self._voice_pending():
             self._play_message(message)
 
-    def _play_message(self, message):
+    def _play_message(self, message, *, in_sequence=False):
         identity = message.key, message.message_id
         if self._playback is not None and self._playback.message == identity:
             self.toggle_telegram_playback()
             return
         self._stop_playback()
-        playback = Playback(identity, message.file_id)
+        playback = Playback(identity, message.file_id, in_sequence=in_sequence)
         self._playback = playback
         self._set_status("telegram_audio_loading", announce=False)
         playback.timer = wx.CallLater(45000, self._audio_finished, playback, False)
@@ -181,8 +184,38 @@ class TelegramPlaybackMixin:
         self._stop_playback()
         if not ok:
             self._set_status("audio_playback_failed")
-        elif self._status_key in ("telegram_audio_loading", "telegram_audio_playing", "telegram_audio_paused"):
-            self._set_status("telegram_connected", announce=False)
+        elif not self._play_next_voice_note(playback):
+            if playback.in_sequence and voice_sequence_enabled(self.main_window.settings):
+                self._play_effect("audio_transition_end_sound")
+            if self._status_key in ("telegram_audio_loading", "telegram_audio_playing", "telegram_audio_paused"):
+                self._set_status("telegram_connected", announce=False)
+
+    def _play_next_voice_note(self, playback):
+        settings = self.main_window.settings
+        chat = self._current_chat
+        if (not playback.started or not voice_sequence_enabled(settings) or chat is None
+                or chat.key != playback.message[0] or self._voice_pending()):
+            return False
+        previous = None
+        for index, row in enumerate(self._message_rows):
+            message = row.message
+            if message is None:
+                continue
+            if previous is None:
+                if (message.key, message.message_id) == playback.message:
+                    if message.kind != "messageVoiceNote":
+                        return False
+                    previous = index
+                continue
+            if message.key != chat.key or message.kind != "messageVoiceNote" or not self._can_play_message(message):
+                return False
+            if (voice_sequence_follows_focus(settings) and self.messages_list.HasFocus()
+                    and focused_index(self.messages_list) == previous):
+                focus_row(self.messages_list, index, take_focus=True)
+            self._play_effect("audio_transition_next_sound")
+            self._play_message(message, in_sequence=True)
+            return True
+        return False
 
     def toggle_telegram_playback(self):
         playback = self._playback

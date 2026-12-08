@@ -146,6 +146,8 @@ def chain(wx_app):
     """A real, never-shown wx.ListCtrl driven by the real chain methods."""
     frame = hidden_frame()
     lst = wx.ListCtrl(frame, style=wx.LC_REPORT)
+    # The hidden control deliberately cannot take desktop focus.
+    lst.HasFocus = lambda: True
     lst.InsertColumn(0, "msg")
     ids = ["m0", "m1", "m2"]
     for i, msg_id in enumerate(ids):

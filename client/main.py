@@ -1680,6 +1680,8 @@ class MainWindow(
         # All widgets exist and the initial chat list is painted — unblock any
         # sync thread that was waiting for the UI to be ready.
         self._ui_ready_event.set()
+        if self.telegram_panel is not None:
+            wx.CallAfter(self.telegram_panel.start_background_session)
 
         # ── Multi-account: window is ready → start IPC + flush queued requests,
         # and record this as the foreground account for a conscious user start

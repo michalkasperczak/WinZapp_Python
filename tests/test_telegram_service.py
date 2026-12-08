@@ -56,13 +56,15 @@ def test_directory_event_burst_queues_one_refresh_and_preserves_other_events():
 
 def test_shared_connection_does_not_render_the_hidden_native_telegram_list():
     panel = SimpleNamespace(IsShownOnScreen=lambda: False, _set_status=Mock(), _show_pane=Mock(),
-                            _refresh_chats=Mock(), _service=SimpleNamespace(load_chats=Mock()))
+                            _refresh_chats=Mock(), _service=SimpleNamespace(load_chats=Mock()),
+                            main_window=SimpleNamespace(navigation_panel=Mock()))
     TelegramPanel._authorization_state(panel, "authorizationStateReady")
     panel._refresh_chats.assert_not_called()
     panel._service.load_chats.assert_called_once_with(archived=True)
     panel.IsShownOnScreen = lambda: True
     TelegramPanel._authorization_state(panel, "authorizationStateReady")
     panel._refresh_chats.assert_called_once_with()
+    panel.main_window.navigation_panel.rebuild_items.assert_called_once_with()
 
 
 def test_authentication_and_chat_updates():

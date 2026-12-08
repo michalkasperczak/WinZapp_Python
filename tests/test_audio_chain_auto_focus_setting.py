@@ -30,6 +30,9 @@ class _FakeMessagesList:
         self.ensure_visible_calls = []
         self._events = events
 
+    def HasFocus(self):
+        return True
+
     def GetFocusedItem(self):
         return self._focused
 
@@ -123,6 +126,15 @@ def call_later_now(monkeypatch):
 
 
 class TestAutoFocusNextAudioEnabled:
+    def test_continues_playback_when_the_composer_has_focus(self, call_later_now):
+        stub = _Stub([_voice_msg("m1"), _voice_msg("m2")], focused=0)
+        stub.messages_list.HasFocus = lambda: False
+
+        stub._auto_chain_next_audio("m1")
+
+        assert stub.toggle_calls == ["m2"]
+        assert stub.messages_list.focus_calls == []
+
     def test_default_setting_moves_focus_onto_the_next_voice_note(self, call_later_now):
         msgs = [_voice_msg("m1"), _voice_msg("m2")]
         stub = _Stub(msgs, focused=0, auto_focus_next_audio=True)

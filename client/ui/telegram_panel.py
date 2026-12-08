@@ -8,6 +8,7 @@ import logging
 import wx
 
 from app_paths import data_path
+from main_window.content_panels import refresh_navigation_labels
 from telegram.list_rows import focus_row, focused_index, sync_rows
 from telegram.models import ChatKey, ChatPreview, ExternalReply, MessagePreview, forum_topic_id
 from telegram.panel_audio_speed import TelegramAudioSpeedMixin
@@ -367,6 +368,11 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                         self.auth_button, self.connect_button):
             control.Hide()
 
+    def start_background_session(self) -> None:
+        if (not self.IsBeingDeleted() and self._service is None
+                and TelegramSession(data_path()).key_file.is_file()):
+            self._connect()
+
     def _connect(self) -> None:
         self._clear_auth_controls()
         self._show_pane("auth")
@@ -414,6 +420,11 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._invalidate_forum_topics(event.data)
         elif event.kind == "chat_action":
             self._handle_chat_action(event.data or {})
+        elif event.kind == "message_notification":
+            try:
+                self.main_window.play_background_notification_sound("")
+            except Exception:
+                logging.debug("Telegram could not play the message notification sound", exc_info=True)
         elif event.kind == "presence" and self._active_chat_filter() == "online":
             self._schedule_chat_refresh()
         elif event.kind in ("message", "message_changed"):
@@ -541,6 +552,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._connection_problem("telegram_disconnected")
         elif state not in ("authorizationStateClosing", "authorizationStateLoggingOut"):
             self._connection_problem("telegram_auth_unsupported")
+        if self.IsShownOnScreen():
+            refresh_navigation_labels(self.main_window)
 
     def _on_auth_submit(self, event=None) -> None:
         if self._service is None:

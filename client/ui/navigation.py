@@ -3,11 +3,11 @@ import os
 import sys
 import wx
 from core.conversation_view import ARCHIVED, MAIN
-from main_window.content_panels import COMBINED_CHATS_COMMAND
+from main_window.content_panels import COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND, service_navigation_rows
 from traceback import format_exc
 from core.sound_system import SoundSystem
 from ui.conversations import ConversationsPanel
-from ui.shortcut_bindings import command_key_event, navigation_shortcut_label
+from ui.shortcut_bindings import command_key_event, event_chord, navigation_shortcut_label
 
 
 class NavigationPanel(wx.Panel):
@@ -49,7 +49,7 @@ class NavigationPanel(wx.Panel):
         self.rebuild_items()
 
     def rebuild_items(self):
-        """Rebuild the small nav list when the optional vault row changes."""
+        """Show the destinations for the visible conversation service."""
         previous_key = None
         focused = self.nav_list.GetFocusedItem()
         if 0 <= focused < len(getattr(self, "_nav_keys", [])):
@@ -74,8 +74,14 @@ class NavigationPanel(wx.Panel):
             "starred": i18n.t("starred_nav"),
             "settings": f"{i18n.t('settings')} {i18n.t('settings_shortcut')}",
         }
-        labels = {key: navigation_shortcut_label(self.main_window, key, label)
-                  for key, label in labels.items()}
+        labels = service_navigation_rows(self.main_window) or {
+            key: navigation_shortcut_label(self.main_window, key, labels[key]) for key in keys
+        }
+        keys = list(labels)
+        if keys == getattr(self, "_nav_keys", []) and all(
+            self.nav_list.GetItemText(i) == labels[key] for i, key in enumerate(keys)
+        ):
+            return
         self.nav_list.Freeze()
         try:
             self.nav_list.DeleteAllItems()
@@ -114,6 +120,12 @@ class NavigationPanel(wx.Panel):
             self.nav_list.SetItemText(index, label)
 
     def _on_nav_key_down(self, event):
+        if event_chord(event) == (wx.ACCEL_CTRL, wx.WXK_F1):
+            rows = service_navigation_rows(self.main_window)
+            if rows is not None:
+                title = self.main_window.i18n.t("main_nav").replace("&", "")
+                wx.MessageBox("\n".join(rows.values()), title, wx.OK, self)
+                return
         event = command_key_event(self, 'navigation', event)
         if event.GetKeyCode() == wx.WXK_SPACE:
             idx = self.nav_list.GetFocusedItem()
@@ -132,8 +144,18 @@ class NavigationPanel(wx.Panel):
             return
         key = self._nav_keys[index]
 
-        if key == "conversations" and COMBINED_CHATS_COMMAND.active(mw):
+        if key == "combined_chats" or (key == "conversations" and COMBINED_CHATS_COMMAND.active(mw)):
             COMBINED_CHATS_COMMAND.execute(mw)
+            return
+        if key == "telegram":
+            TELEGRAM_COMMAND.execute(mw)
+            return
+        if key == "whatsapp":
+            mw._show_whatsapp_chats()
+            return
+        if key.startswith("telegram:"):
+            if TELEGRAM_COMMAND.active(mw):
+                mw.telegram_panel.run_navigation_row(key.removeprefix("telegram:"))
             return
 
         if key == "settings":

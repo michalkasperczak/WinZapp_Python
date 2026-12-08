@@ -8,7 +8,9 @@ available here.
 from ui.shortcut_bindings import make_shortcut_table
 import wx
 from core.conversation_view import ARCHIVED, MAIN
-from main_window.content_panels import ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND, hide_side_panels
+from main_window.content_panels import (
+    ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND, hide_side_panels,
+)
 
 
 def _route_telegram_navigation(window, shortcut_id):
@@ -343,9 +345,9 @@ class ShortcutsMixin:
     def on_alt_1(self, event):
         from main_window.combined_chats import return_to_combined_chats
 
-        if return_to_combined_chats(self):
+        if TELEGRAM_COMMAND.active(self) and _route_telegram_navigation(self, "main.ID_ALT_1"):
             return
-        if _route_telegram_navigation(self, "main.ID_ALT_1"):
+        if return_to_combined_chats(self):
             return
         self._show_whatsapp_chats()
 

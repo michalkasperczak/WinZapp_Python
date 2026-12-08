@@ -559,14 +559,16 @@ class AudioPlaybackMixin:
             except Exception:
                 pass
             return
-        if self._audio_stream is None:
+        if self._audio_stream is None or not self._is_audio_playing:
             return
         try:
             _ctrl = self._audio_tempo_ctrl if self._audio_tempo_ctrl is not None else self._audio_stream
             pos   = _ctrl.get_position()
             total = _ctrl.get_length()
             if total > 0:
-                if pos >= total:
+                # The output channel can stop before its byte position reaches
+                # the reported source length (in particular through Tempo FX).
+                if pos >= total or _ctrl.is_stopped:
                     # Save the ID/message before _stop_audio() clears it
                     finished_id  = self._current_audio_id
                     finished_msg = next(
@@ -649,11 +651,7 @@ class AudioPlaybackMixin:
     def _voice_sequence_enabled(self) -> bool:
         """The "play voice messages in sequence" setting (Settings > Interface).
         On by default; off, a voice note ends without starting the next one."""
-        return bool(
-            self.main_window.settings.get("user_interface", {}).get(
-                "auto_play_voice_in_sequence", True
-            )
-        )
+        return playback_controls.voice_sequence_enabled(self.main_window.settings)
 
     def _next_message_is_chainable_audio(self, finished_id: str) -> bool:
         """Read-only peek at what _auto_chain_next_audio(finished_id) is
@@ -805,11 +803,9 @@ class AudioPlaybackMixin:
                     # (Settings > Interface) to never have the chain move
                     # focus at all — audio keeps auto-advancing either way,
                     # this only controls whether the list selection follows it.
-                    auto_focus = self.main_window.settings.get("user_interface", {}).get(
-                        "auto_focus_next_audio", True
-                    )
+                    auto_focus = playback_controls.voice_sequence_follows_focus(self.main_window.settings)
                     current_focus = self.messages_list.GetFocusedItem()
-                    if auto_focus and current_focus == current_idx:
+                    if auto_focus and current_focus == current_idx and self.messages_list.HasFocus():
                         # Told to the hold before the move, not after: the row
                         # stops being "the focused one" the instant Focus()
                         # returns, and must stay parked all the same.

@@ -21,6 +21,15 @@ def copy_allowed(chat, message, properties=None):
                          or properties.get("has_protected_content_by_current_user")))
 
 
+def message_delete_scopes(chat, properties):
+    if chat is None:
+        return ()
+    return tuple((revoke, permission, label) for revoke, permission, label in (
+        (False, "can_be_deleted_only_for_self", "delete_for_me"),
+        (True, "can_be_deleted_for_all_users", "delete_for_everyone"),
+    ) if properties.get(permission) and (revoke or chat.kind != "chatTypeSupergroup"))
+
+
 def message_identity(message):
     return (message.key, message.message_id) if message is not None else None
 
@@ -249,27 +258,25 @@ class TelegramMessageActionsMixin:
         if message is None:
             return
         properties = self._properties_for(message) or {}
-        choices = [(choice, self.i18n.t(label)) for choice, permission, label in (
-            (False, "can_be_deleted_only_for_self", "delete_for_me"),
-            (True, "can_be_deleted_for_all_users", "delete_for_everyone"),
-        ) if properties.get(permission) and (choice or self._current_chat.kind != "chatTypeSupergroup")]
+        choices = message_delete_scopes(self._current_chat, properties)
         if not choices:
             return
         if len(choices) > 1:
             with wx.SingleChoiceDialog(self, self.i18n.t("telegram_delete_prompt"), self.i18n.t("delete_message"),
-                                       [label for _, label in choices]) as dialog:
+                                       [self.i18n.t(label) for _, _, label in choices]) as dialog:
                 index = dialog.GetSelection() if dialog.ShowModal() == wx.ID_OK else -1
                 if index < 0:
                     return
-                revoke = choices[index][0]
         else:
-            revoke = choices[0][0]
-        title = self.i18n.t("delete_for_everyone" if revoke else "delete_for_me")
-        if wx.MessageBox(self.i18n.t("telegram_delete_confirm"), title, wx.YES_NO | wx.NO_DEFAULT, self) != wx.YES:
-            return
+            index = 0
+            title = self.i18n.t(choices[0][2])
+            if wx.MessageBox(self.i18n.t("telegram_delete_confirm"), title, wx.YES_NO | wx.NO_DEFAULT, self) != wx.YES:
+                return
+
+        revoke, permission, _ = choices[index]
 
         def delete(_):
             future = self._service.chat_action(message.key, "deleteMessages", message_ids=[message.message_id], revoke=revoke)
             self._after_operation(future, "telegram_message_deleted")
 
-        self._with_message_right(message, "can_be_deleted_for_all_users" if revoke else "can_be_deleted_only_for_self", delete)
+        self._with_message_right(message, permission, delete)

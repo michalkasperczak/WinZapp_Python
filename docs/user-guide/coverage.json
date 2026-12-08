@@ -4,6 +4,8 @@
   "commit": "4b8a5c6a",
   "data": "14/10/2026",
   "itens": {
+    "d0c31b51c6a3": "A navegação principal na tela do Telegram mostra opções do Telegram. O som de no",
+    "9464d633f163": "O WhatsApp e o Telegram reproduzem mensagens de voz consecutivas conforme a conf",
     "ebe0556daa84": "Ctrl+V em uma conversa da lista do WhatsApp, do Telegram ou da lista compartilha",
     "04fe2df19812": "A lista compartilhada acompanha as mudanças nas conversas e atualiza cada linha ",
     "7f1a5aff8068": "Cada linha indica o nome da conversa e o serviço. Com várias contas, também indi",

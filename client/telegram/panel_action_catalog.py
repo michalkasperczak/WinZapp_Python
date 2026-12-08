@@ -8,7 +8,7 @@ from .panel_bot_buttons import available_bot_buttons
 from .panel_chat_filters import CHAT_FILTERS
 from .panel_content import message_content_choices, openable_url
 from .panel_media_browser import media_sender
-from .panel_message_actions import copy_allowed
+from .panel_message_actions import copy_allowed, message_delete_scopes
 from .panel_message_view import telegram_transcription_available
 from .panel_translation import telegram_translation_allowed, telegram_translation_available
 from .panel_timeline_navigation import can_follow_sender
@@ -17,7 +17,7 @@ from .panel_timeline_navigation import can_follow_sender
 SHARED_CHAT_ACTIONS = frozenset((
     "quick_chats", "profile", "group_members", "chat_media", "add_contact", "copy_title",
     "copy_mention", "copy_phone", "copy_link", "share_link", "share_contact", "chat_pin",
-    "chat_read", "chat_archive", "add_member", "group_membership",
+    "chat_read", "chat_archive", "chat_delete", "add_member", "group_membership",
 ))
 
 
@@ -36,6 +36,7 @@ class Action:
     submenu: str = ""
     native: bool = False
     chat_list_only: bool = False
+    navigation_row: bool = False
 
 
 def profile_copy_actions(profile, *, view="chats"):
@@ -125,6 +126,9 @@ class TelegramActionCatalogMixin:
                    else "mark_as_unread", "_toggle_chat_read", idle, ("chats.ID_TOGGLE_READ_LIST",), args=(view,)),
             Action("chat_archive", "unarchive_chat" if chat and chat.archived else "archive_chat", "_move_chat_archive",
                    idle, ("chats.ID_ARCHIVE_LIST",), args=(view,)),
+            Action("chat_delete", "delete_chat", "_delete_chat",
+                   self._can_delete_chat(chat), ("chats.ID_DELETE_CONV",),
+                   chat_list_only=True, args=(view,)),
             Action("add_member", "group_data_add_member_btn", "_on_add_group_member", bool(chat and chat.can_invite),
                    args=(view,)),
             self._group_membership_action(chat, view),
@@ -141,9 +145,7 @@ class TelegramActionCatalogMixin:
         can_copy = copy_allowed(self._current_chat, selected, properties)
         file_copy = bool(can_copy and selected.file_id)
         links = bool(can_copy and selected.links)
-        delete_self = bool(properties.get("can_be_deleted_only_for_self")
-                           and self._current_chat and self._current_chat.kind != "chatTypeSupergroup")
-        delete_everyone = bool(properties.get("can_be_deleted_for_all_users"))
+        delete_scopes = message_delete_scopes(self._current_chat, properties)
         open_links, open_file = message_content_choices(self._current_chat, selected, properties)
         open_label = ("open_link" if len(open_links) == 1 and not open_file else
                       "telegram_open_attachment" if open_file and not open_links else "telegram_open_content")
@@ -219,7 +221,7 @@ class TelegramActionCatalogMixin:
             Action("edit_message", "edit_message", "_edit_selected_message",
                    bool(selected and selected.kind == "messageText" and properties.get("can_be_edited")),
                    ("messages.ID_ALT_E",)),
-            Action("delete_message", "delete_message", "_delete_selected_message", delete_self or delete_everyone,
+            Action("delete_message", "delete_message", "_delete_selected_message", delete_scopes,
                    ("messages.ID_DELETE_MSG",), list_only=True),
             *self._timeline_actions(selected),
         )

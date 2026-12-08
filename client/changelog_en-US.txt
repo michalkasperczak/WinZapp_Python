@@ -1,5 +1,9 @@
 V3.0.1.0
 
+- The main navigation in the Telegram view shows Telegram destinations. The Telegram message sound also works while you use WhatsApp.
+
+- WhatsApp and Telegram play consecutive voice notes according to your setting. Delete works in the Telegram and shared chat lists. Choosing a deletion scope in Telegram confirms the message deletion.
+
 - Ctrl+V on a WhatsApp, Telegram or shared chat row pastes clipboard text into its message editor as a draft. For an account in another window, switch to that account first. In Telegram, Enter previews a photo. Space plays or pauses audio. Topics are shown with recent activity at the bottom. Alt+2 opens the latest message in the most active topic. The existing message-editor shortcut on a bot’s chat row resumes the last topic you wrote in during this session. Choose New topic and confirm a name to create one when permitted. In a bot’s message list, Tab reaches Bot commands and buttons when the message offers them. Enter opens the choices. Text commands and replies go into the editor as drafts. Telegram buttons with a built-in action run it when selected.
 
 - The shared list responds to chat changes and repaints individual visible rows as needed.

@@ -1,5 +1,9 @@
 V3.0.1.0
 
+- Telegram görünümünde ana gezinme Telegram seçeneklerini gösterir. Yeni Telegram mesajının sesi WhatsApp kullanırken de çalışır.
+
+- WhatsApp ve Telegram sesli mesajları ayara göre sırasıyla çalar. Delete, Telegram sohbet listesinde ve ortak listede çalışır. Telegram'da silme seçeneğini belirlemek mesajın silinmesini onaylar.
+
 - WhatsApp, Telegram veya ortak listedeki bir sohbette Ctrl+V, panodaki metni mesaj alanına taslak olarak yapıştırır. Hesap başka bir penceredeyse önce o hesaba geçin. Telegram’da Enter fotoğrafı önizler, Boşluk sesi oynatır veya duraklatır. En son etkin olan konular listenin sonundadır. Alt+2 en güncel konudaki son mesajı açar. Bot sohbetinde yazma alanı kısayolu bu oturumda yazdığınız son konuya döner. İzin varsa Yeni konu seçeneğini seçin ve konunun adını onaylayın. Bir bot mesajında Tab, varsa Bot komutları ve düğmeleri düğmesine gider. Enter seçenekleri açar. Metin komutları ve hazır yanıtlar taslak olarak eklenir. Kendi eylemi olan düğmeler seçildiğinde o eylemi gerçekleştirir.
 
 - Ortak liste sohbet değişikliklerine yanıt verir ve gerektiğinde ilgili görünür satırları yeniden çizer.

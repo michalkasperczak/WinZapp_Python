@@ -50,26 +50,27 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
 
     def _navigation_actions(self, view=None):
         opened = self._current_chat is not None
+        ready = getattr(self._service, "authorization_state", None) == "authorizationStateReady"
         selected = self._selected_chat() if view == "chats" else None
         jumpable = bool(selected) if view == "chats" else opened
         forum = bool(selected and selected.is_forum and not self._voice_pending())
         compose = (selected.can_send if forum else opened and accepts(self._current_chat, "messageText"))
         return (
-            Action("chats", "conversations", "_focus_chats", keys=("main.ID_ALT_1",), context=False),
+            Action("chats", "conversations" if ready else "telegram_nav", "_focus_chats",
+                   keys=("main.ID_ALT_1",), context=False, navigation_row=True),
             Action("latest", "telegram_latest_topic_message" if forum else "telegram_latest_message",
                    "_jump_chat_history", jumpable, ("main.ID_ALT_2",), context=forum,
                    args=("_focus_latest_message",)),
             Action("unread", "unread_messages", "_jump_chat_history", jumpable,
                    ("main.ID_ALT_3",), context=False, args=("_focus_unread_messages",)),
-            Action("archive", "archived_chats", "_focus_archive", bool(self._service),
-                   ("main.ID_ALT_4",), context=False),
-            Action("calls", "telegram_call_history", "_open_telegram_call_history",
-                   getattr(self._service, "authorization_state", None) == "authorizationStateReady",
-                   ("main.ID_ALT_6",), context=False),
+            Action("archive", "archived_chats", "_focus_archive", ready,
+                   ("main.ID_ALT_4",), context=False, navigation_row=True),
+            Action("calls", "telegram_call_history", "_open_telegram_call_history", ready,
+                   ("main.ID_ALT_6",), context=False, navigation_row=True),
             Action("presence", "shortcut_alt_t_label", "_speak_telegram_presence", bool(self._service),
                    ("main.ID_ALT_T",), context=False),
-            Action("saved_messages", "telegram_saved_messages", "_open_saved_messages", bool(self._service),
-                   ("main.ID_STARRED",), context=False),
+            Action("saved_messages", "telegram_saved_messages", "_open_saved_messages", ready,
+                   ("main.ID_STARRED",), context=False, navigation_row=True),
             Action("messages", "messages", "_focus_messages", opened, ("navigation.messages",), context=False),
             Action("compose", "telegram_resume_topic" if forum else "type_message",
                    "_focus_chat_composer" if forum else "_focus_composer", compose,
@@ -146,6 +147,18 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                    ("messages.ID_ESC", "messages.CTRL_W"), button=True),
             *navigation,
         )
+
+    def navigation_entries(self):
+        return tuple(action for action in self._navigation_actions() if action.navigation_row and action.enabled)
+
+    def navigation_row_labels(self):
+        return {action.name: self._action_label_with_shortcut(action) for action in self.navigation_entries()}
+
+    def run_navigation_row(self, name):
+        for action in self.navigation_entries():
+            if action.name == name:
+                getattr(self, action.handler)(*action.args)
+                return
 
     def run_navigation_shortcut(self, shortcut_id):
         if shortcut_id in _UNAVAILABLE_NAV:

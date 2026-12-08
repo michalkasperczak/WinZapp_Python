@@ -6,10 +6,11 @@ import wx
 
 from core.combined_chats import filter_ordered_chats, order_chats, prefix_target
 from main_window.combined_chat_menus import (
-    run_combined_list_shortcut, show_combined_chat_menu, telegram_menu_actions, whatsapp_pin_label,
+    DELETE_CHAT_SHORTCUT, PIN_CHAT_SHORTCUT, chat_command_label, run_combined_list_shortcut,
+    show_combined_chat_menu, telegram_menu_actions,
 )
 from main_window.combined_chats import CombinedChatSources
-from main_window.content_panels import COMBINED_CHATS_COMMAND, refresh_navigation_labels
+from main_window.content_panels import COMBINED_CHATS_COMMAND
 from telegram.list_rows import focus_row, focused_index
 from ui.combined_chat_list import CombinedChatList
 from ui.shortcut_bindings import event_chord, matches, popup_item_label
@@ -77,7 +78,6 @@ class CombinedChatsPanel(wx.Panel):
 
     def on_show(self):
         self.restore_focus()
-        refresh_navigation_labels(self.window)
         wx.CallAfter(self._prepare_sources)
         self._schedule_poll(RECONCILE_MS)
 
@@ -272,11 +272,8 @@ class CombinedChatsPanel(wx.Panel):
         else:
             event.Skip()
 
-    def show_help(self):
-        label = self.i18n.t("combined_chats")
-        search = popup_item_label(self.window, self.i18n.t("search_conversations"), "chats.ID_CTRL_F")
-        lines = [COMBINED_CHATS_COMMAND.help_label(self.window), search.replace("\t", "  "),
-                 self.i18n.t("combined_chats_help"), self.i18n.t("combined_chats_account_views_help")]
+    def chat_action_help_lines(self):
+        lines = []
         if (row := self.selected()) is not None:
             if self.sources.can_paste_text(row):
                 paste = popup_item_label(self.window, self.i18n.t("paste_text_in_chat"), "chats.paste_text")
@@ -284,10 +281,17 @@ class CombinedChatsPanel(wx.Panel):
             if row.key.provider == "whatsapp":
                 if (chat := self.sources.editable_whatsapp_chat(row)) is not None:
                     label, _ = self.sources.whatsapp._chat_pin_action(chat["remoteJid"])
-                    lines.append(whatsapp_pin_label(self.window, label))
+                    lines.append(chat_command_label(self.window, label, PIN_CHAT_SHORTCUT))
+                    lines.append(chat_command_label(self.window, "delete_chat", DELETE_CHAT_SHORTCUT))
             elif (chat := self.sources.telegram_chat(row.key)) is not None:
                 telegram = self.sources.telegram
                 lines.extend(telegram._action_label_with_shortcut(action)
                              for action in telegram_menu_actions(telegram, chat))
-        text = "\n".join(lines)
-        wx.MessageBox(text, label, wx.OK, self)
+        return lines
+
+    def show_help(self):
+        search = popup_item_label(self.window, self.i18n.t("search_conversations"), "chats.ID_CTRL_F")
+        lines = [COMBINED_CHATS_COMMAND.help_label(self.window), search.replace("\t", "  "),
+                 self.i18n.t("combined_chats_help"), self.i18n.t("combined_chats_account_views_help"),
+                 *self.chat_action_help_lines()]
+        wx.MessageBox("\n".join(lines), self.i18n.t("combined_chats"), wx.OK, self)

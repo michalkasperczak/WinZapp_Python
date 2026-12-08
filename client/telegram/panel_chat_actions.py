@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import wx
 
+from ui.dialogs.delete_chat_confirm import confirm_delete_chat
+
 from .list_rows import focus_row, focused_index
 from .requests import chat_list
 
@@ -73,6 +75,33 @@ class TelegramChatActionsMixin:
             return
         future = self._service.chat_action(chat.key, "addChatToList", chat_list=chat_list(not chat.archived))
         self._chat_update(chat.key, future, "telegram_chat_restored" if chat.archived else "telegram_chat_archived")
+
+    def _can_delete_chat(self, chat):
+        return bool(self._service and self._service.authorization_state == "authorizationStateReady"
+                    and chat and chat.can_delete_for_self and chat.key not in self._chat_update_pending
+                    and not self._voice_pending())
+
+    def _delete_chat(self, view="chats"):
+        chat = self._chat_in_view(view)
+        if not self._can_delete_chat(chat):
+            return
+        service = self._service
+        parent = self.main_window.combined_chats_panel if view == "shared_chats" else self
+        t = self.i18n.t
+        if not confirm_delete_chat(parent, self.main_window, t("delete_confirm_msg"), t("delete_chat"),
+                                   t("mark_all_read_dont_show_again"),
+                                   yes_label=t("yes_button"), no_label=t("no_button")):
+            return
+        if (self._service is service and self._selection_is(view, chat.key)
+                and self._can_delete_chat(service.chat(chat.key))):
+            request = service.chat_action(chat.key, "deleteChatHistory", remove_from_chat_list=True, revoke=False)
+            def deleted(_):
+                key = "telegram_chat_deleted"
+                self._set_status(key, announce=view != "shared_chats")
+                if view == "shared_chats" and parent.IsShownOnScreen():
+                    self.main_window.output(t(key))
+
+            self._chat_update(chat.key, request, deleted)
 
     def _toggle_chat_read(self, view="chats"):
         chat = self._chat_in_view(view) if view == "shared_chats" else self._selected_chat()

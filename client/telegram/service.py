@@ -216,6 +216,8 @@ class TelegramService(TelegramDirectoryMixin):
                     self._stop.set()
                 self._emit(TelegramEvent("authorization", state))
                 if state == "authorizationStateReady":
+                    self.request({"@type": "setOption", "name": "notification_group_count_max",
+                                  "value": {"@type": "optionValueInteger", "value": 25}})
                     self.load_chats()
         elif kind == "updateUser":
             if self._store_user(response.get("user") or {}):
@@ -287,6 +289,13 @@ class TelegramService(TelegramDirectoryMixin):
                 if kind == "updateChatLastMessage":
                     self._remember_latest_topic_message(response.get("last_message"))
                 self._emit(TelegramEvent("chats", None))
+        elif kind == "updateNotificationGroup":
+            if (self.authorization_state == "authorizationStateReady"
+                    and response.get("notification_sound_id") not in (0, "0", None)
+                    and any(not item.get("is_silent") and (item.get("type") or {}).get("@type")
+                            in ("notificationTypeNewMessage", "notificationTypeNewPushMessage")
+                            for item in response.get("added_notifications") or ())):
+                self._emit(TelegramEvent("message_notification", None))
         elif kind == "updateNewMessage":
             message = response.get("message")
             self._remember_latest_topic_message(message)

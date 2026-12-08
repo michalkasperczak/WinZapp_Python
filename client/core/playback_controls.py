@@ -12,6 +12,14 @@ HIDE_PROGRESS_BAR = "hide_progress_bar"
 HIDE_SPEED_BUTTON = "hide_speed_button"
 
 
+def voice_sequence_enabled(settings) -> bool:
+    return bool(settings.get("user_interface", {}).get("auto_play_voice_in_sequence", True))
+
+
+def voice_sequence_follows_focus(settings) -> bool:
+    return bool(settings.get("user_interface", {}).get("auto_focus_next_audio", True))
+
+
 def shown(settings) -> tuple[bool, bool]:
     """(speed button shown, duration bar shown). Only an explicit True hides."""
     section = settings.get(SECTION) if isinstance(settings, dict) else None

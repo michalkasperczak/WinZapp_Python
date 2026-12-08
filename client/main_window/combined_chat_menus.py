@@ -10,10 +10,11 @@ from ui.shortcut_bindings import event_chord, matches, popup_item_label
 
 _CHAT_SHORTCUTS = tuple(shortcut for shortcut in SHORTCUTS if shortcut.scope in ("chats", "telegram_list"))
 PIN_CHAT_SHORTCUT = "chats.ID_PIN_LIST"
+DELETE_CHAT_SHORTCUT = "chats.ID_DELETE_CONV"
 
 
-def whatsapp_pin_label(window, label_key):
-    label, _, shortcut = popup_item_label(window, window.i18n.t(label_key), PIN_CHAT_SHORTCUT).partition("\t")
+def chat_command_label(window, label_key, shortcut_id):
+    label, _, shortcut = popup_item_label(window, window.i18n.t(label_key), shortcut_id).partition("\t")
     return f"{label} ({shortcut})" if shortcut else label
 
 
@@ -87,14 +88,19 @@ def run_combined_list_shortcut(combined, event):
         combined.paste_selected(row)
         return True
     if row.key.provider == "whatsapp":
+        sources = combined.sources
+        if matches(combined.window, event, DELETE_CHAT_SHORTCUT):
+            if (chat := sources.editable_whatsapp_chat(row)) is None:
+                return False
+            sources.whatsapp._on_menu_delete_chat(chat["remoteJid"], parent=combined)
+            return True
         if not matches(combined.window, event, PIN_CHAT_SHORTCUT):
             return False
-        chat = combined.sources.editable_whatsapp_chat(row)
-        if chat is None:
+        if (chat := sources.editable_whatsapp_chat(row)) is None:
             combined.window.output(combined.i18n.t("combined_chats_unavailable"))
         else:
             jid = chat["remoteJid"]
-            _, execute = combined.sources.whatsapp._chat_pin_action(jid)
+            _, execute = sources.whatsapp._chat_pin_action(jid)
             execute(jid)
         return True
     chord = event_chord(event)

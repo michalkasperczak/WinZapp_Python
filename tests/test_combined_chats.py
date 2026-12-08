@@ -9,7 +9,9 @@ from core.combined_chat_index import CombinedChatIndex
 from core.combined_chats import CombinedChat, matching_chats, order_chats, prefix_target
 from main import MainWindow
 from main_window.combined_chats import CombinedChatSources, return_to_combined_chats
-from main_window.combined_chat_menus import run_combined_list_shortcut, telegram_menu_actions, whatsapp_pin_label
+from main_window.combined_chat_menus import (
+    PIN_CHAT_SHORTCUT, chat_command_label, run_combined_list_shortcut, telegram_menu_actions,
+)
 from main_window.content_panels import ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND
 from telegram.models import ChatKey
 from telegram.panel_action_catalog import Action
@@ -232,8 +234,9 @@ def test_whatsapp_pin_uses_the_native_action_and_configured_label_from_the_share
     panel = SimpleNamespace(window=window, i18n=window.i18n, sources=CombinedChatSources(window),
                             list=SimpleNamespace(HasFocus=lambda: True), selected=lambda: row)
     event = SimpleNamespace(GetKeyCode=lambda: ord("J"), GetModifiers=lambda: wx.MOD_CONTROL)
-    menu_label = whatsapp_pin_label(window, whatsapp._chat_pin_action(row.key.chat_id)[0])
+    menu_label = chat_command_label(window, whatsapp._chat_pin_action(row.key.chat_id)[0], PIN_CHAT_SHORTCUT)
     assert menu_label == "unpin_chat (Ctrl+J)"
+    panel.chat_action_help_lines = lambda: CombinedChatsPanel.chat_action_help_lines(panel)
     message = Mock()
     monkeypatch.setattr(wx, "MessageBox", message)
     CombinedChatsPanel.show_help(panel)

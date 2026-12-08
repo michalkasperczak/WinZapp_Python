@@ -161,6 +161,16 @@ def shortcuts_help_text(window, i18n):
             lines.extend(telegram.telegram_help_lines())
     if COMBINED_CHATS_COMMAND.available(window):
         lines.extend(["", i18n.t(COMBINED_CHATS_COMMAND.help_key), i18n.t("combined_chats_account_views_help")])
+        if shared:
+            chat_actions = getattr(window.combined_chats_panel, "chat_action_help_lines", None)
+            if chat_actions is not None:
+                lines.extend(chat_actions())
+    if getattr(window, "navigation_panel", None) is not None:
+        from main_window.content_panels import service_navigation_rows
+
+        if rows := service_navigation_rows(window):
+            heading = i18n.t("main_nav").replace("&", "")
+            lines.extend(["", heading, *rows.values()])
     return '\n'.join(lines).strip()
 
 

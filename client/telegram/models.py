@@ -66,6 +66,7 @@ class ChatPreview:
     is_bot: bool = False
     is_self: bool = False
     can_create_topic: bool = False
+    can_delete_for_self: bool = False
 
     @property
     def is_group(self) -> bool:
@@ -202,6 +203,7 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
         can_join=kind == "chatTypeSupergroup" and not member and role in (
             "chatMemberStatusLeft", "chatMemberStatusCreator", "chatMemberStatusRestricted"),
         is_forum=is_forum,
+        can_delete_for_self=bool(raw.get("can_be_deleted_only_for_self")),
         can_create_topic=is_forum and member and (role == "chatMemberStatusCreator"
                          or bool((status.get("rights") or {}).get("can_manage_topics"))
                          or bool(permissions.get("can_create_topics"))),

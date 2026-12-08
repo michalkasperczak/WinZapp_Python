@@ -168,8 +168,8 @@ class ChatMenuMixin:
         clear_item = menu.Append(wx.ID_ANY, f"{i18n.t('clear_chat')}\tCtrl+Shift+L")
         menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_clear_chat(j), clear_item)
 
-        delete_item = menu.Append(wx.ID_ANY, f"{i18n.t('delete_chat')}\tDelete")
-        menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_delete_chat(j), delete_item)
+        delete_item = menu.Append(wx.ID_ANY, popup_item_label(mw, i18n.t("delete_chat"), "chats.ID_DELETE_CONV"))
+        menu.Bind(wx.EVT_MENU, lambda e, j=jid: self._on_menu_delete_chat(j, parent=popup), delete_item)
 
         if is_group:
             leave_item = menu.Append(wx.ID_ANY, i18n.t("leave_group"))
@@ -201,10 +201,13 @@ class ChatMenuMixin:
         refresh_popup_shortcuts(self, 'chats', menu)
         try:
             if popup is not None:
-                from main_window.combined_chat_menus import whatsapp_pin_label, without_accelerator_labels
+                from main_window.combined_chat_menus import (
+                    DELETE_CHAT_SHORTCUT, PIN_CHAT_SHORTCUT, chat_command_label, without_accelerator_labels,
+                )
 
                 without_accelerator_labels(menu)
-                pin_item.SetItemLabel(whatsapp_pin_label(mw, pin_label).replace("&", "&&"))
+                pin_item.SetItemLabel(chat_command_label(mw, pin_label, PIN_CHAT_SHORTCUT).replace("&", "&&"))
+                delete_item.SetItemLabel(chat_command_label(mw, "delete_chat", DELETE_CHAT_SHORTCUT).replace("&", "&&"))
                 popup.PopupMenu(menu)
             else:
                 self.PopupMenu(menu)
@@ -414,14 +417,14 @@ class ChatMenuMixin:
         # The conversation itself stays in the list — clearing is not deleting.
         self.main_window._schedule_set_chats()
 
-    def _on_menu_delete_chat(self, jid: str):
+    def _on_menu_delete_chat(self, jid: str, *, parent=None):
         i18n = self.main_window.i18n
         # Deleting a group is local-only (see MainWindow.delete_chat: asking
         # WhatsApp to delete a group chat makes it exit the group first). Say so
         # in the prompt, so the difference from "Sair do grupo" is explicit.
         confirm_key = "delete_group_confirm_msg" if jid.endswith("@g.us") else "delete_confirm_msg"
         if not confirm_delete_chat(
-            self, self.main_window,
+            self if parent is None else parent, self.main_window,
             i18n.t(confirm_key),
             i18n.t("delete_chat"),
             i18n.t("mark_all_read_dont_show_again"),

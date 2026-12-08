@@ -72,6 +72,28 @@ TELEGRAM_COMMAND = SidePanelCommand(
     "telegram", "telegram_panel", "telegram_nav", "telegram_help_entry")
 COMBINED_CHATS_COMMAND = SidePanelCommand(
     "combined_chats", "combined_chats_panel", "combined_chats", "combined_chats_help", "main.combined_chats")
+SERVICE_NAVIGATION_PANELS = (TELEGRAM_COMMAND, COMBINED_CHATS_COMMAND)
+
+
+def service_navigation_rows(window):
+    """The destinations available from the active Telegram or shared view."""
+    from ui.shortcut_bindings import navigation_shortcut_label
+
+    t = window.i18n.t
+    if COMBINED_CHATS_COMMAND.active(window):
+        rows = {"combined_chats": navigation_shortcut_label(window, "conversations", t("combined_chats"))}
+        if TELEGRAM_COMMAND.available(window):
+            rows["telegram"] = TELEGRAM_COMMAND.help_label(window)
+    elif TELEGRAM_COMMAND.active(window):
+        return {f"telegram:{name}": label
+                for name, label in window.telegram_panel.navigation_row_labels().items()}
+    else:
+        return None
+    rows["whatsapp"] = "WhatsApp"
+    rows["settings"] = navigation_shortcut_label(window, "settings", f"{t('settings')} {t('settings_shortcut')}")
+    return rows
+
+
 ACCOUNT_NAVIGATION_SHORTCUTS = frozenset((
     "main.ID_ALT_4", "main.ID_ALT_5", "main.ID_ALT_6", "main.ID_ALT_7",
     "main.ID_COMMUNITIES", "main.ID_CHANNELS", "main.ID_STARRED",
@@ -93,15 +115,16 @@ def side_panels(mw):
 
 def hide_side_panels(mw, keep=None):
     """Hide every side panel but *keep*."""
-    leaving_shared = (COMBINED_CHATS_COMMAND.active(mw)
-                      and keep is not getattr(mw, COMBINED_CHATS_COMMAND.panel_name))
+    previous = next((command for command in SERVICE_NAVIGATION_PANELS if command.active(mw)), None)
+    destination = next((command for command in SERVICE_NAVIGATION_PANELS
+                        if keep is not None and keep is getattr(mw, command.panel_name, None)), None)
     for panel in side_panels(mw):
         if panel is not keep:
             panel.Hide()
             on_hide = getattr(panel, "on_hide", None)
             if on_hide is not None:
                 on_hide()
-    if leaving_shared:
+    if previous is not None and destination is None:
         refresh_navigation_labels(mw)
 
 
@@ -135,6 +158,8 @@ def show_side_panel(mw, name):
     hide_side_panels(mw, keep=panel)
     panel.Show()
     mw.content_panel.Layout()
+    if any(name == command.panel_name for command in SERVICE_NAVIGATION_PANELS):
+        refresh_navigation_labels(mw)
     return panel
 
 

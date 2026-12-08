@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Kanály Telegramu mají vlastní seznam jako ve WhatsAppu: Kanály v hlavní navigaci nebo Alt+9. Kanály můžete číst, začít i přestat sledovat a publikovat v těch, kde k tomu máte oprávnění.
+
 - Odkazy ve zprávách Telegramu lze otevřít klávesami Tab a Enter stejně jako ve WhatsAppu, i v chatech otevřených ze společného seznamu.
 
 - Hlavní navigace v zobrazení Telegramu nabízí položky Telegramu. Zvuk nových zpráv Telegramu funguje i při používání WhatsAppu.

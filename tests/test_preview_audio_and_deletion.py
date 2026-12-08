@@ -94,7 +94,7 @@ def test_telegram_delete_chat_matches_shortcut_menu_help_and_account(monkeypatch
     chat = chat_from_td({"id": 10, "type": {"@type": "chatTypePrivate"}, "title": "Sample",
                          "can_be_deleted_only_for_self": True}, "test", archived=view == "archived")
     panel._current_chat = chat
-    panel._archive_open = chat.archived
+    panel._open_list = "archive" if chat.archived else "chats"
     panel._service.chat = Mock(return_value=chat)
     panel._service.chat_action = Mock()
     panel._chat_in_view = lambda _: panel._current_chat

@@ -42,7 +42,7 @@ def match_chat_prefix(titles, current, previous, letter):
 
 class TelegramSearchMixin:
     def _init_chat_search(self):
-        self._chat_search_values = {False: "", True: ""}
+        self._chat_search_values = {}
         self._chat_jump_prefix = ""
         self._chat_jump_time = 0.0
 

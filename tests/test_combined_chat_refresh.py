@@ -34,7 +34,8 @@ def test_shared_telegram_entries_use_identical_visibility_without_parsing_previe
         service.add_chat(chat_id, {"@type": "chatTypePrivate", "user_id": chat_id}, archived=chat_id == 3)
     service._supergroups[4] = {"is_channel": True}
     service.add_chat(4, {"@type": "chatTypeSupergroup", "supergroup_id": 4})
-    old = {chat.key.chat_id: (chat.title, chat.last_activity, chat.unread_count) for chat in service.chats()}
+    old = {chat.key.chat_id: (chat.title, chat.last_activity, chat.unread_count) for chat in service.chats()
+           if not chat.is_channel}
     assert set(old) == {1, 2}
     monkeypatch.setattr(service, "_chat_preview", Mock(side_effect=AssertionError("full preview parsed")))
     assert {chat_id: (title, last, unread)

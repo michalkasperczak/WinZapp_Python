@@ -67,10 +67,22 @@ class ChatPreview:
     is_self: bool = False
     can_create_topic: bool = False
     can_delete_for_self: bool = False
+    is_channel: bool = False
+    is_owner: bool = False
 
     @property
     def is_group(self) -> bool:
-        return self.kind in ("chatTypeBasicGroup", "chatTypeSupergroup")
+        return self.kind in ("chatTypeBasicGroup", "chatTypeSupergroup") and not self.is_channel
+
+    @property
+    def has_membership(self) -> bool:
+        """Joined and left, or followed and unfollowed."""
+        return self.is_group or self.is_channel
+
+    @property
+    def shows_ads(self) -> bool:
+        """Telegram requires its sponsored messages in channels and bot chats."""
+        return self.is_bot or self.is_channel
 
     def accessible_label(self, *, unnamed_label: str, unread_label: str,
                          service_label: str = "") -> str:
@@ -148,6 +160,10 @@ def sort_chats(chats: list[ChatPreview]) -> list[ChatPreview]:
     )
 
 
+def is_channel_chat(kind: dict, group: dict | None) -> bool:
+    return kind.get("@type") == "chatTypeSupergroup" and bool(kind.get("is_channel") or (group or {}).get("is_channel"))
+
+
 def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> ChatPreview:
     chat_id = raw.get("id")
     key = ChatKey("telegram", account_id, chat_id)
@@ -162,8 +178,14 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
     admin = role in ("chatMemberStatusCreator", "chatMemberStatusAdministrator")
     member = role in ("chatMemberStatusAdministrator", "chatMemberStatusMember") or (
         role in ("chatMemberStatusCreator", "chatMemberStatusRestricted") and bool(status.get("is_member")))
+    is_channel = is_channel_chat(raw.get("type") or {}, group)
     if role == "chatMemberStatusRestricted":
         permissions = status.get("permissions") or {}
+    if is_channel:
+        # Only the owner and the admins with this right post in a channel.
+        permissions = {}
+        admin = role == "chatMemberStatusCreator" or (
+            admin and bool((status.get("rights") or {}).get("can_post_messages")))
     write_allowed = (kind == "chatTypePrivate" or member or (kind == "chatTypeBasicGroup" and group is None))
     can_send = write_allowed and (admin or bool(permissions.get("can_send_basic_messages")))
     is_forum = kind == "chatTypeSupergroup" and bool((group or {}).get("is_forum"))
@@ -191,7 +213,7 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
         last_read_outbox_id=int(raw.get("last_read_outbox_message_id") or 0),
         last_preview=message_from_td(last, account_id) if last.get("id") and last.get("chat_id") == chat_id else None,
         member_chat=member,
-        can_invite=member and (role == "chatMemberStatusCreator" or
+        can_invite=member and not is_channel and (role == "chatMemberStatusCreator" or
                                bool((status.get("rights") or {}).get("can_invite_users")) or
                                bool(permissions.get("can_invite_users"))),
         is_pinned=bool(position.get("is_pinned")),
@@ -203,6 +225,8 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
         can_join=kind == "chatTypeSupergroup" and not member and role in (
             "chatMemberStatusLeft", "chatMemberStatusCreator", "chatMemberStatusRestricted"),
         is_forum=is_forum,
+        is_channel=is_channel,
+        is_owner=role == "chatMemberStatusCreator",
         can_delete_for_self=bool(raw.get("can_be_deleted_only_for_self")),
         can_create_topic=is_forum and member and (role == "chatMemberStatusCreator"
                          or bool((status.get("rights") or {}).get("can_manage_topics"))

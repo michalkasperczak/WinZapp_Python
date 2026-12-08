@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- I canali di Telegram hanno un proprio elenco, come in WhatsApp: Canali nella navigazione principale o Alt+9. Puoi leggere i canali, seguirli, smettere di seguirli e pubblicare in quelli in cui hai il permesso.
+
 - I link nei messaggi di Telegram si aprono con Tab e Invio come in WhatsApp, anche nelle chat aperte dall'elenco condiviso.
 
 - La navigazione principale nella vista Telegram mostra le funzioni di Telegram. Il suono dei nuovi messaggi di Telegram funziona anche mentre usi WhatsApp.

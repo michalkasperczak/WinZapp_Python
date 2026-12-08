@@ -8,6 +8,8 @@ import wx
 
 from .models import ChatKey
 from .panel_dialogs import Choice, choose
+from .panel_groups import membership_words
+from .panel_profiles import profile_title
 
 
 def public_group_request(query):
@@ -18,14 +20,14 @@ def public_group_request(query):
 
 
 def public_chat_choices(service, ids, *, groups_only):
-    kinds = {"chatTypeSupergroup"} if groups_only else {"chatTypeSupergroup", "chatTypePrivate"}
     choices = []
     for chat_id in dict.fromkeys(ids):
         if not isinstance(chat_id, int) or isinstance(chat_id, bool) or not chat_id:
             continue
         key = ChatKey("telegram", service.account_id, chat_id)
         chat = service.chat(key)
-        if chat is None or chat.kind not in kinds or not chat.title.strip():
+        if (chat is None or chat.kind not in ("chatTypeSupergroup", "chatTypePrivate") or not chat.title.strip()
+                or (groups_only and not chat.is_group)):
             continue
         profile = service.chat_identity(key)
         label = ", ".join(part for part in (chat.title, getattr(profile, "mention", "")) if part)
@@ -66,7 +68,7 @@ class TelegramGroupSearchMixin:
                 selected = service.chat(selection[0])
                 if selected is None or self._voice_pending():
                     return
-                if selected.is_group:
+                if selected.has_membership:
                     self._select_public_group(service, selected.key)
                 else:
                     self._open_chat_preview(selected)
@@ -75,7 +77,7 @@ class TelegramGroupSearchMixin:
 
     def _select_public_group(self, service, key):
         group = service.chat(key)
-        if group is None or not group.is_group or self._voice_pending():
+        if group is None or not group.has_membership or self._voice_pending():
             self._set_status("telegram_action_failed")
             return
         if group.member_chat:
@@ -84,9 +86,10 @@ class TelegramGroupSearchMixin:
         if not group.can_join:
             self._open_chat_preview(group)
             return
-        message = self.i18n.t("telegram_group_search_choice").format(name=group.title)
-        with wx.MessageDialog(self, message, self.i18n.t("group_data"), wx.YES_NO | wx.CANCEL) as dialog:
-            dialog.SetYesNoLabels(self.i18n.t("telegram_open_chat"), self.i18n.t("group_join_action"))
+        words = membership_words(group)
+        message = self.i18n.t(words.preview).format(name=group.title)
+        with wx.MessageDialog(self, message, self.i18n.t(profile_title(group)), wx.YES_NO | wx.CANCEL) as dialog:
+            dialog.SetYesNoLabels(self.i18n.t("telegram_open_chat"), self.i18n.t(words.join))
             choice = dialog.ShowModal()
         if self._service is not service or not self._can_open_group_dialog():
             return

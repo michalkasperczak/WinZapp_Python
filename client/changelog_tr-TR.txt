@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram kanallarının WhatsApp'taki gibi kendi listesi var: ana gezinmede Kanallar veya Alt+9. Kanalları okuyabilir, takip edebilir, takibi bırakabilir ve yetkiniz olan kanallarda paylaşım yapabilirsiniz.
+
 - Telegram mesajlarındaki bağlantılar, WhatsApp'taki gibi Tab ve Enter ile açılır. Bu, ortak listeden açılan sohbetlerde de çalışır.
 
 - Telegram görünümünde ana gezinme Telegram seçeneklerini gösterir. Yeni Telegram mesajının sesi WhatsApp kullanırken de çalışır.

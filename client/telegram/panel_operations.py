@@ -91,7 +91,8 @@ class TelegramOperationsMixin:
             identity = service.chat_identity(chat.key)
             title_label = chat.title.strip() or self.i18n.t("telegram_unnamed_chat")
             label = ", ".join(part for part in (
-                title_label, identity.mention if identity else "", self.i18n.t("archived_chats") if chat.archived else "",
+                title_label, self.i18n.t("telegram_channel_label") if chat.is_channel else "",
+                identity.mention if identity else "", self.i18n.t("archived_chats") if chat.archived else "",
             ) if part)
             choices.append(Choice(chat.key, label))
         if not choices:

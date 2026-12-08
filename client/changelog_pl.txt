@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Kanały Telegrama mają własną listę, tak jak w WhatsAppie: Kanały w nawigacji głównej albo Alt+9. Możesz czytać kanały, zacząć lub przestać je obserwować, a także publikować w tych, w których masz do tego uprawnienia.
+
 - Linki w wiadomościach Telegrama są dostępne przez Tab i Enter tak jak w WhatsAppie, także po otwarciu czatu ze wspólnej listy.
 
 - Nawigacja główna w widoku Telegrama pokazuje jego funkcje. Dźwięk nowej wiadomości Telegrama działa także podczas korzystania z WhatsAppa.

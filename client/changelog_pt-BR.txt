@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Os canais do Telegram têm uma lista própria, como no WhatsApp: Canais na navegação principal ou Alt+9. Você pode ler, seguir e deixar de seguir canais, e publicar naqueles em que tem permissão.
+
 - Os links das mensagens do Telegram usam Tab e Enter como no WhatsApp, inclusive nas conversas abertas em Todas as conversas.
 
 - A navegação principal na tela do Telegram mostra opções do Telegram. O som de nova mensagem do Telegram também funciona enquanto você usa o WhatsApp.

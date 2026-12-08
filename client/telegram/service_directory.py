@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from .forum_topics import forum_topic_preview, usable_topic
-from .models import ChatKey, ChatPreview, chat_from_td, forum_topic_id, sort_chats
+from .models import ChatKey, ChatPreview, chat_from_td, forum_topic_id, is_channel_chat, sort_chats
 from .profiles import Profile, public_username, user_last_seen, user_online_until, user_profile
 from .requests import chat_list
 
@@ -42,10 +42,18 @@ class TelegramDirectoryMixin:
             case "chatTypeBasicGroup":
                 return group is None or group.get("is_active", True)
             case "chatTypeSupergroup":
-                return (group is not None and not group.get("is_channel")
-                        and not group.get("is_direct_messages_group") and not kind.get("is_channel"))
+                return group is not None and not group.get("is_direct_messages_group")
             case _:
                 return False
+
+    def _is_channel(self, raw):
+        kind = raw.get("type") or {}
+        return is_channel_chat(kind, self._group(kind))
+
+    def _in_shared_list(self, kind):
+        """Channels have a list of their own, as in WhatsApp."""
+        group = self._group(kind)
+        return self._listed_kind(kind, group) and not is_channel_chat(kind, group)
 
     def _chat_preview(self, raw, archived):
         """Called under the directory lock."""
@@ -71,7 +79,7 @@ class TelegramDirectoryMixin:
             for raw in self._chats.values():
                 kind = raw.get("type") or {}
                 position = self._position(raw, main_list)
-                if position is not None and self._listed_kind(kind, self._group(kind)):
+                if position is not None and self._in_shared_list(kind):
                     entries.append((raw["id"], str(raw.get("title") or ""),
                                     int((raw.get("last_message") or {}).get("date") or 0),
                                     max(0, int(raw.get("unread_count") or 0)),
@@ -85,7 +93,7 @@ class TelegramDirectoryMixin:
             if raw is None or not self._has_position(raw, False):
                 return None, None
             kind = raw.get("type") or {}
-            if not self._listed_kind(kind, self._group(kind)):
+            if not self._in_shared_list(kind):
                 return None, None
             last = raw.get("last_message") or {}
             sender = last.get("sender_id") or {}
@@ -110,9 +118,11 @@ class TelegramDirectoryMixin:
                                         "reply_markup": update.get("reply_markup")}
             return True
 
-    def chats(self, *, archived=False) -> list[ChatPreview]:
+    def chats(self, *, archived=False, channels=None) -> list[ChatPreview]:
+        """*channels* selects only the channels (True) or leaves them out (False)."""
         with self._lock:
             visible = [preview for raw in self._chats.values() if self._has_position(raw, archived)
+                       and (channels is None or self._is_channel(raw) is channels)
                        and (preview := self._chat_preview(raw, archived)) is not None]
         return sort_chats(visible)
 
@@ -214,8 +224,9 @@ class TelegramDirectoryMixin:
         if kind.get("@type") == "chatTypePrivate":
             return self._users.get(kind.get("user_id"), Profile(title=title))
         group = self._group(kind) or {}
-        return Profile(title=title, username=public_username(group),
-                       is_group=kind.get("@type") in ("chatTypeBasicGroup", "chatTypeSupergroup"))
+        channel = is_channel_chat(kind, group)
+        return Profile(title=title, username=public_username(group), is_channel=channel,
+                       is_group=not channel and kind.get("@type") in ("chatTypeBasicGroup", "chatTypeSupergroup"))
 
     def group_reference(self, key: ChatKey):
         self._check_account(key)

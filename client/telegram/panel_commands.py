@@ -22,8 +22,7 @@ _WINZAPP_BINDINGS = {}
 for _shortcut in SHORTCUTS:
     _WINZAPP_BINDINGS.setdefault(_shortcut.id, _shortcut)
 
-_UNAVAILABLE_NAV = frozenset(("main.ID_ALT_5", "main.ID_ALT_7",
-                              "main.ID_COMMUNITIES", "main.ID_CHANNELS"))
+_UNAVAILABLE_NAV = frozenset(("main.ID_ALT_5", "main.ID_ALT_7", "main.ID_COMMUNITIES"))
 
 
 def telegram_chord(event):
@@ -67,6 +66,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                    ("main.ID_ALT_4",), context=False, navigation_row=True),
             Action("calls", "telegram_call_history", "_open_telegram_call_history", ready,
                    ("main.ID_ALT_6",), context=False, navigation_row=True),
+            Action("channels", "channels_title", "_focus_channels", ready,
+                   ("main.ID_CHANNELS",), context=False, navigation_row=True),
             Action("presence", "shortcut_alt_t_label", "_speak_telegram_presence", bool(self._service),
                    ("main.ID_ALT_T",), context=False),
             Action("saved_messages", "telegram_saved_messages", "_open_saved_messages", ready,

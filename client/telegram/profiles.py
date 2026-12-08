@@ -18,6 +18,7 @@ class Profile:
     is_contact: bool = False
     online_until: int = 0
     last_seen: int = 0
+    is_channel: bool = False
 
     @property
     def mention(self) -> str:

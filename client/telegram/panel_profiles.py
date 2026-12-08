@@ -6,12 +6,21 @@ from .models import ChatKey
 from .panel_dialogs import show_profile_text
 
 
+def profile_title(target):
+    """The window title for a chat or a profile."""
+    if target is not None and target.is_channel:
+        return "telegram_channel_info"
+    return "group_data" if target is not None and target.is_group else "telegram_profile"
+
+
 def profile_lines(i18n, profile, info, *, members=(), total=0):
     fields = (("contact_name", profile.title), ("telegram_username", profile.mention),
               ("phone_label", profile.phone), ("telegram_public_link", profile.link),
               ("group_description_label" if profile.is_group else "about_label",
-               info.get("description") if profile.is_group else (info.get("bio") or {}).get("text")))
+               info.get("description") if profile.is_group or profile.is_channel else (info.get("bio") or {}).get("text")))
     lines = [f"{i18n.t(label).replace('&', '')}: {value}" for label, value in fields if value]
+    if profile.is_channel and total:
+        lines.append(i18n.t("channels_followers").format(count=total))
     if profile.is_group and total:
         lines.append(i18n.t("telegram_members_shown").format(shown=len(members), total=total))
     return [*lines, *members]
@@ -82,13 +91,13 @@ class TelegramProfilesMixin:
             members = [service.member_name(item.get("member_id") or {}) for item in data.get("members") or ()]
             total = max(info.get("member_count") or 0, data.get("total_count") or 0, len(members))
             lines = profile_lines(self.i18n, current, info, members=tuple(filter(None, members)), total=total)
-            title = self.i18n.t("group_data" if current.is_group else "telegram_profile")
+            title = self.i18n.t(profile_title(current))
             show_profile_text(self, title.replace("&", ""), lines or [self.i18n.t("telegram_profile_empty")])
 
         if profile.user_id:
             future = service.request({"@type": "getUserFullInfo", "user_id": profile.user_id})
             self._after_operation(future, display, valid=still_selected, fallback=lambda: display({}))
-        elif profile.is_group:
+        elif profile.is_group or profile.is_channel:
             kind, group_id = service.group_reference(group_key)
             if not group_id:
                 display({})
@@ -98,7 +107,7 @@ class TelegramProfilesMixin:
             def group_details(info):
                 if kind == "supergroup":
                     service.remember_group_member_access(group_id, info.get("can_get_members"))
-                if kind != "supergroup" or not info.get("can_get_members"):
+                if kind != "supergroup" or profile.is_channel or not info.get("can_get_members"):
                     display(info)
                     return
                 future = service.request({"@type": "getSupergroupMembers", "supergroup_id": group_id,

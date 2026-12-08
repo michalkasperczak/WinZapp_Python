@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram channels have their own list, as in WhatsApp: Channels in the main navigation, or Alt+9. You can read, follow and unfollow channels, and post in the ones where you have that right.
+
 - Telegram message links use Tab and Enter as in WhatsApp, including in chats opened from All conversations.
 
 - The main navigation in the Telegram view shows Telegram destinations. The Telegram message sound also works while you use WhatsApp.

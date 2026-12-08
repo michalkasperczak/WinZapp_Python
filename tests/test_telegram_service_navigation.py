@@ -45,11 +45,12 @@ def test_native_navigation_and_help_show_only_telegram_destinations(monkeypatch)
     assert "channels" in nav._nav_keys
 
     show_side_panel(window, "telegram_panel")
-    assert nav._nav_keys == ["telegram:chats", "telegram:archive", "telegram:calls", "telegram:saved_messages"]
+    assert nav._nav_keys == ["telegram:chats", "telegram:archive", "telegram:calls", "telegram:channels",
+                             "telegram:saved_messages"]
     archive = window.i18n.t("archived_chats") + " (Ctrl+J)"
     assert nav.nav_list.rows[1] == archive
     assert archive in shortcuts_help_text(window, window.i18n).splitlines()
-    assert window.i18n.t("telegram_saved_messages") in nav.nav_list.rows[3]
+    assert window.i18n.t("telegram_saved_messages") in nav.nav_list.rows[4]
 
     nav.on_nav_item_selected(SimpleNamespace(GetIndex=lambda: 1))
     telegram._focus_archive.assert_called_once_with()

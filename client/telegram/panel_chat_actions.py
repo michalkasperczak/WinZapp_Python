@@ -10,9 +10,21 @@ from .list_rows import focus_row, focused_index
 from .requests import chat_list
 
 
+# The chat lists that share one native control, and the name of each.
+CHAT_LISTS = {"chats": "conversations", "archive": "archived_chats", "channels": "channels_title"}
+EMPTY_LISTS = {"archive": "telegram_archive_empty", "channels": "channels_none"}
+
+
+def chats_in_list(service, name, *, show_channels=False):
+    """The chats *name* shows. The archive keeps its channels."""
+    if name == "archive":
+        return service.chats(archived=True)
+    return service.chats(channels=True if name == "channels" else None if show_channels else False)
+
+
 class TelegramChatActionsMixin:
     def _init_chat_actions(self):
-        self._archive_open = False
+        self._open_list = "chats"
         self._list_selection = {}
         self._chat_update_pending = set()
 
@@ -21,29 +33,58 @@ class TelegramChatActionsMixin:
         return self._chats[index] if 0 <= index < len(self._chats) else None
 
     def _focus_archive(self):
+        if self._focus_chat_list("archive"):
+            self._announce_empty_list()
+
+    def _focus_channels(self):
+        if self._focus_chat_list("channels"):
+            def loaded(_):
+                self._refresh_chats()
+                self._announce_empty_list()
+
+            # Telegram sends the list in parts. Say that there are no channels
+            # only after the last part.
+            self._after_operation(self._service.load_all_chats(), loaded, failed=None,
+                                  valid=lambda: (self.IsShownOnScreen() and self.chats_pane.IsShown()
+                                                 and self._open_list == "channels"))
+
+    def _focus_chat_list(self, name):
         if self._service is None or self.auth_pane.IsShown():
-            return
+            return False
         self._pending_message_jump = None
-        self._switch_chat_list(True)
+        self._switch_chat_list(name)
         if not self._voice_pending():
             self._show_pane("chats", focus=False)
         focus_row(self.chats_list, max(0, focused_index(self.chats_list)), take_focus=True)
-        if not self._chats and self._active_chat_filter() == "all" and not self.chat_search.GetValue().strip():
-            self._set_status("telegram_archive_empty")
+        return True
 
-    def _switch_chat_list(self, archived):
-        if self._archive_open == archived:
+    def _announce_empty_list(self):
+        if not self._chats and self._active_chat_filter() == "all" and not self.chat_search.GetValue().strip():
+            if self._open_list == "channels" and self._service.chats(archived=True, channels=True):
+                self._set_status("no_results")  # All of them are in the archive.
+            else:
+                self._set_status(EMPTY_LISTS[self._open_list])
+
+    def _switch_chat_list(self, name):
+        if self._open_list == name:
             return
         current = self._selected_chat()
-        self._list_selection[self._archive_open] = current.key if current else None
-        self._chat_search_values[self._archive_open] = self.chat_search.GetValue()
-        self._archive_open = archived
+        self._list_selection[self._open_list] = current.key if current else None
+        self._chat_search_values[self._open_list] = self.chat_search.GetValue()
+        self._open_list = name
         self._chat_jump_prefix = ""
-        self.chat_search.ChangeValue(self._chat_search_values[archived])
-        column = self.i18n.t("archived_chats" if archived else "conversations")
+        self.chat_search.ChangeValue(self._chat_search_values.get(name, ""))
+        column = self.i18n.t(CHAT_LISTS[name])
+        if self.chats_list.HasFocus():
+            # The focus stays in the same control, so a screen reader would
+            # read the new row without saying which list it is in.
+            self.main_window.output(column.replace("&", ""))
         self.chats_accessible.label = column
         self.chats_list.SetColumn(0, self._list_column(column))
-        self._refresh_chats(restore_key=self._list_selection.get(archived))
+        restore_key = self._list_selection.get(name)
+        self._refresh_chats(restore_key=restore_key)
+        if restore_key is None:
+            focus_row(self.chats_list, 0)
 
     def _chat_update(self, key, future, success):
         self._chat_update_pending.add(key)

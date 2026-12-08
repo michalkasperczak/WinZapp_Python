@@ -15,6 +15,13 @@ CHAT_FILTERS = tuple((name, label, tuple(key for key in (f"telegram_chats.filter
                      for name, label, stock in TELEGRAM_CHAT_FILTERS)
 
 
+def available_filters(list_name):
+    """Every filter, or the ones that can match something in the channels list."""
+    if list_name == "channels":
+        return tuple(entry for entry in CHAT_FILTERS if entry[0] in ("all", "unread"))
+    return CHAT_FILTERS
+
+
 def filter_chat_type(chats, filter_name, identity_for, *, self_id=None, now=0):
     if filter_name == "unread":
         return [chat for chat in chats if chat.unread_count or chat.is_marked_as_unread], None
@@ -36,29 +43,30 @@ def filter_chat_type(chats, filter_name, identity_for, *, self_id=None, now=0):
 
 class TelegramChatFiltersMixin:
     def _init_chat_filters(self):
-        self._chat_filter_by_list = {False: "all", True: "all"}
+        self._chat_filter_by_list = {}
         self._online_filter_timer = None
 
     def _active_chat_filter(self):
-        return self._chat_filter_by_list[self._archive_open]
+        return self._chat_filter_by_list.get(self._open_list, "all")
 
     def _set_chat_filter(self, name):
-        self._chat_filter_by_list[self._archive_open] = name
+        self._chat_filter_by_list[self._open_list] = name
         self._refresh_chats()
         label = next(label for key, label, _ in CHAT_FILTERS if key == name)
         self.main_window.output(self.i18n.t(label).replace("&", ""), interrupt=True)
 
     def _choose_chat_filter(self):
         focus = wx.Window.FindFocus()
+        filters = available_filters(self._open_list)
         labels = [self._action_label_with_shortcut(action) for action in self._filter_actions(ready=True)]
         title = self.i18n.t("conv_filter_label").replace("&", "")
         with wx.SingleChoiceDialog(self, title, title, labels) as dialog:
-            dialog.SetSelection(next(index for index, (key, _, _) in enumerate(CHAT_FILTERS)
+            dialog.SetSelection(next(index for index, (key, _, _) in enumerate(filters)
                                      if key == self._active_chat_filter()))
             index = dialog.GetSelection() if dialog.ShowModal() == wx.ID_OK else -1
         restore_focus(focus)
-        if 0 <= index < len(CHAT_FILTERS):
-            self._set_chat_filter(CHAT_FILTERS[index][0])
+        if 0 <= index < len(filters):
+            self._set_chat_filter(filters[index][0])
 
     def _cancel_online_filter_refresh(self):
         if self._online_filter_timer is not None:
@@ -83,7 +91,7 @@ class TelegramChatFiltersMixin:
     def _clear_chat_filters(self):
         if self._active_chat_filter() == "all" and not self.chat_search.GetValue():
             return False
-        self._chat_filter_by_list[self._archive_open] = "all"
+        self._chat_filter_by_list[self._open_list] = "all"
         self.chat_search.ChangeValue("")
         self._chat_jump_prefix = ""
         self._refresh_chats()

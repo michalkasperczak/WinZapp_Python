@@ -30,7 +30,8 @@ class Panel(TelegramCommandsMixin, TelegramAudioSpeedMixin, TelegramMessageActio
         self._voice_state = "idle"
         self._playback = None
         self._reply_to = self._pending_file_id = None
-        self._archive_open = self._reaction_pending = False
+        self._open_list = "chats"
+        self._reaction_pending = False
         self._saving_to_telegram = False
         self._quote_path = []
         self._chat_update_pending = set()

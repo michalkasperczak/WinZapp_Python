@@ -102,7 +102,7 @@ def test_account_isolation():
     assert transport.sent == []
 
 
-def test_unsupported_channel_and_secret_chat_are_not_exposed():
+def test_channel_of_unknown_membership_and_secret_chat_are_not_exposed():
     service, _, _ = make_service()
     for chat_id, kind in ((1, "chatTypeSupergroup"), (2, "chatTypeSecret")):
         service.process({"@type": "updateNewChat", "chat": {
@@ -154,5 +154,5 @@ def test_message_send_confirmation_and_reaction_updates():
         TelegramEvent("sent", {"chat_id": 9, "old_message_id": -1, "new_message_id": 10, "content_type": None}),
         TelegramEvent("send_failed", {"chat_id": 9, "old_message_id": -2, "new_message_id": 11,
                                       "content_type": "messageVoiceNote"}),
-        TelegramEvent("message_changed", {"chat_id": 9, "message_id": 10}),
+        TelegramEvent("message_changed", {"chat_id": 9, "message_id": 10, "interaction": True}),
     ]

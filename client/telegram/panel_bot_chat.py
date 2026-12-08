@@ -1,4 +1,4 @@
-"""Native controls for private bot chats and their sponsored action bar."""
+"""Native controls for private bot chats, and the sponsored action bar of bot chats and channels."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class TelegramBotChatMixin:
 
     def _bot_chat_visible(self, service, key):
         chat = self._current_chat
-        return bool(self._service is service and chat and chat.is_bot and chat.key == key
+        return bool(self._service is service and chat and chat.shows_ads and chat.key == key
                     and self.messages_pane.IsShownOnScreen())
 
     def _open_bot_chat(self, chat):

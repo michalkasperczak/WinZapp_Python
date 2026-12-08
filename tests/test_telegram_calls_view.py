@@ -68,7 +68,7 @@ class Panel(TelegramCallHistoryMixin, TelegramCommandsMixin, TelegramProfilesMix
         self.i18n = SimpleNamespace(t=str)
         self.main_window = SimpleNamespace(i18n=self.i18n, settings={}, output=Mock(), on_f1=Mock())
         self._current_chat = None
-        self._archive_open = False
+        self._open_list = "chats"
         self._context_waiter = self._pending_message_jump = None
         self.composer = object()
         self.messages_list = object()

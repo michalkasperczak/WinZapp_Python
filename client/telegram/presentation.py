@@ -10,6 +10,7 @@ from ui.conversation_panel.formatting import FormattingMixin
 from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 
 from .call_history import call_label
+from .membership_messages import CONTACT_REGISTERED, is_membership_message, membership_text
 from .models import ChatPreview, MessagePreview
 
 
@@ -38,8 +39,17 @@ def sender_label(window, service, chat, message) -> str:
     return chat.title if chat is not None and chat.kind == "chatTypePrivate" else ""
 
 
-def message_body(panel, message) -> str:
+def message_body(panel, message, *, chat=None) -> str:
     i18n = panel.i18n
+    if is_membership_message(message, chat):
+        service = panel._service
+
+        def user_name(user_id):
+            profile = service.user_identity(user_id) if service is not None else None
+            return profile.display_name if profile else ""
+
+        contact = chat.title.strip() if chat is not None and chat.kind == "chatTypePrivate" else ""
+        return membership_text(i18n, message, user_name, contact)
     if message.call is not None:
         return call_label(message.call, i18n.t, lambda seconds: FormattingMixin._format_duration(panel, seconds))
     if message.kind in ("messageVoiceNote", "messageAudio"):
@@ -76,6 +86,10 @@ def chat_preview_label(panel, chat: ChatPreview) -> str:
     last = chat.last_preview
     if last is None:
         return chat.last_message
+    if is_membership_message(last, chat):
+        preview = (i18n.t("telegram_contact_joined_telegram_summary")
+                   if last.kind == CONTACT_REGISTERED and chat.title.strip() else message_body(panel, last, chat=chat))
+        return " ".join(filter(None, (preview, preview_time_text(last.date, i18n))))
     author = sender_label(panel.main_window, panel._service, chat, last)
     preview = message_body(panel, last)
     if author and (last.is_outgoing or chat.is_group):
@@ -102,17 +116,18 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
                   quoted: MessagePreview | None = None) -> str:
     window = panel.main_window
     i18n = panel.i18n
-    sender = sender_label(window, panel._service, chat, message)
+    membership = is_membership_message(message, chat)
+    sender = "" if membership else sender_label(window, panel._service, chat, message)
     quoted_sender = sender_label(window, panel._service, chat, quoted) if quoted else ""
     replying = i18n.t("replying_to").format(name=quoted_sender) if quoted_sender else ""
     hide_sender = not sender or (message.is_outgoing and hide_own_sender_enabled(window.settings))
-    parts = [row_lead(sender, replying, message_body(panel, message), hide_sender)]
+    parts = [row_lead(sender, replying, message_body(panel, message, chat=chat), hide_sender)]
     if message.transcript and (message.key, message.message_id) in getattr(panel, "_inline_transcripts", ()):
         parts.append(i18n.t("transcription_inline_spoken").format(text=message.transcript))
     date = FormattingMixin._format_date(panel, message.date)
     if date:
         parts.append(date)
-    status = receipt_label(i18n, chat, message)
+    status = "" if membership else receipt_label(i18n, chat, message)
     if status:
         parts.append(status)
     if message.edited:
@@ -121,7 +136,7 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
         forwarded = i18n.t("telegram_forwarded")
         parts.append(f"{forwarded}, {message.forward_author}" if message.forward_author else forwarded)
     if quoted:
-        parts.append(f"{i18n.t('quoted_message_label')}: {message_body(panel, quoted)}")
+        parts.append(f"{i18n.t('quoted_message_label')}: {message_body(panel, quoted, chat=chat)}")
     row = ", ".join(parts)
     # In a channel the counts keep changing, and each change would make a
     # screen reader read the focused post again.

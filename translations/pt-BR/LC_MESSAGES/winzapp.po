@@ -18346,6 +18346,18 @@ msgctxt "telegram_contact_added"
 msgid "Contact added in Telegram."
 msgstr "Contato adicionado no Telegram."
 
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_contact_joined_telegram"
+msgid "{name} joined Telegram."
+msgstr "{name} entrou no Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_contact_joined_telegram_summary"
+msgid "Joined Telegram"
+msgstr "Entrou no Telegram"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 msgctxt "telegram_continue"
 msgid "Continue"
@@ -18601,11 +18613,52 @@ msgctxt "telegram_member_added"
 msgid "Contact added to the group."
 msgstr "Contato adicionado ao grupo."
 
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_member_joined_group"
+msgid "{name} joined the group."
+msgstr "{name} entrou no grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_member_left_group"
+msgid "{name} left the group."
+msgstr "{name} saiu do grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_member_no_longer_in_group"
+msgid "{name} is no longer in the group."
+msgstr "{name} não faz mais parte do grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_member_removed_group"
+msgid "{name} was removed from the group."
+msgstr "{name} foi removido do grupo."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_members_joined_group"
+msgid "New group members: {names}."
+msgstr "Novos membros do grupo: {names}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
 #, python-brace-format
 msgctxt "telegram_members_shown"
 msgid "Members shown: {shown} of {total}"
 msgstr "Participantes exibidos: {shown} de {total}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+msgctxt "telegram_membership_unknown_user"
+msgid "Unknown user"
+msgstr "Usuário desconhecido"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py

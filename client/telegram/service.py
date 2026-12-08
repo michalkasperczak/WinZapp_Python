@@ -222,8 +222,8 @@ class TelegramService(TelegramDirectoryMixin):
                 if response.get("@type") == "error":
                     future.set_exception(TelegramError.from_response(response))
                 else:
-                    if response.get("@type") == "user":
-                        self._store_user(response)
+                    if response.get("@type") == "user" and self._store_user(response):
+                        self._emit(TelegramEvent("chats", None))
                     future.set_result(response)
             return
         kind = response.get("@type")

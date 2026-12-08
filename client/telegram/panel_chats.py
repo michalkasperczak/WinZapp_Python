@@ -9,6 +9,7 @@ import wx
 from core.listed_chats import channels_listed
 
 from .list_rows import focus_row, focused_index, sync_rows
+from .membership_messages import MEMBERSHIP_MESSAGES
 from .models import emoji_choices
 from .panel_chat_actions import EMPTY_LISTS, chats_in_list
 from .panel_message_actions import copy_allowed
@@ -23,6 +24,7 @@ class TelegramChatsMixin:
     def _init_chat_view(self):
         self._chat_rows = []
         self._message_rows = []
+        self._membership_name_revision = None
         self._chat_refresh_call = None
         self._unread_row = None
         self._unread_after = None
@@ -205,6 +207,7 @@ class TelegramChatsMixin:
         if self._current_chat is not None:
             original = self._current_chat
             updated = self._service.chat(original.key)
+            refresh_messages = False
             if updated is None and original.key.topic_id is not None:
                 updated = replace(original, can_send=False, can_send_voice=False, can_send_documents=False,
                                   media_permissions=frozenset())
@@ -216,9 +219,12 @@ class TelegramChatsMixin:
                 self._refresh_action_buttons()
                 if (updated.title, updated.topic_name) != (original.title, original.topic_name):
                     self._refresh_chat_heading()
-                if self.messages_pane.IsShown() and (updated.title, updated.last_read_outbox_id) != (
-                        original.title, original.last_read_outbox_id):
-                    self._refresh_messages()
+                refresh_messages = (updated.title, updated.last_read_outbox_id) != (
+                    original.title, original.last_read_outbox_id)
+            if self.messages_pane.IsShown() and (refresh_messages or (
+                    self._service.membership_name_revision != self._membership_name_revision
+                    and any(message.kind in MEMBERSHIP_MESSAGES for message in self._messages))):
+                self._refresh_messages()
 
     def _on_open_chat(self, event):
         self._open_selected_chat(event.GetIndex())
@@ -280,6 +286,7 @@ class TelegramChatsMixin:
         return message_label(self, self._current_chat, message)
 
     def _refresh_messages(self):
+        self._membership_name_revision = getattr(self._service, "membership_name_revision", None)
         if self._current_chat is None:
             rows, separator = [], None
         else:

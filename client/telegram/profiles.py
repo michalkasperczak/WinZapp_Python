@@ -21,6 +21,10 @@ class Profile:
     is_channel: bool = False
 
     @property
+    def display_name(self) -> str:
+        return self.title or self.mention
+
+    @property
     def mention(self) -> str:
         return f"@{self.username}" if self.username else ""
 

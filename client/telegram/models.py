@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from .bot_buttons import BotButton, message_bot_buttons
 from .call_history import CallRecord, call_record
+from .membership_messages import membership_user_ids
 from .message_links import message_links
 
 
@@ -131,6 +132,7 @@ class MessagePreview:
     played: bool = False
     call: CallRecord | None = None
     mime_type: str = ""
+    membership_user_ids: tuple[int, ...] = ()
 
 
 def emoji_choices(reactions: dict) -> list[str]:
@@ -324,4 +326,5 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         played=bool((content_type == "messageVoiceNote" and content.get("is_listened"))
                     or (content_type == "messageVideoNote" and content.get("is_viewed"))),
         call=call_record(content, bool(raw.get("is_outgoing"))),
+        membership_user_ids=membership_user_ids(raw),
     )

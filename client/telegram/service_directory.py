@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from .forum_topics import forum_topic_preview, usable_topic
+from .membership_messages import membership_user_ids
 from .models import ChatKey, ChatPreview, chat_from_td, forum_topic_id, is_channel_chat, sort_chats
 from .profiles import Profile, public_username, user_last_seen, user_online_until, user_profile
 from .requests import chat_list
@@ -16,6 +17,7 @@ class TelegramDirectoryMixin:
         self._user_types = {}
         self._bots_with_topics = {}
         self._users = {}
+        self.membership_name_revision = 0
         self._basic_groups = {}
         self._supergroups = {}
         self._supergroup_member_access = {}
@@ -55,6 +57,17 @@ class TelegramDirectoryMixin:
         group = self._group(kind)
         return self._listed_kind(kind, group) and not is_channel_chat(kind, group)
 
+    def _display_title(self, raw):
+        title = str(raw.get("title") or "").strip()
+        kind = raw.get("type") or {}
+        if not title and kind.get("@type") == "chatTypePrivate":
+            title = self._user_display_name(kind.get("user_id"))
+        return title
+
+    def _user_display_name(self, user_id):
+        profile = self._users.get(user_id)
+        return profile.display_name if profile else ""
+
     def _chat_preview(self, raw, archived):
         """Called under the directory lock."""
         kind = raw.get("type") or {}
@@ -63,6 +76,8 @@ class TelegramDirectoryMixin:
             return None
         preview = chat_from_td(raw, self.account_id, group=group, archived=archived)
         if kind.get("@type") == "chatTypePrivate":
+            if not preview.title.strip():
+                preview = replace(preview, title=self._display_title(raw))
             user_id = kind.get("user_id")
             if self._user_types.get(user_id) == "userTypeBot":
                 return replace(preview, is_bot=True, is_forum=user_id in self._bots_with_topics,
@@ -80,7 +95,7 @@ class TelegramDirectoryMixin:
                 kind = raw.get("type") or {}
                 position = self._position(raw, main_list)
                 if position is not None and self._in_shared_list(kind):
-                    entries.append((raw["id"], str(raw.get("title") or ""),
+                    entries.append((raw["id"], self._display_title(raw),
                                     int((raw.get("last_message") or {}).get("date") or 0),
                                     max(0, int(raw.get("unread_count") or 0)),
                                     int(position["order"]) if position.get("is_pinned") else None))
@@ -100,7 +115,9 @@ class TelegramDirectoryMixin:
             revision = (last.get("id"), id(raw.get("last_message")), id(last.get("content")),
                         last.get("edit_date"), raw.get("last_read_outbox_message_id"),
                         id(self._users.get(sender.get("user_id"))),
-                        (self._chats.get(sender.get("chat_id")) or {}).get("title"), self.own_user_id)
+                        (self._chats.get(sender.get("chat_id")) or {}).get("title"), self.own_user_id,
+                        self._display_title(raw),
+                        tuple(self._user_display_name(user_id) for user_id in membership_user_ids(last)))
             if revision == known_revision:
                 return revision, None
             return revision, self._chat_preview(raw, False)
@@ -284,13 +301,16 @@ class TelegramDirectoryMixin:
         with self._lock:
             changed = (self._users.get(user_id) != profile or self._user_types.get(user_id) != user_type
                        or self._bots_with_topics.get(user_id) != allows_topics)
+            name_changed = self._user_display_name(user_id) != profile.display_name
+            if name_changed:
+                self.membership_name_revision += 1
             self._users[user_id] = profile
             self._user_types[user_id] = user_type
             if has_bot_topics:
                 self._bots_with_topics[user_id] = allows_topics
             else:
                 self._bots_with_topics.pop(user_id, None)
-            return changed and any((chat.get("type") or {}).get("user_id") == user_id
+            return name_changed or changed and any((chat.get("type") or {}).get("user_id") == user_id
                                    for chat in self._chats.values())
 
     def _store_group(self, group, *, basic):

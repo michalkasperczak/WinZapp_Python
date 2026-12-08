@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Nas mensagens e na prévia da conversa do Telegram, veja quem entrou ou saiu de um grupo e qual contato entrou no Telegram. Isso também aparece na lista unificada.
+
 - Os canais do Telegram têm uma lista própria, como no WhatsApp: Canais na navegação principal ou Alt+9. Você pode ler, seguir e deixar de seguir canais, e publicar naqueles em que tem permissão.
 
 - Cada linha da lista unificada termina com o nome do serviço. Quando há várias contas, o nome da conta vem logo antes.

@@ -25,6 +25,7 @@ def chats_in_list(service, name, *, show_channels=False):
 class TelegramChatActionsMixin:
     def _init_chat_actions(self):
         self._open_list = "chats"
+        self._channels_loading = None
         self._list_selection = {}
         self._chat_update_pending = set()
 
@@ -37,16 +38,21 @@ class TelegramChatActionsMixin:
             self._announce_empty_list()
 
     def _focus_channels(self):
-        if self._focus_chat_list("channels"):
-            def loaded(_):
-                self._refresh_chats()
-                self._announce_empty_list()
+        if not self._focus_chat_list("channels"):
+            return
+        load = self._service.load_all_chats()
+        if load is self._channels_loading:
+            return
+        self._channels_loading = load
 
-            # Telegram sends the list in parts. Say that there are no channels
-            # only after the last part.
-            self._after_operation(self._service.load_all_chats(), loaded, failed=None,
-                                  valid=lambda: (self.IsShownOnScreen() and self.chats_pane.IsShown()
-                                                 and self._open_list == "channels"))
+        def loaded(_):
+            self._refresh_chats()
+            self._announce_empty_list()
+
+        # Telegram sends the list in parts. Say that there are no channels
+        # only after the last part.
+        self._after_operation(load, loaded, valid=lambda: (
+            self.IsShownOnScreen() and self.chats_pane.IsShown() and self._open_list == "channels"))
 
     def _focus_chat_list(self, name):
         if self._service is None or self.auth_pane.IsShown():

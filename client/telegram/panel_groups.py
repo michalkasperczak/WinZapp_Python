@@ -178,12 +178,14 @@ class TelegramGroupsMixin:
         self._chat_update(chat.key, request, joined)
 
     def _on_leave_group(self, chat):
+        if not chat.can_leave:
+            return
         words = membership_words(chat)
         message = self.i18n.t(words.leave_confirm).format(name=chat.title)
         if wx.MessageBox(message, self.i18n.t(words.leave).replace("&", ""), wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
             service = self._service
             current = service.chat(chat.key) if service else None
-            if current is None or not current.member_chat:
+            if current is None or not current.can_leave:
                 return
 
             def left(_):

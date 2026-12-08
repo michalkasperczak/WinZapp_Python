@@ -4868,6 +4868,10 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
                 cp.populate_messages(preserve_focus=True)
             self.main_window._chats_ui_fp = None
             self.main_window.add_chats_to_ui()
+        if channels_changed:
+            telegram = getattr(self.main_window, "telegram_panel", None)
+            if telegram is not None:
+                telegram._schedule_chat_refresh()
         if sender_numbers_changed and not (self_reference_changed or vm_mode_changed or unsaved_mark_changed
                                            or channels_changed or unread_position_changed):
             if cp is not None and getattr(cp, "conversation", None) is not None:

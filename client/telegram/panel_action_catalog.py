@@ -59,11 +59,10 @@ class TelegramActionCatalogMixin:
                             context=False, chat_list_only=True) for key, label, keys in available_filters(self._open_list))
 
     def _group_membership_action(self, chat, view):
-        enabled = bool(chat and chat.has_membership and (chat.member_chat or chat.can_join)
+        enabled = bool(chat and chat.has_membership
+                       and (chat.can_leave or (not chat.member_chat and chat.can_join))
                        and chat.key not in self._chat_update_pending and not self._voice_pending())
         if chat and chat.is_channel:
-            # Telegram gives a channel to someone else after its owner leaves.
-            enabled = enabled and not (chat.is_owner and chat.member_chat)
             label = "channels_unfollow" if chat.member_chat else "channels_follow"
         else:
             label = "leave_group" if chat and chat.member_chat else "group_join_action"

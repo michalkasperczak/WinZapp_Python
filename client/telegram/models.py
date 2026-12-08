@@ -80,6 +80,10 @@ class ChatPreview:
         return self.is_group or self.is_channel
 
     @property
+    def can_leave(self) -> bool:
+        return self.has_membership and self.member_chat and not (self.is_channel and self.is_owner)
+
+    @property
     def shows_ads(self) -> bool:
         """Telegram requires its sponsored messages in channels and bot chats."""
         return self.is_bot or self.is_channel

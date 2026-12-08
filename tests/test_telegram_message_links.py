@@ -82,6 +82,26 @@ def test_single_url_is_a_native_link_and_enter_opens_it(links_panel):
     assert panel._link_ctrl is link
 
 
+def test_the_focused_accessible_link_opens_the_same_address(links_panel, monkeypatch):
+    address = FIRST + "?x=1&y=2"
+    panel = links_panel
+    panel.selected = message(address)
+    panel._refresh_message_links()
+    link = panel._link_ctrl
+    accessible = link.GetAccessible()
+    posted = Mock()
+    monkeypatch.setattr(wx, "PostEvent", posted)
+
+    assert accessible.GetName(1) == (wx.ACC_OK, address)
+    assert accessible.DoDefaultAction(0) == wx.ACC_NOT_IMPLEMENTED
+    posted.assert_not_called()
+    assert accessible.DoDefaultAction(1) == wx.ACC_OK
+    target, event = posted.call_args.args
+    assert target is link and event.GetURL() == address
+    panel._on_hyperlink_open(event)
+    panel._open_telegram_link.assert_called_once_with(address)
+
+
 def test_several_urls_share_one_native_list_and_open_the_selected_row(links_panel, monkeypatch):
     panel = links_panel
     panel.selected = message(FIRST, SECOND)

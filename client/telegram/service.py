@@ -53,6 +53,7 @@ class TelegramService(TelegramDirectoryMixin):
         self._thread: Thread | None = None
         self._sequence = 0
         self._pending: dict[int, Future] = {}
+        self._all_chats_load: Future | None = None
         self._init_directory()
         self.authorization_state = "unknown"
 
@@ -117,8 +118,13 @@ class TelegramService(TelegramDirectoryMixin):
 
     def load_all_chats(self) -> Future:
         """Load the rest of the main list, until TDLib answers loadChats with
-        its "no more chats" error (404)."""
-        finished = Future()
+        its "no more chats" error (404). Share work while a load is running."""
+        with self._lock:
+            if self._all_chats_load is not None and not self._all_chats_load.done():
+                return self._all_chats_load
+            finished = Future()
+            finished.set_running_or_notify_cancel()
+            self._all_chats_load = finished
 
         def load_next(previous=None):
             error = previous.exception() if previous is not None else None

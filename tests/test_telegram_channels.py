@@ -135,6 +135,8 @@ def test_channel_profile_gives_its_description_and_followers():
 def test_loading_continues_until_telegram_has_no_more_chats():
     service, transport, _ = make_service()
     finished = service.load_all_chats()
+    assert service.load_all_chats() is finished
+    assert len(transport.sent) == 1
     for answer in ({"@type": "ok"}, {"@type": "ok"}, {"@type": "error", "code": 404, "message": "Not Found"}):
         assert not finished.done()
         assert transport.sent[-1]["@type"] == "loadChats"
@@ -167,8 +169,8 @@ class ListPanel(TelegramChatActionsMixin):
         self.IsShownOnScreen = lambda: True
         self.after = []
 
-    def _after_operation(self, future, success, *, failed, valid):
-        assert failed is None
+    def _after_operation(self, future, success, *, failed="telegram_action_failed", valid):
+        assert failed == "telegram_action_failed"
         self.after.append((future, success, valid))
 
 
@@ -178,6 +180,7 @@ def test_opening_channels_names_the_list_and_reports_none_only_after_loading():
     panel._focus_channels()
     assert panel._open_list == "channels" and panel.chats_accessible.label == "channels_title"
     panel._set_status.assert_not_called()
+    panel._focus_channels()
     (future, loaded, valid), = panel.after
     assert future is panel._service.load_all_chats.return_value and valid()
     loaded(None)
@@ -249,6 +252,20 @@ def test_unfollowing_asks_first_and_confirms_with_channel_words(monkeypatch):
     panel._service.chat_action.assert_called_once_with(key, "leaveChat")
     panel._chat_update.call_args.args[2](None)
     panel._set_status.assert_called_once_with("channels_unfollowed")
+
+
+def test_channel_ownership_blocks_unfollowing_even_if_it_changes_during_confirmation(monkeypatch):
+    box = Mock(return_value=wx.YES)
+    monkeypatch.setattr(panel_groups.wx, "MessageBox", box)
+    key = ChatKey("telegram", "account", CHANNEL)
+    channel = ChatPreview(key, "News", "", 0, 0, False, "chatTypeSupergroup", member_chat=True, is_channel=True)
+    owned = replace(channel, is_owner=True)
+    panel = SimpleNamespace(i18n=SimpleNamespace(t=str), _service=Mock(chat=lambda _: owned))
+    TelegramGroupsMixin._on_leave_group(panel, owned)
+    box.assert_not_called()
+    TelegramGroupsMixin._on_leave_group(panel, channel)
+    box.assert_called_once()
+    panel._service.chat_action.assert_not_called()
 
 
 @pytest.mark.parametrize("can_send, sending, enabled", [(True, False, True), (True, True, False), (False, False, False)])

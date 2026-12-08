@@ -32,7 +32,7 @@ def test_whatsapp_combined_preview_reuses_the_native_result_and_refreshes_in_pla
     assert previews.text_for(row) == "Pierwsza treść"
     window._last_msg_preview.assert_not_called()
     message["message"]["conversation"] = "Po edycji"
-    assert row.label(str, previews.text_for(row)) == "Example, Prywatne, WhatsApp, Po edycji"
+    assert row.label(str, previews.text_for(row)) == "Example, Po edycji, Prywatne, WhatsApp"
     assert previews.text_for(row) == "Po edycji"
     assert window._last_msg_preview.call_count == 1
     window.combined_chats_panel = SimpleNamespace(sources=SimpleNamespace(previews=previews), schedule_refresh=Mock())
@@ -75,7 +75,7 @@ def test_telegram_preview_reuses_native_author_body_and_reparses_only_when_chang
     previews = CombinedChatPreviews(window)
     snippet = previews.text_for(row)
     assert snippet == "Alicja: Treść w grupie" and native == "Grupa próbna " + snippet
-    assert row.label(str, previews.text_for(row)).endswith(", Telegram, Alicja: Treść w grupie")
+    assert row.label(str, previews.text_for(row)).endswith(", Alicja: Treść w grupie, TG, Telegram")
     assert formatter.call_count == 1
     assert service._remember_last_message_edit({"@type": "updateMessageContent", "chat_id": 9, "message_id": 10,
                                                "new_content": {"@type": "messageText", "text": {"text": "Tekst poprawiony"}}})
@@ -172,7 +172,7 @@ def test_large_list_defers_formatting_and_exposes_a_named_offscreen_item():
     accessible = AccessibleCombinedChatList("Wszystkie rozmowy", control)
     assert accessible.GetChildCount() == (wx.ACC_OK, 3000)
     assert accessible.GetRole(3000) == (wx.ACC_OK, wx.ROLE_SYSTEM_LISTITEM)
-    assert accessible.GetName(3000) == (wx.ACC_OK, "Rozmowa, TG, Telegram, Wiadomość testowa")
+    assert accessible.GetName(3000) == (wx.ACC_OK, "Rozmowa, Wiadomość testowa, TG, Telegram")
 
 
 def test_native_refresh_repaints_only_changed_visible_rows_and_keeps_focus():

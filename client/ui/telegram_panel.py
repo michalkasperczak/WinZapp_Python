@@ -511,7 +511,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         from main_window.combined_chats import combined_chat_context
 
         if (row := combined_chat_context(self.main_window, "telegram")) is not None:
-            name = f"{name}, {row.session}, Telegram"
+            name = f"{name}, {row.account_service}"
         heading = "type_message_group" if chat.is_group else "type_message"
         label = f"{self.i18n.t(heading).replace('&', '')} {name}"
         if self.chat_heading.GetLabelText() != name:

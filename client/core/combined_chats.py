@@ -11,6 +11,9 @@ from telegram.models import ChatKey
 
 PROVIDER_LABELS = {"whatsapp": "WhatsApp", "telegram": "Telegram"}
 
+# A native list row holds this many UTF-16 units; most emoji take two.
+ROW_TEXT_UNITS = 511
+
 
 @dataclass(frozen=True, slots=True)
 class CombinedChat:
@@ -23,14 +26,18 @@ class CombinedChat:
     pin_rank: int | None = None
 
     @property
-    def context(self):
+    def account_service(self):
         provider = PROVIDER_LABELS[self.key.provider]
-        if self.session:
-            return f"{self.title}, {self.session}, {provider}"
-        return f"{self.title}, {provider}"
+        return f"{self.session}, {provider}" if self.session else provider
+
+    @property
+    def context(self):
+        return f"{self.title}, {self.account_service}"
 
     def label(self, translate, preview=""):
-        labels = [self.context]
+        """The row text. The service is always its last word, so a long
+        preview is shortened to leave room for it."""
+        labels = [self.title]
         if self.pin_rank is not None:
             labels.append(translate("pinned_suffix"))
         if self.unread:
@@ -39,7 +46,19 @@ class CombinedChat:
             labels.append(translate("combined_chats_cached"))
         if preview:
             labels.append(preview)
-        return ", ".join(labels)
+        ending = f", {self.account_service}"
+        return shorten(", ".join(labels), ROW_TEXT_UNITS - utf16_units(ending)) + ending
+
+
+def utf16_units(text):
+    return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def shorten(text, units):
+    """*text* cut to at most *units* UTF-16 units, never through an emoji."""
+    if utf16_units(text) <= units:
+        return text
+    return text.encode("utf-16-le", "surrogatepass")[:2 * max(0, units)].decode("utf-16-le", "ignore")
 
 
 def matching_chats(chats, query):

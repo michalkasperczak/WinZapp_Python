@@ -78,7 +78,9 @@ def chat_label(panel, chat: ChatPreview) -> str:
     elif chat.is_channel and panel._open_list != "channels":
         title = f"{title}, {i18n.t('telegram_channel_label')}"
     name = name_with_unread(title, chat.unread_count, i18n, unread_position(panel.main_window.settings))
-    return " ".join(part for part in (name, chat_preview_label(panel, chat)) if part)
+    last = chat.last_preview
+    separator = ", " if last is not None and is_membership_message(last, chat) else " "
+    return separator.join(part for part in (name, chat_preview_label(panel, chat)) if part)
 
 
 def chat_preview_label(panel, chat: ChatPreview) -> str:
@@ -89,7 +91,7 @@ def chat_preview_label(panel, chat: ChatPreview) -> str:
     if is_membership_message(last, chat):
         preview = (i18n.t("telegram_contact_joined_telegram_summary")
                    if last.kind == CONTACT_REGISTERED and chat.title.strip() else message_body(panel, last, chat=chat))
-        return " ".join(filter(None, (preview, preview_time_text(last.date, i18n))))
+        return " ".join(filter(None, (preview.removesuffix('.'), preview_time_text(last.date, i18n))))
     author = sender_label(panel.main_window, panel._service, chat, last)
     preview = message_body(panel, last)
     if author and (last.is_outgoing or chat.is_group):

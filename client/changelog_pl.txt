@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- W historii wiadomości i podglądzie czatu Telegram podaje, kto dołączył do grupy lub ją opuścił oraz który kontakt dołączył do Telegrama. Zdarzenia są widoczne również na wspólnej liście rozmów.
+- Historia wiadomości, podgląd czatu i wspólna lista pokazują zdarzenia w czasie przeszłym. Przykładowy odczyt to „Użytkownik Alex dołączył do grupy”, „Użytkownik Alex opuścił grupę” lub „Użytkownik Alex dołączył do Telegramu”.
 
 - Listę kanałów Telegrama otwiera pozycja Kanały w nawigacji głównej lub Alt+9. Możesz czytać i obserwować kanały oraz publikować tam, gdzie masz do tego uprawnienia.
 

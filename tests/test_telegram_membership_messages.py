@@ -52,13 +52,13 @@ def view():
 
 
 @pytest.mark.parametrize(("kind", "actor", "fields", "expected"), [
-    ("messageChatAddMembers", MEMBER, {"member_user_ids": [MEMBER]}, "Do grupy dołącza Anna."),
-    ("messageChatAddMembers", ADMIN, {"member_user_ids": [MEMBER, MEMBER_2]}, "Do grupy dołączają Anna, Bartek."),
-    ("messageChatJoinByLink", MEMBER, {}, "Do grupy dołącza Anna."),
-    ("messageChatJoinByRequest", MEMBER, {}, "Do grupy dołącza Anna."),
-    ("messageChatJoinFromCommunity", MEMBER, {"community_id": 1}, "Do grupy dołącza Anna."),
-    ("messageChatDeleteMember", MEMBER, {"user_id": MEMBER}, "Grupę opuszcza Anna."),
-    ("messageChatOwnerLeft", MEMBER, {"new_owner_user_id": MEMBER_2}, "Grupę opuszcza Anna."),
+    ("messageChatAddMembers", MEMBER, {"member_user_ids": [MEMBER]}, "Użytkownik Anna dołączył do grupy."),
+    ("messageChatAddMembers", ADMIN, {"member_user_ids": [MEMBER, MEMBER_2]}, "Anna, Bartek dołączyli do grupy."),
+    ("messageChatJoinByLink", MEMBER, {}, "Użytkownik Anna dołączył do grupy."),
+    ("messageChatJoinByRequest", MEMBER, {}, "Użytkownik Anna dołączył do grupy."),
+    ("messageChatJoinFromCommunity", MEMBER, {"community_id": 1}, "Użytkownik Anna dołączył do grupy."),
+    ("messageChatDeleteMember", MEMBER, {"user_id": MEMBER}, "Użytkownik Anna opuścił grupę."),
+    ("messageChatOwnerLeft", MEMBER, {"new_owner_user_id": MEMBER_2}, "Użytkownik Anna opuścił grupę."),
     ("messageChatDeleteMember", ADMIN, {"user_id": MEMBER}, "Anna — usunięcie z grupy."),
 ])
 def test_group_membership_reads_the_people_and_action_on_all_three_surfaces(wx_app, view, kind, actor, fields, expected):
@@ -74,10 +74,11 @@ def test_group_membership_reads_the_people_and_action_on_all_three_surfaces(wx_a
     rows, _ = timeline_rows(panel, chat, [parsed], None, 0)
     accessible = _AccessibleRows("Wiadomości", lambda: rows, lambda row: row.label)
     assert accessible.GetName(1)[1] == expected
-    assert chat_label(panel, chat) == f"Grupa rodzinna {expected}"
+    expected_preview = expected.removesuffix(".")
+    assert chat_label(panel, chat) == f"Grupa rodzinna, {expected_preview}"
     combined = CombinedChat(key, chat.title)
     preview = CombinedChatPreviews(panel.main_window).text_for(combined)
-    assert combined.label(panel.i18n.t, preview) == f"Grupa rodzinna, {expected}, Telegram"
+    assert combined.label(panel.i18n.t, preview) == f"Grupa rodzinna, {expected_preview}, Telegram"
 
 
 def test_registration_uses_the_contact_name_when_tdlib_has_no_chat_title(view):
@@ -90,11 +91,11 @@ def test_registration_uses_the_contact_name_when_tdlib_has_no_chat_title(view):
     key = ChatKey("telegram", service.account_id, CONTACT)
     chat = service.chat(key)
     assert chat.title == "Ewa"
-    assert chat_label(panel, chat) == "Ewa Dołączenie do Telegrama"
-    assert message_label(panel, chat, message_from_td(raw, service.account_id)) == "Do Telegrama dołącza Ewa."
+    assert chat_label(panel, chat) == "Ewa, Użytkownik dołączył do Telegramu"
+    assert message_label(panel, chat, message_from_td(raw, service.account_id)) == "Użytkownik Ewa dołączył do Telegramu."
     (row,), previews = service.combined_chat_entries(), CombinedChatPreviews(panel.main_window)
     shared = CombinedChat(key, row[1])
-    assert shared.label(panel.i18n.t, previews.text_for(shared)) == "Ewa, Dołączenie do Telegrama, Telegram"
+    assert shared.label(panel.i18n.t, previews.text_for(shared)) == "Ewa, Użytkownik dołączył do Telegramu, Telegram"
 
 
 def test_late_name_refreshes_the_shared_preview_without_changing_the_message(view):
@@ -105,13 +106,23 @@ def test_late_name_refreshes_the_shared_preview_without_changing_the_message(vie
     row = CombinedChat(key, "Grupa")
     previews = CombinedChatPreviews(panel.main_window)
     original_revision = service.membership_name_revision
-    assert previews.text_for(row) == "Do grupy dołącza Nieznany użytkownik."
+    assert previews.text_for(row) == "Użytkownik dołączył do grupy"
     service.process(user(MEMBER, username="anna_w"))
     assert service.membership_name_revision > original_revision
     assert events[-1].kind == "chats"
-    assert previews.text_for(row) == "Do grupy dołącza @anna_w."
+    assert previews.text_for(row) == "Użytkownik @anna_w dołączył do grupy"
     service.process(user(MEMBER, "Anna W", "anna_w"))
-    assert previews.text_for(row) == "Do grupy dołącza Anna W."
+    assert previews.text_for(row) == "Użytkownik Anna W dołączył do grupy"
+
+
+@pytest.mark.parametrize(("chat_id", "kind", "fields", "expected"), [
+    (GROUP, "messageChatDeleteMember", {"user_id": MEMBER}, "Użytkownik opuścił grupę."),
+    (CONTACT, "messageContactRegistered", {}, "Użytkownik dołączył do Telegramu."),
+])
+def test_generic_polish_event_matches_requested_wording(view, chat_id, kind, fields, expected):
+    panel, service, _ = view
+    raw = message(chat_id, kind, MEMBER, **fields)
+    assert message_label(panel, None, message_from_td(raw, service.account_id)) == expected
 
 
 def test_open_history_refreshes_when_an_event_participant_name_arrives(view):

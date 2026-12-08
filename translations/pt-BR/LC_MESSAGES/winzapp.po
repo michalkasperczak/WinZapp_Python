@@ -18654,6 +18654,14 @@ msgctxt "telegram_members_shown"
 msgid "Members shown: {shown} of {total}"
 msgstr "Participantes exibidos: {shown} de {total}"
 
+#. Subject of a group join, group departure, or Telegram registration notice.
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_membership_named_user"
+msgid "{name}"
+msgstr "{name}"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/membership_messages.py
 msgctxt "telegram_membership_unknown_user"

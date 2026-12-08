@@ -18437,12 +18437,12 @@ msgstr "Dodano kontakt w Telegramie."
 #, python-brace-format
 msgctxt "telegram_contact_joined_telegram"
 msgid "{name} joined Telegram."
-msgstr "Do Telegrama dołącza {name}."
+msgstr "{name} dołączył do Telegramu."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_contact_joined_telegram_summary"
 msgid "Joined Telegram"
-msgstr "Dołączenie do Telegrama"
+msgstr "Użytkownik dołączył do Telegramu."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 msgctxt "telegram_continue"
@@ -18704,14 +18704,14 @@ msgstr "Dodano osobę do grupy."
 #, python-brace-format
 msgctxt "telegram_member_joined_group"
 msgid "{name} joined the group."
-msgstr "Do grupy dołącza {name}."
+msgstr "{name} dołączył do grupy."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/membership_messages.py
 #, python-brace-format
 msgctxt "telegram_member_left_group"
 msgid "{name} left the group."
-msgstr "Grupę opuszcza {name}."
+msgstr "{name} opuścił grupę."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/membership_messages.py
@@ -18732,7 +18732,7 @@ msgstr "{name} — usunięcie z grupy."
 #, python-brace-format
 msgctxt "telegram_members_joined_group"
 msgid "New group members: {names}."
-msgstr "Do grupy dołączają {names}."
+msgstr "{names} dołączyli do grupy."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
 #, python-brace-format
@@ -18740,11 +18740,19 @@ msgctxt "telegram_members_shown"
 msgid "Members shown: {shown} of {total}"
 msgstr "Wyświetlono osoby: {shown} z {total}"
 
+#. Subject of a group join, group departure, or Telegram registration notice.
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/membership_messages.py
+#, python-brace-format
+msgctxt "telegram_membership_named_user"
+msgid "{name}"
+msgstr "Użytkownik {name}"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/membership_messages.py
 msgctxt "telegram_membership_unknown_user"
 msgid "Unknown user"
-msgstr "Nieznany użytkownik"
+msgstr "Użytkownik"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py

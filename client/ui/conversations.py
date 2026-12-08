@@ -31,6 +31,7 @@ from core.audio_devices import (
 )
 from core.quote_recovery import RECOVERED_FROM_QUOTE
 from core.audio_transcode import transcode_audio_to_wav
+from core.playback_controls import AUDIO_SPEED_STEPS, configured_speed_index
 from core.attachment_types import classify_attachment_media_type
 from core.message_edit import (
     EDIT_UI_WINDOW_SECONDS,
@@ -335,14 +336,9 @@ class ConversationsPanel(
         self._chain_repaint_guard = ChainRepaintGuard()
         self._audio_stream_duration = 0
         self._audio_temp_file = None
-        self._audio_speed_steps = [1.0, 1.5, 2.0]
+        self._audio_speed_steps = AUDIO_SPEED_STEPS
         self._audio_tempo_map = {1.0: 0, 1.5: 50, 2.0: 100}
-        # Restore the last-used speed from settings (persists across conversations/sessions)
-        _saved_speed = self.main_window.settings.get("audio_playback", {}).get("audio_default_speed", 1.0)
-        try:
-            self._audio_speed_index = self._audio_speed_steps.index(float(_saved_speed))
-        except (ValueError, TypeError):
-            self._audio_speed_index = 0
+        self._audio_speed_index = configured_speed_index(self.main_window.settings)
         self._audio_timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, self.on_audio_timer, self._audio_timer)
         # msg_id → position (samples) saved when a *different* audio starts while

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Voice and audio messages show their length directly. Telegram uses the same keys as WhatsApp for listening to audio.
+
 - Telegram chat previews and message lists now identify people who join or leave a group and contacts who join Telegram. This also applies to the shared conversation list.
 
 - Telegram channels have their own list, as in WhatsApp: Channels in the main navigation, or Alt+9. You can read, follow and unfollow channels, and post in the ones where you have that right.

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Hlasové a zvukové zprávy uvádějí přímo svou délku. Telegram používá pro přehrávání zvuku stejné klávesy jako WhatsApp.
+
 - Zprávy a náhledy konverzací Telegramu uvádějí, kdo se připojil ke skupině, kdo ji opustil a který kontakt se připojil k Telegramu. Platí to i pro společný seznam konverzací.
 
 - Kanály Telegramu mají vlastní seznam jako ve WhatsAppu: Kanály v hlavní navigaci nebo Alt+9. Kanály můžete číst, začít i přestat sledovat a publikovat v těch, kde k tomu máte oprávnění.

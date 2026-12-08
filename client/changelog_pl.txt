@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Przy głosówkach i plikach audio WinZapp podaje samą długość nagrania, na przykład „Wiadomość głosowa 5 sekund”. Skróty odtwarzania audio w Telegramie działają tak samo jak w WhatsAppie.
+
 - Historia wiadomości, podgląd czatu i wspólna lista pokazują zdarzenia w czasie przeszłym. Przykładowy odczyt to „Użytkownik Alex dołączył do grupy”, „Użytkownik Alex opuścił grupę” lub „Użytkownik Alex dołączył do Telegramu”.
 
 - Listę kanałów Telegrama otwiera pozycja Kanały w nawigacji głównej lub Alt+9. Możesz czytać i obserwować kanały oraz publikować tam, gdzie masz do tego uprawnienia.

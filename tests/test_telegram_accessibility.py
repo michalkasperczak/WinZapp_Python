@@ -1,3 +1,4 @@
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -7,7 +8,7 @@ from main_window.shortcuts import ShortcutsMixin
 from telegram.list_rows import sync_rows
 from telegram.models import ChatKey, ChatPreview, MessagePreview
 from telegram.panel_chats import TelegramChatsMixin
-from telegram.presentation import Row, message_label, timeline_rows
+from telegram.presentation import Row, chat_preview_label, message_label, timeline_rows
 from ui.telegram_panel import TelegramPanel, _AccessibleRows
 from ui.dialogs.shortcuts_tab import shortcuts_help_text
 
@@ -65,7 +66,8 @@ def test_message_rows_use_existing_voice_reactions_and_delivery_labels():
     message = MessagePreview(chat.key, 11, "", 0, True, "messageVoiceNote", True,
                              file_id=2, reactions=(("👍", 2),), duration=5)
     label = message_label(panel, chat, message)
-    assert label == "Ja: Wiadomość głosowa, czas trwania: 5 sekund, Przeczytana. Reakcje 👍, 2 łącznie."
+    assert label == "Ja: Wiadomość głosowa 5 sekund, Przeczytana. Reakcje 👍, 2 łącznie."
+    assert chat_preview_label(panel, replace(chat, last_preview=message)) == "Ja: Wiadomość głosowa 5 sekund Przeczytana"
     window.settings["user_interface"] = {"hide_own_sender_in_message_list": True}
     assert message_label(panel, chat, message).startswith("Wiadomość głosowa")
 

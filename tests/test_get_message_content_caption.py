@@ -18,6 +18,8 @@ class _FakeI18n:
         "photo_no_caption": "Foto sem legenda",
         "video": "Vídeo",
         "duration": "duração",
+        "message_type_voice_message": "Mensagem de voz",
+        "message_type_audio": "Áudio",
         "second": "segundo", "seconds": "segundos",
         "minute": "minuto", "minutes": "minutos",
         "hour": "hora", "hours": "horas",
@@ -45,6 +47,13 @@ def _msg(message_type, inner):
         "message": {message_type: inner},
         "key": {"id": "ABC"},
     }
+
+
+def test_audio_in_whatsapp_speaks_length_directly_when_known():
+    stub = _Stub()
+    assert stub._get_message_content(_msg("audioMessage", {"ptt": True, "seconds": 5})) == "Mensagem de voz 5 segundos"
+    assert stub._get_message_content(_msg("audioMessage", {"seconds": 5})) == "Áudio 5 segundos"
+    assert stub._get_message_content(_msg("audioMessage", {"ptt": True})) == "Mensagem de voz"
 
 
 class TestDocumentCaption:

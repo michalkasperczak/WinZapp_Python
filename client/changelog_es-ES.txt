@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Los mensajes de voz y de audio muestran directamente su duración. Los atajos para escuchar audio en Telegram son los mismos que en WhatsApp.
+
 - Los mensajes y las vistas previas de Telegram indican quién se unió a un grupo, quién salió y qué contacto se unió a Telegram. La información también aparece en la lista compartida.
 
 - Los canales de Telegram tienen su propia lista, como en WhatsApp: Canales en la navegación principal o Alt+9. Puedes leer, seguir y dejar de seguir canales, y publicar en los que tengas permiso.

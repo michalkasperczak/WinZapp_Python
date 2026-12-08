@@ -305,11 +305,14 @@ class ChatEventsMixin:
         even while looking at a different conversation than the one playing.
         """
         telegram = getattr(self, "telegram_panel", None)
-        if telegram is not None and telegram.IsShownOnScreen() and telegram.toggle_telegram_playback():
+        telegram_visible = telegram is not None and telegram.IsShownOnScreen()
+        if telegram_visible and telegram.toggle_telegram_playback():
             return
         cp = getattr(self, "conversations_panel", None)
-        if cp is not None:
-            cp.toggle_current_audio_playback()
+        if cp is not None and cp.toggle_current_audio_playback():
+            return
+        if telegram is not None and not telegram_visible:
+            telegram.toggle_telegram_playback()
 
     def _on_global_alt_t(self, event):
         """Alt+T: announce the current/selected conversation's presence

@@ -7518,7 +7518,6 @@ msgid "downloading, {pct}% ({done} of {total})"
 msgstr "baixando, {pct}% ({done} de {total})"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/call_log.py
-#: client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "duration"
 msgid "duration"
@@ -18107,6 +18106,16 @@ msgstr "Reprodução pausada."
 msgctxt "telegram_audio_playing"
 msgid "Audio playing."
 msgstr "Reproduzindo áudio."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_seek_end"
+msgid "Go to the end of the audio"
+msgstr "Ir para o fim do áudio"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_seek_start"
+msgid "Go to the start of the audio"
+msgstr "Ir para o início do áudio"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_auth_unsupported"

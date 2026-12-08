@@ -7511,7 +7511,6 @@ msgid "downloading, {pct}% ({done} of {total})"
 msgstr "descărcare, {pct}% ({done} din {total})"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/call_log.py
-#: client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "duration"
 msgid "duration"
@@ -18131,6 +18130,16 @@ msgstr "Redarea a fost întreruptă."
 msgctxt "telegram_audio_playing"
 msgid "Audio playing."
 msgstr "Se redă sunetul."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_seek_end"
+msgid "Go to the end of the audio"
+msgstr "Mergi la sfârșitul sunetului"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_seek_start"
+msgid "Go to the start of the audio"
+msgstr "Mergi la începutul sunetului"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_auth_unsupported"

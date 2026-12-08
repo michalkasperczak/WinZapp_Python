@@ -3,6 +3,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
 import wx
 
 from telegram.models import ChatKey, ChatPreview, MessagePreview
@@ -15,10 +16,12 @@ from telegram.panel_dialogs import Choice, filter_choices
 from telegram.panel_groups import is_group_invite
 from telegram.panel_message_actions import TelegramMessageActionsMixin
 from telegram.panel_profiles import profile_lines
+from telegram.panel_playback import Playback, TelegramPlaybackMixin
 from telegram.panel_private_actions import TelegramPrivateActionsMixin
 from telegram.panel_timeline_navigation import TelegramTimelineNavigationMixin, matching_neighbor
 from telegram.presentation import Row
 from telegram.profiles import Profile
+from tests.test_audio_seek_shortcuts import _FakeChannelRejectsExactEnd
 
 
 class Panel(TelegramCommandsMixin, TelegramAudioSpeedMixin, TelegramMessageActionsMixin,
@@ -115,6 +118,29 @@ def test_native_menu_help_and_shortcut_route_share_labels_and_handler(monkeypatc
     assert panel._find_action_for_key("messages", (2, ord("J"))) == "forward"
     panel._run_action("messages", "forward")
     panel._forward_selected.assert_called_once_with(False)
+
+
+@pytest.mark.parametrize(("key", "action", "position"), [
+    (wx.WXK_LEFT, "seek_back", 2500),
+    (wx.WXK_RIGHT, "seek_forward", 3500),
+    (wx.WXK_PAGEUP, "seek_back_minute", 0),
+    (wx.WXK_PAGEDOWN, "seek_forward_minute", 9000),
+    (wx.WXK_HOME, "seek_start", 0),
+    (wx.WXK_END, "seek_end", 11999),
+])
+def test_telegram_audio_seek_keys_match_whatsapp_and_help(key, action, position):
+    panel = Panel()
+    panel._seek = lambda *args: TelegramPlaybackMixin._seek(panel, *args)
+    chord = (wx.ACCEL_SHIFT, key)
+    assert panel._find_action_for_key("messages", chord, in_message_list=True) is None
+    stream = _FakeChannelRejectsExactEnd(position_seconds=30, length_seconds=120)
+    panel._playback = Playback((panel.key, panel.message.message_id), stream=stream)
+    assert panel._find_action_for_key("messages", chord, in_composer=True) is None
+    assert panel._find_action_for_key("messages", chord, in_message_list=True) == action
+    command = next(item for item in panel._actions("messages") if item.name == action)
+    assert panel._action_label_with_shortcut(command) in panel.telegram_help_lines("messages")
+    panel._run_action("messages", action)
+    assert stream.get_position() == position
 
 
 def test_protected_messages_and_missing_identity_data_do_not_offer_copy_or_forward():

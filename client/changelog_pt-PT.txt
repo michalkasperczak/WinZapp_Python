@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- As mensagens de voz e de áudio apresentam a duração diretamente. Os atalhos de reprodução de áudio do Telegram são os mesmos do WhatsApp.
+
 - As mensagens e a pré-visualização das conversas do Telegram indicam quem entrou ou saiu de um grupo e que contacto aderiu ao Telegram. A informação também aparece na lista conjunta.
 
 - Os canais do Telegram têm uma lista própria, como no WhatsApp: Canais na navegação principal ou Alt+9. Pode ler, seguir e deixar de seguir canais, e publicar naqueles em que tem permissão.

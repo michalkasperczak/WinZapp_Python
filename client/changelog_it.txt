@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- I messaggi vocali e audio mostrano direttamente la durata. Le scorciatoie per ascoltare l’audio in Telegram sono le stesse di WhatsApp.
+
 - I messaggi e le anteprime delle chat di Telegram indicano chi entra o esce da un gruppo e quale contatto si è unito a Telegram. Le informazioni compaiono anche nell’elenco condiviso.
 
 - I canali di Telegram hanno un proprio elenco, come in WhatsApp: Canali nella navigazione principale o Alt+9. Puoi leggere i canali, seguirli, smettere di seguirli e pubblicare in quelli in cui hai il permesso.

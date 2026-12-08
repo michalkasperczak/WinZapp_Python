@@ -2,19 +2,12 @@
 
 from __future__ import annotations
 
+from core.playback_controls import AUDIO_SPEED_STEPS as SPEED_STEPS
+from core.playback_controls import configured_speed_index as configured_speed
 from core.playback_controls import shown
 
 
-SPEED_STEPS = (1.0, 1.5, 2.0)
 SPEED_LABELS = ("telegram_speed_normal", "telegram_speed_one_half", "telegram_speed_double")
-
-
-def configured_speed(settings):
-    value = settings.get("audio_playback", {}).get("audio_default_speed", 1.0)
-    try:
-        return SPEED_STEPS.index(float(value))
-    except (ValueError, TypeError):
-        return 0
 
 
 def open_speed_stream(path, speed, file_stream, tempo_effect):

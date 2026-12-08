@@ -56,9 +56,7 @@ def message_body(panel, message, *, chat=None) -> str:
         voice_mode = panel.main_window.settings.get("user_interface", {}).get("voice_message_mode", "voice_message")
         key = "message_type_voice_message" if message.kind == "messageVoiceNote" and voice_mode == "voice_message" else "message_type_audio"
         duration = FormattingMixin._format_duration(panel, message.duration)
-        body = i18n.t(key)
-        if duration:
-            body += f", {i18n.t('duration')}: {duration}"
+        body = " ".join(filter(None, (i18n.t(key), duration)))
         return f"{body}, {message.text}" if message.text else body
     media_key = {"messageDocument": "document", "messagePhoto": "photo", "messageVideo": "video",
                  "messageVideoNote": "video"}.get(message.kind)

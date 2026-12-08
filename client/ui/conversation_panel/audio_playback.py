@@ -45,14 +45,14 @@ class AudioPlaybackMixin:
 
     # ── Audio / video playback ──────────────────────────────────────────────
 
-    def toggle_current_audio_playback(self):
+    def toggle_current_audio_playback(self) -> bool:
         """Ctrl+Alt+Shift+P: pause/resume whatever voice or audio message is
         currently loaded, without needing a specific message/row — unlike
         _toggle_playback(), which always needs one to know what to switch
         TO. A no-op when nothing is loaded (nothing paused, nothing to
         resume)."""
         if self._current_audio_id is None or self._audio_stream is None:
-            return
+            return False
         _ctrl = self._audio_tempo_ctrl if self._audio_tempo_ctrl is not None else self._audio_stream
         if self._is_audio_playing:
             try:
@@ -68,7 +68,7 @@ class AudioPlaybackMixin:
                     self._audio_timer.Start(30)
                 else:
                     self._stop_audio()
-                return
+                return True
             self._is_audio_playing = False
             self._audio_timer.Stop()
             # Same as the pause in _toggle_playback(): a paused sequence moves
@@ -83,9 +83,10 @@ class AudioPlaybackMixin:
                     self._audio_timer.Start(30)
                 else:
                     self._stop_audio()
-                return
+                return True
             self._is_audio_playing = True
             self._audio_timer.Start(30)
+        return True
 
     def _toggle_playback(self, msg_id, duration_seconds, msg, file_path, audio_ext):
         """
@@ -324,6 +325,10 @@ class AudioPlaybackMixin:
         # single time this race happened.
         if self._audio_stream is not None and self._current_audio_id != msg_id:
             self._stop_audio()
+
+        # A speed change in Telegram also updates this account's default.
+        self._audio_speed_index = playback_controls.configured_speed_index(
+            getattr(self.main_window, "settings", {}), self._audio_speed_index)
 
         # ── Decrypt and write to a temp file ────────────────────────────────
         try:
@@ -929,90 +934,18 @@ class AudioPlaybackMixin:
         return self._audio_stream is not None
 
     def seek_active_playback_by(self, delta_seconds: float) -> bool:
-        """Seek the currently playing voice message or video by *delta_seconds*
-        (negative = backward), clamped to [0, length - 1]. Returns False when
-        nothing is playing, so callers (keyboard shortcuts) can fall through
-        to their normal behavior instead. Issue #17.
-
-        The upper clamp is `length - 1`, not `length`: landing exactly on the
-        reported length is what BASS_ChannelSetPosition can reject with a
-        BassError for a decoded stream (issue #305, see
-        seek_active_playback_to_edge()'s own docstring) — seeking far enough
-        forward (Shift+Right/PageDown near the end of a track) used to hit
-        that same boundary and silently do nothing instead of clamping to the
-        end."""
         if self._current_video_msg_id is not None and self._video_player.is_playing:
-            try:
-                total = self._video_player.get_length()
-                if total <= 0:
-                    return False
-                pos = self._video_player.get_position()
-                delta_bytes = self._video_player.seconds_to_bytes(abs(delta_seconds))
-                if delta_seconds < 0:
-                    delta_bytes = -delta_bytes
-                new_pos = max(0, min(total - 1, pos + delta_bytes))
-                self._video_player.set_position(new_pos)
-                return True
-            except Exception:
-                return False
-        if self._audio_stream is None:
-            return False
-        try:
-            _ctrl = self._audio_tempo_ctrl if self._audio_tempo_ctrl is not None else self._audio_stream
-            total = _ctrl.get_length()
-            if total <= 0:
-                return False
-            pos = _ctrl.get_position()
-            delta_bytes = _ctrl.seconds_to_bytes(abs(delta_seconds))
-            if delta_seconds < 0:
-                delta_bytes = -delta_bytes
-            new_pos = max(0, min(total - 1, pos + delta_bytes))
-            _ctrl.set_position(new_pos)
-            return True
-        except Exception:
-            return False
+            stream = self._video_player
+        else:
+            stream = self._audio_tempo_ctrl if self._audio_tempo_ctrl is not None else self._audio_stream
+        return playback_controls.seek_stream(stream, offset=delta_seconds)
 
     def seek_active_playback_to_edge(self, to_end: bool) -> bool:
-        """Seek the currently playing voice message or video to its very
-        start (to_end=False) or end (to_end=True). Issue #17.
-
-        Landing exactly on the reported length is what BASS_ChannelSetPosition
-        can reject with a BassError for a decoded stream (issue #305: Shift+End
-        raised, was swallowed by the except below, and the keypress fell
-        through to "select to end of list" instead of seeking) — Shift+Home's
-        `0` never hits that edge case, which is why only one direction failed.
-        `total - 1` is one BASS byte short of the true end, imperceptible to a
-        listener, and never hands BASS the rejected boundary value.
-
-        The video branch goes through the same kind of BASS channel
-        underneath (video_player._audio_ctrl()), but video_player.set_position()
-        already swallows that exception itself and returns silently — so it
-        never actually hit issue #305's symptom (the failure never reached
-        this method's own except, and this method kept returning True). Its
-        bug was a different, quieter one: the seek to the exact end silently
-        did nothing while still reporting success. The same clamp fixes that
-        too, so it gets it for consistency, not because it shared the
-        reported bug."""
         if self._current_video_msg_id is not None and self._video_player.is_playing:
-            try:
-                total = self._video_player.get_length()
-                if total <= 0:
-                    return False
-                self._video_player.set_position(max(0, total - 1) if to_end else 0)
-                return True
-            except Exception:
-                return False
-        if self._audio_stream is None:
-            return False
-        try:
-            _ctrl = self._audio_tempo_ctrl if self._audio_tempo_ctrl is not None else self._audio_stream
-            total = _ctrl.get_length()
-            if total <= 0:
-                return False
-            _ctrl.set_position(max(0, total - 1) if to_end else 0)
-            return True
-        except Exception:
-            return False
+            stream = self._video_player
+        else:
+            stream = self._audio_tempo_ctrl if self._audio_tempo_ctrl is not None else self._audio_stream
+        return playback_controls.seek_stream(stream, edge="end" if to_end else "start")
 
     def _show_audio_controls(self):
         # Each may be left out in Settings (core/playback_controls.py); the

@@ -26,6 +26,21 @@ def test_telegram_audio_takes_global_pause_only_when_that_panel_is_visible_and_p
     whatsapp.toggle_current_audio_playback.assert_called_once_with()
 
 
+def test_global_pause_can_reach_telegram_after_the_view_loses_focus():
+    telegram = Mock()
+    telegram.IsShownOnScreen.return_value = False
+    whatsapp = Mock()
+    window = SimpleNamespace(telegram_panel=telegram, conversations_panel=whatsapp)
+    whatsapp.toggle_current_audio_playback.return_value = False
+    ChatEventsMixin._on_global_toggle_audio_playback(window, None)
+    telegram.toggle_telegram_playback.assert_called_once_with()
+
+    telegram.reset_mock()
+    whatsapp.toggle_current_audio_playback.return_value = True
+    ChatEventsMixin._on_global_toggle_audio_playback(window, None)
+    telegram.toggle_telegram_playback.assert_not_called()
+
+
 def test_voice_send_waits_for_server_update_and_keeps_reply_and_audio_on_failure(tmp_path):
     class Panel(TelegramVoiceMixin):
         def IsBeingDeleted(self):

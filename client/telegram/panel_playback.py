@@ -12,7 +12,7 @@ from threading import Event, Lock, Thread
 import wx
 
 from core.audio_transcode import transcode_audio_to_wav
-from core.playback_controls import voice_sequence_enabled, voice_sequence_follows_focus
+from core.playback_controls import seek_stream, voice_sequence_enabled, voice_sequence_follows_focus
 from .list_rows import focus_row, focused_index
 from .panel_audio_speed import SPEED_STEPS, configured_speed, open_speed_stream
 from .voice import encoder_path, play_audio
@@ -239,28 +239,9 @@ class TelegramPlaybackMixin:
             self._audio_finished(playback, False)
         return True
 
-    def _seek(self, seconds):
+    def _seek(self, seconds=0, edge=None):
         stream = self._playback.stream if self._playback is not None else None
-        if stream is None:
-            return
-        try:
-            position = stream.bytes_to_seconds(stream.get_position())
-            delta = position + seconds
-            stream.set_position(max(0, min(stream.get_length() - 1, stream.seconds_to_bytes(max(0, delta)))))
-        except Exception:
-            logging.debug("[telegram] audio position is unavailable")
-
-    def _seek_back(self):
-        self._seek(-5)
-
-    def _seek_forward(self):
-        self._seek(5)
-
-    def _seek_back_minute(self):
-        self._seek(-60)
-
-    def _seek_forward_minute(self):
-        self._seek(60)
+        return seek_stream(stream, offset=seconds, edge=edge)
 
     @staticmethod
     def _stop_audio_timer(playback):

@@ -10,6 +10,37 @@ stream, not on the controls.
 SECTION = "audio_playback"
 HIDE_PROGRESS_BAR = "hide_progress_bar"
 HIDE_SPEED_BUTTON = "hide_speed_button"
+AUDIO_SPEED_STEPS = (1.0, 1.5, 2.0)
+
+
+def configured_speed_index(settings, default_index=0):
+    section = settings.get(SECTION)
+    if not isinstance(section, dict):
+        return default_index
+    value = section.get("audio_default_speed", AUDIO_SPEED_STEPS[default_index])
+    try:
+        return AUDIO_SPEED_STEPS.index(float(value))
+    except (ValueError, TypeError):
+        return 0
+
+
+def seek_stream(stream, *, offset=0, edge=None):
+    """Seek a BASS playback stream. Its exact end may reject a seek."""
+    if stream is None:
+        return False
+    try:
+        length = stream.get_length()
+        if length <= 0:
+            return False
+        if edge is None:
+            step = stream.seconds_to_bytes(abs(offset))
+            position = stream.get_position() + (-step if offset < 0 else step)
+        else:
+            position = length - 1 if edge == "end" else 0
+        stream.set_position(max(0, min(length - 1, position)))
+        return True
+    except Exception:
+        return False
 
 
 def voice_sequence_enabled(settings) -> bool:

@@ -23,6 +23,7 @@ for _shortcut in SHORTCUTS:
     _WINZAPP_BINDINGS.setdefault(_shortcut.id, _shortcut)
 
 _UNAVAILABLE_NAV = frozenset(("main.ID_ALT_5", "main.ID_ALT_7", "main.ID_COMMUNITIES"))
+_AUDIO_EDGES = frozenset(("message_list.start", "message_list.end"))
 
 
 def telegram_chord(event):
@@ -125,14 +126,18 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                    ("messages.ID_ALT_COMMA",), context=False, native=True),
             Action("speed_up", "shortcut_alt_period_label", "_increase_speed", self._speed_available(),
                    ("messages.ID_ALT_PERIOD",), context=False, native=True),
-            Action("seek_back", "shortcut_shift_left_label", "_seek_back", seeking,
-                   ("message_list.seek_back",), list_only=True),
-            Action("seek_forward", "shortcut_shift_right_label", "_seek_forward", seeking,
-                   ("message_list.seek_forward",), list_only=True),
-            Action("seek_back_minute", "shortcut_shift_pageup_label", "_seek_back_minute", seeking,
-                   ("message_list.seek_back_minute",), list_only=True),
-            Action("seek_forward_minute", "shortcut_shift_pagedown_label", "_seek_forward_minute", seeking,
-                   ("message_list.seek_forward_minute",), list_only=True),
+            Action("seek_back", "shortcut_shift_left_label", "_seek", seeking,
+                   ("message_list.seek_back",), list_only=True, args=(-5,)),
+            Action("seek_forward", "shortcut_shift_right_label", "_seek", seeking,
+                   ("message_list.seek_forward",), list_only=True, args=(5,)),
+            Action("seek_back_minute", "shortcut_shift_pageup_label", "_seek", seeking,
+                   ("message_list.seek_back_minute",), list_only=True, args=(-60,)),
+            Action("seek_forward_minute", "shortcut_shift_pagedown_label", "_seek", seeking,
+                   ("message_list.seek_forward_minute",), list_only=True, args=(60,)),
+            Action("seek_start", "telegram_audio_seek_start", "_seek", seeking,
+                   ("message_list.start",), list_only=True, args=(0, "start")),
+            Action("seek_end", "telegram_audio_seek_end", "_seek", seeking,
+                   ("message_list.end",), list_only=True, args=(0, "end")),
             Action("record", "telegram_stop_recording" if recording else "record_voice_message",
                    "_voice_record_or_stop", bool(can_voice and self._voice_available()
                                                  and (voice_state == "idle" or recording)),
@@ -172,7 +177,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         return False
 
     def overridden_navigation_shortcuts(self):
-        return _UNAVAILABLE_NAV.union(*(action.keys for action in self._navigation_actions()))
+        return _UNAVAILABLE_NAV.union(_AUDIO_EDGES, *(action.keys for action in self._navigation_actions()))
 
     def _run_action(self, view: str, name: str):
         for action in self._actions(view):

@@ -7478,7 +7478,6 @@ msgid "downloading, {pct}% ({done} of {total})"
 msgstr "indiriliyor, {pct}% ({done} / {total})"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/call_log.py
-#: client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "duration"
 msgid "duration"
@@ -17951,6 +17950,16 @@ msgstr "Ses duraklatıldı."
 msgctxt "telegram_audio_playing"
 msgid "Audio playing."
 msgstr "Ses oynatılıyor."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_seek_end"
+msgid "Go to the end of the audio"
+msgstr "Sesin sonuna git"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_audio_seek_start"
+msgid "Go to the start of the audio"
+msgstr "Sesin başına git"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_auth_unsupported"

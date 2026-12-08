@@ -236,13 +236,8 @@ class MessageRenderingMixin:
             is_ptt = is_voice_message(msg)
             vm_mode = (self.main_window.settings.get("user_interface", {}) if hasattr(self, "main_window") and self.main_window and hasattr(self.main_window, "settings") else {}).get("voice_message_mode", "voice_message")
             lbl = i18n.t("message_type_voice_message") if (vm_mode == "voice_message" and is_ptt) else i18n.t("message_type_audio")
-            # Unknown duration (e.g. a non-.wav file sent via the attachment
-            # picker — see _probe_audio_duration()): omit the clause entirely
-            # rather than read "duração: " with nothing after the colon.
-            line = f"{lbl}, {i18n.t('duration')}: {dur}" if dur else lbl
-            # A transcription the user asked to have in the line (Alt+Shift+N,
-            # or Enter when it is set to transcribe): "…, duração: 0:12,
-            # transcrição: texto".
+            line = " ".join(filter(None, (lbl, dur)))
+            # Append a transcription the user explicitly asked to see.
             written = stored_transcription.inline_row_text(
                 msg, stored_transcription.selection_from_settings(
                     getattr(self.main_window, "settings", None)))

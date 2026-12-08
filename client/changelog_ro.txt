@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Mesajele vocale și audio afișează direct durata. Comenzile pentru ascultarea audio în Telegram sunt aceleași ca în WhatsApp.
+
 - Mesajele și previzualizările Telegram arată cine a intrat într-un grup, cine a ieșit și ce contact s-a alăturat Telegramului. Informația apare și în lista comună.
 
 - Canalele Telegram au propria listă, ca în WhatsApp: Canale în navigarea principală sau Alt+9. Puteți citi și urmări canale, puteți renunța la urmărire și puteți publica în cele în care aveți acest drept.

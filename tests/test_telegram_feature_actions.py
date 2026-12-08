@@ -7,6 +7,7 @@ import wx
 
 from telegram.models import ChatKey, ChatPreview, MessagePreview
 from telegram.panel_audio_speed import TelegramAudioSpeedMixin, open_speed_stream
+from telegram.panel_chat_actions import TelegramChatActionsMixin
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_content import TelegramContentMixin
@@ -21,7 +22,8 @@ from telegram.profiles import Profile
 
 
 class Panel(TelegramCommandsMixin, TelegramAudioSpeedMixin, TelegramMessageActionsMixin,
-            TelegramPrivateActionsMixin, TelegramTimelineNavigationMixin, TelegramChatsMixin, TelegramContentMixin):
+            TelegramPrivateActionsMixin, TelegramTimelineNavigationMixin, TelegramChatsMixin,
+            TelegramChatActionsMixin, TelegramContentMixin):
     def __init__(self):
         self.key = ChatKey("telegram", "account", 10)
         self.message = MessagePreview(self.key, 20, "Example", 0, False, "messageText", True)
@@ -176,7 +178,7 @@ def test_text_links_and_profile_do_not_change_plain_ctrl_c_or_duplicate_delete()
     assert panel._find_action_for_key("messages", (6, ord("C")), in_message_list=True) == "copy_content_link"
     assert panel._find_action_for_key("messages", (2, ord("C")), in_composer=True) is None
     open_action = next(action for action in actions if action.name == "open_content")
-    assert panel._action_label(open_action) == "open_link" and open_action.button
+    assert panel._action_label(open_action) == "open_link" and not open_action.button
     assert panel._find_action_for_key("messages", (2, wx.WXK_RETURN), in_message_list=True) == "open_content"
     assert panel._find_action_for_key("messages", (2, wx.WXK_RETURN), in_composer=True) is None
 

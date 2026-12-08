@@ -70,6 +70,15 @@ def test_an_open_telegram_chat_names_the_account_only_when_there_is_one(account,
     panel.messages_list.SetName.assert_called_once_with(f"messages, {expected}")
 
 
+def test_long_account_name_keeps_the_chat_title_and_service_in_the_native_row():
+    account = "😀" * 800 + "Szukane konto"
+    row = replace(conversation("telegram", "private", 42, account), unread=0)
+    label = row.label(str, "Podgląd")
+    assert label.startswith("Łukasz, 😀") and label.endswith(", Telegram")
+    assert len(label.encode("utf-16-le")) // 2 <= 511
+    assert matching_chats([row], "Szukane Telegram") == [row]
+
+
 def test_pins_precede_recent_ordinary_chats_and_keep_each_accounts_order():
     wa_first = replace(conversation("whatsapp", "private", "one@s.whatsapp.net", "Prywatne"), pin_rank=0)
     wa_second = replace(conversation("whatsapp", "private", "two@s.whatsapp.net", "Prywatne"),

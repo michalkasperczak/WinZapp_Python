@@ -230,7 +230,9 @@ MENU_COMMANDS = {
 def navigation_shortcut_label(window, row, label):
     """Replace the shipped suffix without altering the translated row/count."""
     import re
-    from main_window.content_panels import ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND
+    from main_window.content_panels import (
+        ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND, alt1_opens_combined_chats,
+    )
     from ui.shortcut_names import shortcut_name
     shortcut_id = {'conversations': 'main.ID_ALT_1', 'archived': 'main.ID_ALT_4',
                    'locked': 'main.ID_ALT_7', 'status': 'main.ID_ALT_5',
@@ -240,10 +242,10 @@ def navigation_shortcut_label(window, row, label):
     if shortcut_id is None:
         return label     # a row with no shortcut (Contacts)
     overrides = getattr(window, 'settings', {}).get(SECTION, {})
-    shared = COMBINED_CHATS_COMMAND.active(window)
+    shared = COMBINED_CHATS_COMMAND.selected(window)
     if shared and shortcut_id in ACCOUNT_NAVIGATION_SHORTCUTS:
         return re.sub(r'\s*alt\+[0-9]\s*$', '', label, flags=re.I) + ' (WhatsApp)'
-    shared_list = shared and row == 'conversations'
+    shared_list = row == 'conversations' and alt1_opens_combined_chats(window)
     if shortcut_id not in overrides and not shared_list:
         return label
     shortcut = next(s for s in SHORTCUTS if s.id == shortcut_id)

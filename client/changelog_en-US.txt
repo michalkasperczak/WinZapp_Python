@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Each row of the shared list ends with the service name. When there are several accounts, the account name is just before it.
+- When you return to WhatsApp from Telegram or the shared list, the main navigation includes WhatsApp destinations such as Channels, Communities, and Status. In a WhatsApp chat opened from the shared list, Alt+1 and the first navigation item return to All conversations.
 - Telegram message links use Tab and Enter as in WhatsApp, including in chats opened from All conversations.
 
 - The main navigation in the Telegram view shows Telegram destinations. The Telegram message sound also works while you use WhatsApp.

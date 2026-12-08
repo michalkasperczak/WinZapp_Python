@@ -6,7 +6,7 @@ from core.combined_chat_index import CombinedChatIndex
 from core.conversation_view import MAIN
 from main_window.combined_chat_directory import CombinedChatDirectory
 from main_window.combined_chat_previews import CombinedChatPreviews
-from main_window.content_panels import COMBINED_CHATS_COMMAND, show_side_panel
+from main_window.content_panels import COMBINED_CHATS_COMMAND, alt1_opens_combined_chats, show_side_panel
 from telegram.models import ChatKey
 
 
@@ -152,8 +152,7 @@ def open_combined_chats(window):
 
 
 def return_to_combined_chats(window):
-    panel = getattr(window, "combined_chats_panel", None)
-    if panel is not None and (panel.IsShownOnScreen() or panel.owns_open_conversation()):
+    if alt1_opens_combined_chats(window):
         open_combined_chats(window)
         return True
     return False

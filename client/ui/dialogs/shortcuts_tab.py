@@ -8,7 +8,9 @@ from core.keyboard_shortcuts import (
 from core.call_logic import CALL_HOTKEY_DEFAULTS, call_hotkey_setting
 from core.shared_shortcuts import effective_overrides, is_shared, own_seeded, scope_choice
 from core.shortcut_catalog import SHORTCUTS
-from main_window.content_panels import ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND
+from main_window.content_panels import (
+    ACCOUNT_NAVIGATION_SHORTCUTS, COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND, alt1_opens_combined_chats,
+)
 from ui.shortcut_names import shortcut_name, hotkey_binding
 from ui.accessible import AccessibleShortcutCapture
 from ui.dialogs.shortcut_capture import ShortcutCaptureDialog, classify_chord
@@ -130,6 +132,7 @@ def shortcuts_help_text(window, i18n):
     telegram_active = getattr(telegram, 'IsShownOnScreen', lambda: False)()
     overridden = telegram.overridden_navigation_shortcuts() if telegram_active else ()
     shared = COMBINED_CHATS_COMMAND.active(window)
+    alt1_is_shared = alt1_opens_combined_chats(window)
     for shortcut in visible_shortcuts(window):
         if (shortcut.scope in ('telegram_list', 'telegram_chats') or shortcut.id in overridden
                 or (telegram_active and shortcut.scope == 'calls')
@@ -144,7 +147,7 @@ def shortcuts_help_text(window, i18n):
             binding = hotkey_binding(*pair) if pair else None
         else:
             binding = binding_for(shortcut, window.settings.get(SECTION, {}), i18n.t)
-        label = (i18n.t(COMBINED_CHATS_COMMAND.label_key) if shared and shortcut.id == "main.ID_ALT_1"
+        label = (i18n.t(COMBINED_CHATS_COMMAND.label_key) if alt1_is_shared and shortcut.id == "main.ID_ALT_1"
                  else action_text(shortcut, i18n.t))
         line = f'{label}: {shortcut_name(binding, i18n)}'
         if heading not in groups:

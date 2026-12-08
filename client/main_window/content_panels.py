@@ -82,6 +82,15 @@ COMBINED_CHATS_COMMAND = SidePanelCommand(
 SERVICE_NAVIGATION_PANELS = (TELEGRAM_COMMAND, COMBINED_CHATS_COMMAND)
 
 
+def alt1_opens_combined_chats(window):
+    if COMBINED_CHATS_COMMAND.selected(window):
+        return True
+    if TELEGRAM_COMMAND.selected(window):
+        return False
+    panel = getattr(window, "combined_chats_panel", None)
+    return bool(getattr(panel, "owns_open_conversation", lambda: False)())
+
+
 def service_navigation_rows(window):
     """The destinations available from the active Telegram or shared view."""
     from ui.shortcut_bindings import navigation_shortcut_label

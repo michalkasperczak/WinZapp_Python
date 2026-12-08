@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Na wspólnej liście wiersz kończy się nazwą komunikatora. Przy kilku kontach tuż przed nią jest nazwa konta.
+- Gdy wrócisz z Telegrama lub ze wspólnej listy do widoku WhatsAppa, w nawigacji głównej znajdziesz pozycje WhatsAppa, w tym Kanały, Społeczności i Status. W rozmowie WhatsApp otwartej ze wspólnej listy Alt+1 i pierwsza pozycja nawigacji wracają do listy Wszystkie rozmowy.
 - Linki w wiadomościach Telegrama są dostępne przez Tab i Enter tak jak w WhatsAppie, także po otwarciu czatu ze wspólnej listy.
 
 - Nawigacja główna w widoku Telegrama pokazuje jego funkcje. Dźwięk nowej wiadomości Telegrama działa także podczas korzystania z WhatsAppa.

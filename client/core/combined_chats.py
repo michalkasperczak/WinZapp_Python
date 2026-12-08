@@ -37,7 +37,7 @@ class CombinedChat:
     def label(self, translate, preview=""):
         """The row text. The service is always its last word, so a long
         preview is shortened to leave room for it."""
-        labels = [self.title]
+        labels = []
         if self.pin_rank is not None:
             labels.append(translate("pinned_suffix"))
         if self.unread:
@@ -46,8 +46,21 @@ class CombinedChat:
             labels.append(translate("combined_chats_cached"))
         if preview:
             labels.append(preview)
-        ending = f", {self.account_service}"
-        return shorten(", ".join(labels), ROW_TEXT_UNITS - utf16_units(ending)) + ending
+        ending = f", {PROVIDER_LABELS[self.key.provider]}"
+        if self.session:
+            # Even an exceptionally long account name leaves room for the
+            # chat title. Its full text remains available when searching.
+            title_units = min(utf16_units(self.title), ROW_TEXT_UNITS // 2)
+            account_units = ROW_TEXT_UNITS - utf16_units(ending) - title_units - 2
+            ending = f", {shorten(self.session, account_units)}{ending}"
+        body_units = ROW_TEXT_UNITS - utf16_units(ending)
+        body = shorten(self.title, body_units)
+        for label in labels:
+            part = shorten(label, body_units - utf16_units(body) - 2)
+            if not part:
+                break
+            body += f", {part}"
+        return body + ending
 
 
 def utf16_units(text):

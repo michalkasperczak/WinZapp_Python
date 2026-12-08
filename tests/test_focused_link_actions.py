@@ -81,6 +81,8 @@ class _Stub:
     _focused_link_url       = ConversationsPanel._focused_link_url
     _copy_focused_link      = ConversationsPanel._copy_focused_link
     _on_link_context_menu   = ConversationsPanel._on_link_context_menu
+    _link_menu_actions      = ConversationsPanel._link_menu_actions
+    _open_link              = staticmethod(ConversationsPanel._open_link)
     _on_accel_copy_message  = ConversationsPanel._on_accel_copy_message
     _bulk_shortcuts_enabled = ConversationsPanel._bulk_shortcuts_enabled
 

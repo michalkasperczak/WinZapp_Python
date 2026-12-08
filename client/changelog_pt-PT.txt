@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- As ligações das mensagens do Telegram usam Tab e Enter como no WhatsApp, incluindo nas conversas abertas em Todas as conversas.
+
 - A navegação principal na vista do Telegram apresenta opções do Telegram. O som de uma nova mensagem do Telegram também funciona enquanto usa o WhatsApp.
 
 - O WhatsApp e o Telegram reproduzem mensagens de voz consecutivas de acordo com a definição. Delete funciona na lista do Telegram e na lista partilhada. Escolher uma opção de eliminação no Telegram confirma a eliminação da mensagem.

@@ -16,7 +16,7 @@ from .panel_operations import accepts
 from .panel_quick_chats import TelegramQuickChatsMixin
 
 
-MESSAGE_ROW_BUTTONS = ("bot_buttons", "open_content", "speed")
+MESSAGE_ROW_BUTTONS = ("bot_buttons", "open_attachment", "speed")
 
 _WINZAPP_BINDINGS = {}
 for _shortcut in SHORTCUTS:
@@ -278,7 +278,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                 shown = None
                 if action.name == "speed":
                     shown = self._speed_button_visible()
-                elif action.name in ("open_content", "bot_buttons"):
+                elif action.name in ("open_attachment", "bot_buttons"):
                     shown = action.enabled
                 if shown is not None and button.IsShown() != shown:
                     if button.HasFocus() and not shown:
@@ -420,6 +420,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             lines.append(self.i18n.t("telegram_call_history"))
         actions = tuple(action for action in self._actions(view) if action.enabled)
         lines.extend(self._action_label_with_shortcut(action) for action in actions)
+        if view == "messages" and (links := getattr(self, "_current_links", ())):
+            label = self.i18n.t("links_list_label" if len(links) > 1 else "links_section_label")
+            lines.append(f"{label} ({shortcut_name((0, wx.WXK_TAB), self.i18n)})")
         if any(action.name == "bot_buttons" for action in actions):
             lines.append(self.i18n.t("telegram_message_bot_tab_help"))
         return lines

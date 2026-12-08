@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Linki w wiadomościach Telegrama są dostępne przez Tab i Enter tak jak w WhatsAppie, także po otwarciu czatu ze wspólnej listy.
+
 - Nawigacja główna w widoku Telegrama pokazuje jego funkcje. Dźwięk nowej wiadomości Telegrama działa także podczas korzystania z WhatsAppa.
 
 - Głosówki WhatsAppa i Telegrama odtwarzają się po kolei zgodnie z ustawieniem. Delete działa na liście czatów Telegrama i na liście wspólnej. Wybór zakresu usunięcia wiadomości Telegrama od razu zatwierdza usunięcie.

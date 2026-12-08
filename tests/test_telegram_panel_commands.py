@@ -139,7 +139,8 @@ def test_audio_follows_the_winzapp_message_list_binding_and_leaves_composer_spac
     assert panel._action_label_with_shortcut(play) in panel.telegram_help_lines("messages")
 
 
-def test_native_message_list_uses_space_and_enter_uses_the_same_playback_action():
+def test_native_message_list_uses_space_and_enter_uses_the_same_playback_action(monkeypatch):
+    monkeypatch.setattr(wx, 'GetKeyState', lambda key: False)
     panel = Panel()
     panel._can_play_selected = lambda: True
     panel._play_selected = Mock()

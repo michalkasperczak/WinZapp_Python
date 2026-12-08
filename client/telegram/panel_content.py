@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 import wx
 
 from ui.dialogs.profile_picture_dialog import open_in_default_app
+from ui.message_links import MessageLinksMixin
 
 from .panel_dialogs import Choice, choose, restore_focus
 from .panel_groups import is_group_invite
@@ -59,7 +60,38 @@ def message_content_choices(chat, message, properties=None):
     return links, file_open
 
 
-class TelegramContentMixin:
+class TelegramContentMixin(MessageLinksMixin):
+    def _refresh_message_links(self, *, relabel=False):
+        selected = self._selected_message()
+        links, _ = message_content_choices(self._current_chat, selected)
+        links = list(links)
+        if links == self._current_links and not (relabel and links):
+            return
+        if self._focused_link_url():
+            self.messages_list.SetFocus()
+        self._update_links_panel(links)
+
+    def _activate_link(self, url):
+        self._open_telegram_link(url)
+
+    def _can_copy_message_link(self):
+        message = self._selected_message()
+        return copy_allowed(self._current_chat, message, self._properties_for(message))
+
+    def _copy_focused_link(self, url):
+        if self._can_copy_message_link():
+            super()._copy_focused_link(url)
+
+    def _link_menu_actions(self, url):
+        actions = super()._link_menu_actions(url)
+        return actions if self._can_copy_message_link() else actions[:1]
+
+    def _open_selected_attachment(self):
+        message = self._selected_message()
+        if message is not None:
+            self._open_telegram_attachment(
+                message, valid=lambda: self._selection_is("messages", *message_identity(message)))
+
     def _can_preview_photo(self, message):
         return bool(self._service and attachment_can_open(message) and message.kind == "messagePhoto"
                     and not self._voice_pending()

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Los enlaces de los mensajes de Telegram se abren con Tab e Intro, como en WhatsApp, también en los chats abiertos desde la lista compartida.
+
 - La navegación principal en la vista de Telegram muestra opciones de Telegram. El sonido de un mensaje nuevo de Telegram también funciona mientras usas WhatsApp.
 
 - WhatsApp y Telegram reproducen mensajes de voz consecutivos según el ajuste. Supr funciona en las listas de chats de Telegram y compartida. Elegir el alcance de la eliminación en Telegram confirma que se elimine el mensaje.

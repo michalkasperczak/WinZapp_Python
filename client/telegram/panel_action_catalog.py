@@ -165,7 +165,9 @@ class TelegramActionCatalogMixin:
             Action("bot_buttons", "telegram_message_bot_actions", "_on_bot_buttons",
                    bool(available_bot_buttons(selected, can_copy, chat=chat)), button=True, list_only=True),
             Action("open_content", open_label, "_open_message_content", bool(open_links or open_file),
-                   ("telegram_list.open_content",), button=True, list_only=True),
+                   ("telegram_list.open_content",), list_only=True),
+            Action("open_attachment", "telegram_open_attachment", "_open_selected_attachment",
+                   open_file, button=True, context=False),
             Action("bot_start", "telegram_bot_start", "_start_private_bot", bool(
                 bot and not chat.last_activity and not self._voice_pending())),
             Action("bot_commands", "telegram_bot_commands", "_insert_bot_command", bool(

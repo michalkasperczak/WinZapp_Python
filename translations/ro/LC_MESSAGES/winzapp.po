@@ -3081,7 +3081,6 @@ msgid "&Join call"
 msgstr "&Alăturați-vă apelului"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/links.py
 msgctxt "call_link_join_menu"
 msgid "Join call"
 msgstr "Alăturați-vă apelului"
@@ -7059,7 +7058,6 @@ msgid "Copy file"
 msgstr "Copiați fișierul"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/links.py
 msgctxt "copy_link"
 msgid "Copy link"
 msgstr "Copiați linkul"
@@ -8645,7 +8643,6 @@ msgid "You joined the group."
 msgstr "Te-ai alăturat grupului."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
-#: client/ui/conversation_panel/links.py
 msgctxt "group_join_title"
 msgid "Join group by link"
 msgstr "Alăturare la grup prin link"
@@ -9585,8 +9582,7 @@ msgstr ""
 "Sunteți sigur că doriți să părăsiți acest grup? Veți înceta să mai primiți "
 "mesajele acestuia și va trebui să fiți adăugat din nou pentru a reveni."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/links.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/message_links.py
 #, python-brace-format
 msgctxt "link_copied"
 msgid "Link copied: {url}"
@@ -9630,15 +9626,13 @@ msgid "Loading link preview..."
 msgstr "Se încarcă previzualizarea..."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_actions.py
-#: client/ui/conversation_panel/links.py
+#: client/telegram/panel_message_actions.py client/ui/message_links.py
 msgctxt "links_list_label"
 msgid "Message links list"
 msgstr "Lista de link-uri pentru mesaje"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_actions.py
-#: client/ui/conversation_panel/links.py client/ui/conversations.py
+#: client/telegram/panel_message_actions.py client/ui/message_links.py
 msgctxt "links_section_label"
 msgid "Links in this message"
 msgstr "Link-uri în acest mesaj"
@@ -10512,8 +10506,8 @@ msgstr "Mesaj copiat."
 #: client/ui/conversation_panel/bulk_messages.py
 #: client/ui/conversation_panel/business_buttons.py
 #: client/ui/conversation_panel/contact_messages.py
-#: client/ui/conversation_panel/links.py
-#: client/ui/conversation_panel/message_menu.py client/ui/message_viewer.py
+#: client/ui/conversation_panel/message_menu.py client/ui/message_links.py
+#: client/ui/message_viewer.py
 msgctxt "msg_copy_error"
 msgid "Could not copy this message."
 msgstr "Nu s-a putut copia acest mesaj."
@@ -11816,7 +11810,6 @@ msgstr "Deschide imaginea"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py client/telegram/panel_bot_chat.py
-#: client/ui/conversation_panel/links.py
 msgctxt "open_link"
 msgid "Open link"
 msgstr "Deschideți linkul"

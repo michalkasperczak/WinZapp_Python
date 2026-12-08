@@ -197,6 +197,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.messages_list = self._new_messages_list(self._message_list_mode)
         self._message_sizer = message_sizer
         message_sizer.Add(self.messages_list, 1, wx.EXPAND | wx.ALL, 5)
+        self._create_message_links(self.messages_pane, message_sizer)
+        row_actions_index = message_sizer.GetItemCount()
         self.reply_status = wx.StaticText(self.messages_pane, label="")
         message_sizer.Add(self.reply_status, 0, wx.EXPAND | wx.ALL, 5)
         self.composer_label = wx.StaticText(self.messages_pane, label=i18n.t("type_message"))
@@ -222,9 +224,9 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._action_buttons[action.name] = button
             if action.name in MESSAGE_ROW_BUTTONS:
                 index = MESSAGE_ROW_BUTTONS.index(action.name)
-                after = self.messages_list if index == 0 else self._action_buttons[MESSAGE_ROW_BUTTONS[index - 1]]
+                after = self._links_panel if index == 0 else self._action_buttons[MESSAGE_ROW_BUTTONS[index - 1]]
                 button.MoveAfterInTabOrder(after)
-                message_sizer.Insert(2 + index, button, 0, wx.LEFT | wx.BOTTOM, 5)
+                message_sizer.Insert(row_actions_index + index, button, 0, wx.LEFT | wx.BOTTOM, 5)
             else:
                 actions.Add(button, 0, wx.ALL, 4)
         self._refresh_action_buttons()
@@ -262,6 +264,10 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         control.Bind(wx.EVT_CONTEXT_MENU, lambda event: self._on_context_menu("messages", event))
         return control
 
+    def _refresh_action_buttons(self):
+        super()._refresh_action_buttons()
+        self._refresh_message_links()
+
     def _on_messages_focus(self, event):
         event.Skip()
         self._view_focused_message(focused_index(self.messages_list))
@@ -297,7 +303,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._message_list_mode = mode
         self.messages_list = self._new_messages_list(mode)
         self._message_sizer.Replace(previous, self.messages_list)
-        after = self.messages_list
+        self._links_panel.MoveAfterInTabOrder(self.messages_list)
+        after = self._links_panel
         for name in MESSAGE_ROW_BUTTONS:
             button = self._action_buttons[name]
             button.MoveAfterInTabOrder(after)
@@ -310,6 +317,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.messages_pane.Layout()
         if slot >= 0 or had_focus:
             focus_row(self.messages_list, slot, take_focus=had_focus)
+            self._refresh_message_links()
 
     def _show_pane(self, pane: str, *, focus=True) -> None:
         self.auth_pane.Show(pane == "auth")
@@ -665,5 +673,6 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                 self.auth_secret_accessible.label = i18n.t(auth_key)
         self._refresh_chats()
         self._refresh_messages()
+        self._refresh_message_links(relabel=True)
         self.calls_pane.refresh_labels()
         self._render_telegram_calls()

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Odkazy ve zprávách Telegramu lze otevřít klávesami Tab a Enter stejně jako ve WhatsAppu, i v chatech otevřených ze společného seznamu.
+
 - Hlavní navigace v zobrazení Telegramu nabízí položky Telegramu. Zvuk nových zpráv Telegramu funguje i při používání WhatsAppu.
 
 - WhatsApp i Telegram přehrávají hlasové zprávy za sebou podle nastavení. Delete funguje v seznamu chatů Telegramu i ve společném seznamu. Výběrem rozsahu odstranění v Telegramu potvrdíte odstranění zprávy.

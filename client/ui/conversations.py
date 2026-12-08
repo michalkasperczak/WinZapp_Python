@@ -778,23 +778,7 @@ class ConversationsPanel(
         self._create_inline_poll_list(self.conversation_panel, conv_sizer)
 
         # ── Link controls (shown when focused message contains URLs) ─────────
-        self._links_panel = wx.Panel(self.conversation_panel)
-        self._links_label = wx.StaticText(
-            self._links_panel, label=i18n.t("links_section_label")
-        )
-        self._links_sizer = wx.BoxSizer(wx.VERTICAL)
-        self._links_sizer.Add(self._links_label, 0, wx.LEFT | wx.TOP, 3)
-        self._links_panel.SetSizer(self._links_sizer)
-        self._links_panel.Hide()
-        # The list control _update_links_panel() builds when a message has 2+
-        # links (None otherwise, or before the first message with links is
-        # focused) — see that method.
-        self._links_list = None
-        # Its counterpart for a message with exactly one link: the
-        # HyperlinkCtrl that link gets instead of a list. Held for the same
-        # reason — _link_url_for() has to be able to recognise both shapes.
-        self._link_ctrl = None
-        conv_sizer.Add(self._links_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 5)
+        self._create_message_links(self.conversation_panel, conv_sizer)
 
         # ── Mention controls (shown when focused message contains @mentions) ──
         self._mentions_panel = wx.Panel(self.conversation_panel)

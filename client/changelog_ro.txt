@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Linkurile din mesajele Telegram se deschid cu Tab și Enter, ca în WhatsApp, inclusiv în conversațiile deschise din lista comună.
+
 - Navigarea principală din vizualizarea Telegram afișează opțiuni Telegram. Sunetul unui mesaj nou Telegram funcționează și când folosești WhatsApp.
 
 - WhatsApp și Telegram redau consecutiv mesajele vocale conform setării. Delete funcționează în lista Telegram și în lista comună. Alegerea unei opțiuni de ștergere în Telegram confirmă ștergerea mesajului.

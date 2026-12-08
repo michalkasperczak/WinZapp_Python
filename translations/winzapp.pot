@@ -2805,7 +2805,6 @@ msgid "&Join call"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/links.py
 msgctxt "call_link_join_menu"
 msgid "Join call"
 msgstr ""
@@ -6635,7 +6634,6 @@ msgid "Copy file"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/links.py
 msgctxt "copy_link"
 msgid "Copy link"
 msgstr ""
@@ -8134,7 +8132,6 @@ msgid "You joined the group."
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
-#: client/ui/conversation_panel/links.py
 msgctxt "group_join_title"
 msgid "Join group by link"
 msgstr ""
@@ -9019,8 +9016,7 @@ msgid ""
 "messages and will have to be added again to return."
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/links.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/message_links.py
 #, python-brace-format
 msgctxt "link_copied"
 msgid "Link copied: {url}"
@@ -9064,15 +9060,13 @@ msgid "Loading link preview..."
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_actions.py
-#: client/ui/conversation_panel/links.py
+#: client/telegram/panel_message_actions.py client/ui/message_links.py
 msgctxt "links_list_label"
 msgid "Message links list"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_actions.py
-#: client/ui/conversation_panel/links.py client/ui/conversations.py
+#: client/telegram/panel_message_actions.py client/ui/message_links.py
 msgctxt "links_section_label"
 msgid "Links in this message"
 msgstr ""
@@ -9878,8 +9872,8 @@ msgstr ""
 #: client/ui/conversation_panel/bulk_messages.py
 #: client/ui/conversation_panel/business_buttons.py
 #: client/ui/conversation_panel/contact_messages.py
-#: client/ui/conversation_panel/links.py
-#: client/ui/conversation_panel/message_menu.py client/ui/message_viewer.py
+#: client/ui/conversation_panel/message_menu.py client/ui/message_links.py
+#: client/ui/message_viewer.py
 msgctxt "msg_copy_error"
 msgid "Could not copy this message."
 msgstr ""
@@ -11066,7 +11060,6 @@ msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py client/telegram/panel_bot_chat.py
-#: client/ui/conversation_panel/links.py
 msgctxt "open_link"
 msgid "Open link"
 msgstr ""

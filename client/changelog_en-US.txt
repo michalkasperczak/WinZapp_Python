@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram message links use Tab and Enter as in WhatsApp, including in chats opened from All conversations.
+
 - The main navigation in the Telegram view shows Telegram destinations. The Telegram message sound also works while you use WhatsApp.
 
 - WhatsApp and Telegram play consecutive voice notes according to your setting. Delete works in the Telegram and shared chat lists. Choosing a deletion scope in Telegram confirms the message deletion.

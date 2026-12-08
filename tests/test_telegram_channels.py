@@ -232,3 +232,13 @@ def test_unfollowing_asks_first_and_confirms_with_channel_words(monkeypatch):
     panel._service.chat_action.assert_called_once_with(key, "leaveChat")
     panel._chat_update.call_args.args[2](None)
     panel._set_status.assert_called_once_with("channels_unfollowed")
+
+
+@pytest.mark.parametrize("can_send, sending, enabled", [(True, False, True), (True, True, False), (False, False, False)])
+def test_the_send_button_is_available_only_where_one_can_write(can_send, sending, enabled):
+    key = ChatKey("telegram", "account", CHANNEL)
+    panel = SimpleNamespace(
+        _current_chat=ChatPreview(key, "News", "", 0, 0, can_send, "chatTypeSupergroup", is_channel=True),
+        _sending=sending, send_button=Mock(IsEnabled=lambda: not enabled))
+    TelegramPanel._refresh_send_button(panel)
+    panel.send_button.Enable.assert_called_once_with(enabled)

@@ -331,9 +331,16 @@ class TelegramChatsMixin:
         future = self._service.send_text(key, text, reply_to=self._reply_to)
         future.add_done_callback(lambda f: wx.CallAfter(self._finish_send, key, f, text))
 
+    def _refresh_send_button(self):
+        """Leave the button out of the tab order where one cannot write."""
+        chat = self._current_chat
+        enabled = bool(chat and accepts(chat, "messageText") and not self._sending)
+        if self.send_button.IsEnabled() != enabled:
+            self.send_button.Enable(enabled)
+
     def _finish_send(self, key, future, sent_text):
         self._sending = False
-        self.send_button.Enable(bool(self._current_chat and self._current_chat.can_send))
+        self._refresh_send_button()
         if future.exception() is not None:
             self._set_status("telegram_action_failed")
             return

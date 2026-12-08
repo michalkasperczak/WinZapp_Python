@@ -266,6 +266,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
 
     def _refresh_action_buttons(self):
         super()._refresh_action_buttons()
+        self._refresh_send_button()
         self._refresh_message_links()
 
     def _on_messages_focus(self, event):

@@ -24,7 +24,7 @@ asks the network for anything.
 """
 
 import logging
-from main_window.content_panels import SIDE_PANELS
+from main_window.content_panels import SIDE_PANELS, restore_whatsapp_navigation
 from core.conversation_view import (
     ARCHIVED,
     LOCKED,
@@ -124,6 +124,8 @@ class ConversationPanelVisibilityMixin:
             if other is not None and other is not list_panel:
                 other.Hide()
         layout = self._apply_panel_layout(shown, list_panel, reveal, keep)
+        # Left for a WhatsApp list: its navigation rows replace Telegram's.
+        restore_whatsapp_navigation(mw)
         self._log_panel_switch(shown, layout)
         if focus:
             if list_panel is None:

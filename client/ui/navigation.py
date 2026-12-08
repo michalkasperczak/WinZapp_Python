@@ -74,7 +74,9 @@ class NavigationPanel(wx.Panel):
             "starred": i18n.t("starred_nav"),
             "settings": f"{i18n.t('settings')} {i18n.t('settings_shortcut')}",
         }
-        labels = service_navigation_rows(self.main_window) or {
+        service_rows = service_navigation_rows(self.main_window)
+        self.shows_service_rows = bool(service_rows)
+        labels = service_rows or {
             key: navigation_shortcut_label(self.main_window, key, labels[key]) for key in keys
         }
         keys = list(labels)

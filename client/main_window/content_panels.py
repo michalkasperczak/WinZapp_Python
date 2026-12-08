@@ -28,6 +28,13 @@ class SidePanelCommand:
         panel = getattr(window, self.panel_name, None)
         return bool(panel is not None and getattr(panel, "IsShownOnScreen", lambda: False)())
 
+    def selected(self, window):
+        """The panel is the one the window shows, also while the window itself
+        is hidden in the tray (active() is False then)."""
+        panel = getattr(window, self.panel_name, None)
+        shown = getattr(panel, "IsShown", None) or getattr(panel, "IsShownOnScreen", None)
+        return bool(shown is not None and shown())
+
     def shortcut_id(self, window):
         if self.fixed_shortcut:
             return self.fixed_shortcut if self.available(window) else None
@@ -80,11 +87,11 @@ def service_navigation_rows(window):
     from ui.shortcut_bindings import navigation_shortcut_label
 
     t = window.i18n.t
-    if COMBINED_CHATS_COMMAND.active(window):
+    if COMBINED_CHATS_COMMAND.selected(window):
         rows = {"combined_chats": navigation_shortcut_label(window, "conversations", t("combined_chats"))}
         if TELEGRAM_COMMAND.available(window):
             rows["telegram"] = TELEGRAM_COMMAND.help_label(window)
-    elif TELEGRAM_COMMAND.active(window):
+    elif TELEGRAM_COMMAND.selected(window):
         return {f"telegram:{name}": label
                 for name, label in window.telegram_panel.navigation_row_labels().items()}
     else:
@@ -115,17 +122,25 @@ def side_panels(mw):
 
 def hide_side_panels(mw, keep=None):
     """Hide every side panel but *keep*."""
-    previous = next((command for command in SERVICE_NAVIGATION_PANELS if command.active(mw)), None)
-    destination = next((command for command in SERVICE_NAVIGATION_PANELS
-                        if keep is not None and keep is getattr(mw, command.panel_name, None)), None)
+    to_service = keep is not None and any(
+        keep is getattr(mw, command.panel_name, None) for command in SERVICE_NAVIGATION_PANELS)
     for panel in side_panels(mw):
         if panel is not keep:
             panel.Hide()
             on_hide = getattr(panel, "on_hide", None)
             if on_hide is not None:
                 on_hide()
-    if previous is not None and destination is None:
-        refresh_navigation_labels(mw)
+    if not to_service:
+        restore_whatsapp_navigation(mw)
+
+
+def restore_whatsapp_navigation(mw):
+    """Give the navigation list WhatsApp's own rows back once the Telegram or
+    shared view is hidden. Asks the list what it shows, not the screen: the
+    view may already be hidden, or the whole window may be in the tray."""
+    navigation = getattr(mw, "navigation_panel", None)
+    if getattr(navigation, "shows_service_rows", False) is True:
+        navigation.rebuild_items()
 
 
 def refresh_navigation_labels(mw):

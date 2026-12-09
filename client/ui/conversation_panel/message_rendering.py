@@ -1259,7 +1259,7 @@ class MessageRenderingMixin:
                                    self.main_window.settings)))]
         is_forwarded = not self._is_system_event(msg) and self._is_message_forwarded(msg)
         if msg.get("pinInChat") and pin_marker:
-            pieces[0] = f"📌 {i18n.t('message_pinned')}, {pieces[0]}"
+            pieces[0] = f"{i18n.t('message_pinned')}, {pieces[0]}"
         # Settings > User interface > "Announce 'Starred' at the start of the
         # message" (default off): off keeps the word as a trailing clause
         # below, like "Edited". On moves it to the front, before the sender.
@@ -1350,6 +1350,9 @@ class MessageRenderingMixin:
             )
 
         line = " ".join(pieces)
+        if msg_id and msg_id == getattr(self, "_first_unread_msg_id", None):
+            count = max(1, self._first_unread_count)
+            line = f"{self._render_separator(count)}, {line}"
         is_selected = bool(msg_id) and msg_id in getattr(self, "selected_messages", ())
         position = self.main_window.settings.get("user_interface", {}).get(
             "selected_announcement_position", "end"

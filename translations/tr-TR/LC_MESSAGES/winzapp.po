@@ -10271,7 +10271,7 @@ msgctxt "message_data_status_label"
 msgid "Status"
 msgstr "Durum"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "message_pinned"
 msgid "Pinned"
@@ -22550,8 +22550,8 @@ msgstr "M&esaj alanı (varsayılan)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "Unread &message indicator or last message"
-msgstr "&Okunmamış mesaj göstergesi veya son mesaj"
+msgid "First unread &message or last message"
+msgstr "&Okunmamış ilk mesaj veya son mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22693,16 +22693,15 @@ msgstr "Kaldığınız yerden devam edin (son odaklanılan mesaj)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
-"Where you left off in the middle of the conversation; if you had reached the"
-" last message, the unread separator"
+"Where you left off in the middle of the conversation; from the end, go to "
+"the first unread message"
 msgstr ""
-"Sohbetin ortasında kaldığınız yer; son mesaja ulaştıysanız okunmamış "
-"ayırıcısı"
+"Sohbetin ortasında kaldığınız yer veya sona ulaştıysanız ilk okunmamış mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "Unread separator or last message"
-msgstr "Okunmamış ayırıcısı veya son mesaj"
+msgid "First unread message or last message"
+msgstr "İlk okunmamış mesaj veya son mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22751,12 +22750,9 @@ msgstr "Ek ekle&rken yazılan mesajı açıklama olarak koru"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_read_on_arrival_when_focused"
-msgid ""
-"Stop new messages in the open chat from &joining the unread separator; mark "
-"them as read on arrival"
+msgid "Mark new messages as read as soon as they &join the focused chat"
 msgstr ""
-"A&çık sohbette gelen yeni mesajları okunmamış mesajlar ayırıcısına ekleme; "
-"geldiklerinde okundu olarak işaretle"
+"A&çık sohbet odaktayken yeni mesajları gelir gelmez okundu olarak işaretle"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/reading_position_options.py
@@ -23102,16 +23098,14 @@ msgid "unread messages"
 msgstr "okunmamış mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 #, python-brace-format
 msgctxt "unread_sep_plural"
 msgid "{count} unread messages"
 msgstr "{count} okunmamış mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 msgctxt "unread_sep_singular"
 msgid "1 unread message"
 msgstr "1 okunmamış mesaj"

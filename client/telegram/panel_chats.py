@@ -162,8 +162,11 @@ class TelegramChatsMixin:
         if self._unread_row is None:
             self.main_window.output(self.i18n.t("no_unread_in_conv"), interrupt=True)
             return
-        focus_row(self.messages_list, self._unread_row, take_focus=True)
-        self.main_window.output(self._message_rows[self._unread_row].label, interrupt=True)
+        index = self._unread_row
+        already_focused = self.messages_list.HasFocus() and focused_index(self.messages_list) == index
+        self._focus_message_row(index)
+        if already_focused:
+            self.main_window.output(self._message_rows[index].label, interrupt=True)
 
     def _chat_label(self, chat):
         activity = self._activity_text(chat, include_topics=True)
@@ -290,17 +293,18 @@ class TelegramChatsMixin:
         self._membership_name_revision = getattr(self._service, "membership_name_revision", None)
         self._telegram_auto_language = self._telegram_auto_target(self._current_chat)
         if self._current_chat is None:
-            rows, separator = [], None
+            rows, first_unread = [], None
         else:
-            rows, separator = timeline_rows(self, self._current_chat, self._messages,
+            rows, first_unread = timeline_rows(self, self._current_chat, self._messages,
                                            self._unread_after, self._unread_hint)
             if typing_row_enabled(self.main_window.settings):
                 activity = self._activity_text(self._current_chat)
                 if activity:
                     rows.append(Row(("activity", self._current_chat.key), activity))
-        self._unread_row = separator
+        self._unread_row = first_unread
         self._set_message_rows(rows)
         self._update_message_actions()
+        self._view_focused_message(focused_index(self.messages_list))
         self._apply_telegram_auto_translation(self._current_chat)
 
     def _update_message_actions(self):
@@ -312,11 +316,23 @@ class TelegramChatsMixin:
                 or not self.messages_list.HasFocus() or not self.messages_list.IsShownOnScreen()):
             return
         message = self._message_at(index)
-        if message is not None and not message.is_outgoing:
-            target = message.key, message.message_id
+        if message is None:
+            return
+
+        last_id = self._current_chat.last_read_inbox_id
+        message_ids = [message.message_id] if not message.is_outgoing else []
+        # Consume hidden service notices up to the focused message. At the
+        # visible end, include any trailing notices from the current page.
+        at_end = not any(row.message is not None for row in self._message_rows[index + 1:])
+        hidden_ids = [item.message_id for item in self._messages
+                      if item.kind == "messagePinMessage" and not item.is_outgoing
+                      and last_id < item.message_id and (item.message_id <= message.message_id or at_end)]
+        message_ids.extend(hidden_ids)
+        if message_ids:
+            target = message.key, tuple(sorted(message_ids))
             if target != self._last_viewed_message:
                 self._last_viewed_message = target
-                self._service.view_messages(target[0], [target[1]])
+                self._service.view_messages(target[0], list(target[1]))
 
     def _on_message_focused(self, event):
         if self._changing_message_rows:

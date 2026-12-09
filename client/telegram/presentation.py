@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from core.chat_row_text import name_with_unread, unread_position
 from core.locale_format import preview_time_text
+from core.unread_types import unread_count_label
 from ui.conversation_panel.formatting import FormattingMixin
 from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 
@@ -149,7 +150,8 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     translate = getattr(panel, "_telegram_translated_body", None)
     if translate is not None:
         body = translate(chat, message, body)
-    parts = [row_lead(sender, replying, body, hide_sender)]
+    lead = row_lead(sender, replying, body, hide_sender)
+    parts = [f"{i18n.t('message_pinned')}, {lead}" if message.is_pinned else lead]
     if message.transcript and (message.key, message.message_id) in getattr(panel, "_inline_transcripts", ()):
         parts.append(i18n.t("transcription_inline_spoken").format(text=message.transcript))
     date = FormattingMixin._format_date(panel, message.date)
@@ -175,20 +177,23 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
 
 
 def timeline_rows(panel, chat, messages, unread_after, unread_hint):
+    visible = [message for message in messages if message.kind != "messagePinMessage"]
     by_id = {message.message_id: message for message in messages}
-    position = None
+    first = None
+    prefix = ""
     if unread_after is not None:
-        unread = [index for index, message in enumerate(messages)
+        unread = [index for index, message in enumerate(visible)
                   if not message.is_outgoing and message.message_id > unread_after]
         if unread:
-            position, count = unread[0], max(unread_hint, len(unread))
+            hidden_unread = sum(not message.is_outgoing and message.message_id > unread_after
+                                for message in messages if message.kind == "messagePinMessage")
+            first = unread[0]
+            prefix = unread_count_label(max(unread_hint - hidden_unread, len(unread)), panel.i18n.t)
     rows = []
-    for index, message in enumerate(messages):
-        if index == position:
-            i18n = panel.i18n
-            label = (i18n.t("unread_sep_singular") if count == 1 else
-                     i18n.t("unread_sep_plural").format(count=count))
-            rows.append(Row(("unread", chat.key), label))
+    for index, message in enumerate(visible):
         quote = by_id.get(message.reply_to_message_id)
-        rows.append(Row((message.key, message.message_id), message_label(panel, chat, message, quote), message))
-    return rows, position
+        label = message_label(panel, chat, message, quote)
+        if index == first:
+            label = f"{prefix}, {label}"
+        rows.append(Row((message.key, message.message_id), label, message))
+    return rows, first

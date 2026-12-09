@@ -72,15 +72,21 @@ def test_message_rows_use_existing_voice_reactions_and_delivery_labels():
     assert message_label(panel, chat, message).startswith("Wiadomość głosowa")
 
 
-def test_unread_separator_cannot_be_mistaken_for_a_real_message():
+def test_unread_label_and_pin_belong_to_real_messages():
     _, panel, chat = window_and_panel()
     previous = MessagePreview(chat.key, 9, "wcześniejsza", 0, False, "messageText", True)
-    unread = MessagePreview(chat.key, 11, "nowa", 0, False, "messageText", True)
-    rows, separator = timeline_rows(panel, chat, [previous, unread], 9, 1)
-    assert separator == 1
-    assert rows[1].label == "Nieprzeczytana wiadomość"
-    assert rows[1].message is None
-    assert rows[-1].message is unread
+    notice = MessagePreview(chat.key, 10, "", 0, False, "messagePinMessage", False)
+    unread = MessagePreview(chat.key, 11, "nowa", 0, False, "messageText", True, is_pinned=True)
+    rows, first = timeline_rows(panel, chat, [previous, notice, unread], 9, 2)
+    assert first == 1
+    assert len(rows) == 2
+    assert rows[0].message is previous and rows[1].message is unread
+    assert rows[1].key == (chat.key, unread.message_id)
+    assert rows[1].label.startswith("Nieprzeczytana wiadomość, message_pinned, ")
+    assert rows[1].label.endswith("nowa")
+    unpinned, _ = timeline_rows(panel, chat, [previous, notice, replace(unread, is_pinned=False)], None, 0)
+    assert "message_pinned" not in unpinned[1].label
+    assert unpinned[1].key == rows[1].key
 
 
 def test_global_navigation_routes_to_visible_telegram_and_leaves_whatsapp_fallback():
@@ -151,16 +157,46 @@ def test_open_detail_keeps_the_chats_control_visible():
     calls.Show.assert_called_once_with(False)
 
 
-def test_alt_three_focuses_and_reads_the_separator_without_opening_a_message():
+def test_alt_three_focuses_the_first_unread_message_and_repeats_only_at_the_target():
     window, panel, _ = window_and_panel()
     panel._require_open_chat = lambda: True
     panel._history_ready = True
     panel._history_loading = panel._history_dirty = False
     panel._unread_row = 1
-    panel._message_rows = [Row(1, "stara"), Row(2, "Nieprzeczytana wiadomość"), Row(3, "nowa")]
+    panel._message_rows = [Row(1, "stara"), Row(2, "Nieprzeczytana wiadomość, nowa")]
     panel.messages_list = Mock()
+    panel.messages_list.HasFocus.return_value = True
     panel.messages_list.GetFocusedItem.return_value = panel.messages_list.GetFirstSelected.return_value = 0
-    panel.messages_list.GetItemCount.return_value = 3
+    panel.messages_list.GetItemCount.return_value = 2
+    panel._focus_message_row = Mock()
     TelegramChatsMixin._focus_unread_messages(panel)
-    panel.messages_list.Focus.assert_called_once_with(1)
-    window.output.assert_called_once_with("Nieprzeczytana wiadomość", interrupt=True)
+    panel._focus_message_row.assert_called_once_with(1)
+    window.output.assert_not_called()
+    panel.messages_list.GetFocusedItem.return_value = 1
+    TelegramChatsMixin._focus_unread_messages(panel)
+    window.output.assert_called_once_with("Nieprzeczytana wiadomość, nowa", interrupt=True)
+
+
+def test_pin_notice_can_be_read_without_a_focusable_placeholder_row(monkeypatch):
+    from telegram import panel_message_view
+
+    window, panel, chat = window_and_panel()
+    pinned = MessagePreview(chat.key, 8, "tekst przypięcia", 0, False, "messageText", True, is_pinned=True)
+    notice = MessagePreview(chat.key, 10, "", 0, False, "messagePinMessage", False)
+    panel._current_chat = chat
+    panel._changing_message_rows = False
+    panel.messages_list = SimpleNamespace(HasFocus=lambda: True, IsShownOnScreen=lambda: True)
+    panel._last_viewed_message = None
+    panel._service = Mock()
+    panel._messages = [pinned, notice]
+    panel._message_rows, _ = timeline_rows(panel, chat, panel._messages, None, 0)
+    panel._message_at = lambda index: panel._message_rows[index].message
+    TelegramChatsMixin._view_focused_message(panel, 0)
+    panel._service.view_messages.assert_called_once_with(chat.key, [8, 10])
+
+    panel._selected_message = lambda: panel._message_rows[0].message
+    panel._properties_for = lambda selected: {}
+    viewer = Mock()
+    monkeypatch.setattr(panel_message_view, "show_message_text", viewer)
+    panel_message_view.TelegramMessageViewMixin._show_telegram_text(panel)
+    viewer.assert_called_once_with(window, pinned.text, allow_copy=True)

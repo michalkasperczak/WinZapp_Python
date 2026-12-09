@@ -9721,7 +9721,7 @@ msgctxt "message_data_status_label"
 msgid "Status"
 msgstr ""
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "message_pinned"
 msgid "Pinned"
@@ -21225,7 +21225,7 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "Unread &message indicator or last message"
+msgid "First unread &message or last message"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -21356,13 +21356,13 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
-"Where you left off in the middle of the conversation; if you had reached the"
-" last message, the unread separator"
+"Where you left off in the middle of the conversation; from the end, go to "
+"the first unread message"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "Unread separator or last message"
+msgid "First unread message or last message"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -21410,9 +21410,7 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_read_on_arrival_when_focused"
-msgid ""
-"Stop new messages in the open chat from &joining the unread separator; mark "
-"them as read on arrival"
+msgid "Mark new messages as read as soon as they &join the focused chat"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -21749,16 +21747,14 @@ msgid "unread messages"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 #, python-brace-format
 msgctxt "unread_sep_plural"
 msgid "{count} unread messages"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 msgctxt "unread_sep_singular"
 msgid "1 unread message"
 msgstr ""

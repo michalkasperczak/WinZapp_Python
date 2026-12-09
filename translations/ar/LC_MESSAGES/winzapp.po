@@ -10160,7 +10160,7 @@ msgctxt "message_data_status_label"
 msgid "Status"
 msgstr "الحالة"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "message_pinned"
 msgid "Pinned"
@@ -22292,8 +22292,8 @@ msgstr "&حقل الرسالة (الافتراضي)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "Unread &message indicator or last message"
-msgstr "مؤشر الرسالة غير المقروءة أو آخر رسال&ة"
+msgid "First unread &message or last message"
+msgstr "أول رسالة غير مقروءة أو آخر رسال&ة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22434,16 +22434,15 @@ msgstr "المتابعة من حيث توقفت (آخر رسالة تم التر
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
-"Where you left off in the middle of the conversation; if you had reached the"
-" last message, the unread separator"
+"Where you left off in the middle of the conversation; from the end, go to "
+"the first unread message"
 msgstr ""
-"حيث توقفت في منتصف المحادثة؛ وإن كنت قد وصلت إلى آخر رسالة، ففاصل الرسائل "
-"غير المقروءة"
+"موضع التوقف في منتصف الدردشة، أو أول رسالة غير مقروءة بعد الوصول إلى النهاية"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "Unread separator or last message"
-msgstr "فاصل الرسائل غير المقروءة أو آخر رسالة"
+msgid "First unread message or last message"
+msgstr "أول رسالة غير مقروءة أو آخر رسالة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22490,12 +22489,10 @@ msgstr "الإبقاء &على النص المكتوب كتوضيح عند ال�
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_read_on_arrival_when_focused"
-msgid ""
-"Stop new messages in the open chat from &joining the unread separator; mark "
-"them as read on arrival"
+msgid "Mark new messages as read as soon as they &join the focused chat"
 msgstr ""
-"عدم إ&ضافة الرسائل الجديدة في المحادثة المفتوحة إلى فاصل الرسائل غير "
-"المقروءة، ووضع علامة مقروءة عليها عند وصولها"
+"&ضع علامة مقروءة على الرسائل الجديدة فور وصولها عندما تكون الدردشة المفتوحة "
+"نشطة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/reading_position_options.py
@@ -22834,16 +22831,14 @@ msgid "unread messages"
 msgstr "رسائل غير مقروءة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 #, python-brace-format
 msgctxt "unread_sep_plural"
 msgid "{count} unread messages"
 msgstr "{count} رسائل غير مقروءة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 msgctxt "unread_sep_singular"
 msgid "1 unread message"
 msgstr "رسالة غير مقروءة واحدة"

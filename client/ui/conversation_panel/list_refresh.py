@@ -490,7 +490,8 @@ class ListRefreshMixin:
         )
         self.messages_list.Freeze()
         try:
-            # Manage unread separator — never for our OWN messages. This
+            self._clear_empty_placeholder()
+            # Mark the first unread message — never for our OWN messages. This
             # branch also runs for the WebSocket echo of a message we just
             # sent (when it isn't matched to its optimistic pending row by
             # main.py's by-type matching, e.g. sent from another linked
@@ -505,8 +506,7 @@ class ListRefreshMixin:
                     and not self._is_read_on_arrival()):
                 self._update_unread_separator_for_incoming(msg)
 
-            # Append the real message (focus must NOT move)
-            self._clear_empty_placeholder()
+            # Append the message without moving focus.
             # The local pagination offset reads _all_sorted_messages. Keep its
             # tail in step too, or scrolling up can hit an already-loaded DB
             # page and ask the server before local history is exhausted.
@@ -1267,10 +1267,7 @@ class ListRefreshMixin:
                 m for m in messages_sorted if self._is_displayable_message(m)
             ]
 
-            # Insert unread separator before the first unread message, either
-            # derived from the snapshot taken before mark_conversation_as_read()
-            # zeros the dict, or restored from the state the live path left
-            # behind (see _place_unread_separator_for_rebuild()).
+            # Locate the unread message for initial focus and its row label.
             displayable = self._place_unread_separator_for_rebuild(displayable)
 
             # ── Pagination: show only last N messages ────────────────────────────

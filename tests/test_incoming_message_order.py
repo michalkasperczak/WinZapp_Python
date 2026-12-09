@@ -85,7 +85,8 @@ def test_unread_separator_insertion_does_not_break_pagination_alignment():
     incoming = _msg("new", ts=1_800_000_001)
     panel._records.append(incoming)
     panel.on_incoming_message("g@g.us", incoming)
-    assert panel._sorted_messages[-2]["_type"] == "unread_separator"
+    assert panel._sorted_messages[panel._unread_sep_idx] is incoming
+    assert len(panel._sorted_messages) == 2
     assert panel._all_sorted_messages[-1] is incoming
     assert len(panel._all_sorted_messages) == 2
 

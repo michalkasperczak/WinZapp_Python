@@ -358,8 +358,17 @@ class TestPinnedNavigation:
     def test_history_has_a_readable_pin_label_in_both_list_modes(self, mode):
         panel = RenderStub()
         panel._message_list_mode = mode
-        panel.main_window.i18n._STRINGS = {**panel.main_window.i18n._STRINGS, "message_pinned": "Fixada"}
-        assert panel._render_message_line(message("old")).startswith("📌 Fixada, Fulano:")
+        panel.main_window.i18n._STRINGS = {
+            **panel.main_window.i18n._STRINGS, "message_pinned": "Fixada", "status_starred": "Com estrela",
+        }
+        panel._first_unread_msg_id = "old"
+        panel._first_unread_count = 2
+        panel._render_separator = lambda count: f"{count} mensagens não lidas"
+        row = dict(message("old"), starred=True)
+        label = panel._render_message_line(row)
+        assert label.startswith("2 mensagens não lidas, Fixada, Fulano:")
+        assert "Com estrela" in label
+        assert panel._render_message_line(message("other")).startswith("Fixada, Fulano:")
 
 
 class TestPinnedApi:

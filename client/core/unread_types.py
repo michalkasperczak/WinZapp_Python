@@ -82,6 +82,12 @@ def counted_on_arrival(msg) -> bool:
     return bool(kind) and kind not in NOT_COUNTED_ON_ARRIVAL
 
 
+def unread_count_label(count, translate):
+    if count == 1:
+        return translate("unread_sep_singular")
+    return translate("unread_sep_plural").format(count=count)
+
+
 def first_unread_index(displayable, unread_count: int) -> int:
     """Index of the first unread message in *displayable* (oldest first), as
     WhatsApp Web's divider finds it: the *unread_count*-th message from the

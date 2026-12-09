@@ -7,8 +7,8 @@ empty conversation used to arrive *below* a placeholder still claiming the
 conversation was empty — a row a screen reader then reads out on the way past.
 
 _clear_empty_placeholder() drops it, and every append path calls it first.
-Because it is a sentinel, removing it also shifts the unread separator's row
-index, which is why the recompute is part of the same operation.
+Because it is a sentinel, removing it can shift the first unread message.
+The recompute keeps Alt+3 pointing at that message.
 
 ConversationsPanel is a wx.Panel and cannot be instantiated without a running
 wx.App, so the methods under test run against a stub — same approach as
@@ -36,20 +36,17 @@ class _Stub:
     _recompute_unread_sep_idx = ConversationsPanel._recompute_unread_sep_idx
     _is_separator = ConversationsPanel._is_separator
 
-    def __init__(self, sorted_messages, items=None, sep_idx=-1):
+    def __init__(self, sorted_messages, items=None, sep_idx=-1, unread_id=None):
         self._sorted_messages = sorted_messages
         self.messages_list = _FakeMessagesList(
             items if items is not None else [str(m) for m in sorted_messages]
         )
         self._unread_sep_idx = sep_idx
+        self._first_unread_msg_id = unread_id
 
 
 def _placeholder():
     return {"_type": "empty_placeholder"}
-
-
-def _sep(count=2):
-    return {"_type": "unread_separator", "count": count}
 
 
 def _msg(msg_id):
@@ -98,22 +95,22 @@ class TestPlaceholderRemoval:
         assert len(panel._sorted_messages) == 1
 
 
-class TestSeparatorIndexFollows:
-    def test_the_unread_separator_index_is_recomputed(self):
-        """Deleting row 0 shifts every row above the separator down by one —
+class TestUnreadPositionFollows:
+    def test_the_first_unread_message_index_is_recomputed(self):
+        """Deleting the placeholder shifts the first unread message by one —
         a stale index would leave Alt+3 pointing at the wrong row."""
         panel = _Stub(
-            [_placeholder(), _sep(), _msg("A")],
-            items=["sem mensagens", "__sep__", "A"],
-            sep_idx=1,
+            [_placeholder(), _msg("A")],
+            items=["sem mensagens", "1 não lida, A"],
+            sep_idx=1, unread_id="A",
         )
 
         panel._clear_empty_placeholder()
 
         assert panel._unread_sep_idx == 0
-        assert panel.messages_list.items == ["__sep__", "A"]
+        assert panel.messages_list.items == ["1 não lida, A"]
 
-    def test_no_separator_leaves_the_index_at_minus_one(self):
+    def test_no_unread_message_leaves_the_index_at_minus_one(self):
         panel = _Stub([_placeholder(), _msg("A")], items=["sem mensagens", "A"], sep_idx=-1)
 
         panel._clear_empty_placeholder()

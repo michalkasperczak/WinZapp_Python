@@ -62,20 +62,13 @@ class SummaryActionsMixin:
             return []
         messages = getattr(self, "_sorted_messages", None) or []
         index = getattr(self, "_unread_sep_idx", -1)
+        anchor = getattr(self, "_first_unread_msg_id", None)
         if 0 <= index < len(messages) and self._is_separator(messages[index]):
             start = index + 1
         else:
-            # No separator row at the recorded index (mid-rebuild): fall back
-            # to the anchor id. The anchor may be the first loaded row, whose
-            # valid start index 0 must not be taken for a missing separator.
-            start = None
-            anchor = getattr(self, "_first_unread_msg_id", None)
-            if anchor:
-                for idx, msg in enumerate(messages):
-                    if (isinstance(msg, dict) and not self._is_separator(msg)
-                            and (msg.get("key") or {}).get("id") == anchor):
-                        start = idx
-                        break
+            # The anchor id also works while a rebuild is relocating the row.
+            start = next((idx for idx, msg in enumerate(messages)
+                          if anchor and isinstance(msg, dict) and (msg.get("key") or {}).get("id") == anchor), None)
             if start is None:
                 return []
         return [row for row in messages[start:]

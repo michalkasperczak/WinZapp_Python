@@ -10344,7 +10344,7 @@ msgctxt "message_data_status_label"
 msgid "Status"
 msgstr "Stare"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "message_pinned"
 msgid "Pinned"
@@ -22799,8 +22799,8 @@ msgstr "Câmp &de mesaj (implicit)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "Unread &message indicator or last message"
-msgstr "&Indicator de mesaj necitit sau ultimul mesaj"
+msgid "First unread &message or last message"
+msgstr "Pr&imul mesaj necitit sau ultimul mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22945,16 +22945,16 @@ msgstr "Continuă de unde ai rămas (ultimul mesaj focalizat)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
-"Where you left off in the middle of the conversation; if you had reached the"
-" last message, the unread separator"
+"Where you left off in the middle of the conversation; from the end, go to "
+"the first unread message"
 msgstr ""
-"Unde ai rămas la mijlocul conversației; dacă ajunseseși la ultimul mesaj, "
-"separatorul de necitite"
+"Locul unde ai rămas la mijlocul conversației sau, dacă ai ajuns la final, "
+"primul mesaj necitit"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "Unread separator or last message"
-msgstr "Separatorul de necitite sau ultimul mesaj"
+msgid "First unread message or last message"
+msgstr "Primul mesaj necitit sau ultimul mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23005,12 +23005,10 @@ msgstr "&Păstrați mesajul tastat ca legendă la atașare"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_read_on_arrival_when_focused"
-msgid ""
-"Stop new messages in the open chat from &joining the unread separator; mark "
-"them as read on arrival"
+msgid "Mark new messages as read as soon as they &join the focused chat"
 msgstr ""
-"Nu adău&ga mesajele noi din conversația deschisă la separatorul de mesaje "
-"necitite; marchează-le ca citite la sosire"
+"Marcheaz&ă mesajele noi ca citite imediat ce sosesc dacă conversația "
+"deschisă este activă"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/reading_position_options.py
@@ -23365,16 +23363,14 @@ msgid "unread messages"
 msgstr "mesaje necitite"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 #, python-brace-format
 msgctxt "unread_sep_plural"
 msgid "{count} unread messages"
 msgstr "{count} mesaje necitite"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/core/notification_manager.py client/telegram/presentation.py
-#: client/ui/conversation_panel/unread_separator.py
+#: client/core/notification_manager.py
 msgctxt "unread_sep_singular"
 msgid "1 unread message"
 msgstr "1 mesaj necitit"

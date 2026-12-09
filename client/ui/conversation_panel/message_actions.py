@@ -694,11 +694,18 @@ class MessageActionsMixin:
         # deleted above the separator — and _load_more_messages()/
         # _load_older_messages() could re-introduce a just-deleted message
         # from the still-stale _all_sorted_messages on the next scroll-to-top.
+        unread_changed = (self._unread_sep_idx >= 0 and bool(getattr(self, "_first_unread_msg_id", None))
+                          and self._update_unread_before_deleting(indices))
         for idx in reversed(indices):
             self._sorted_messages.pop(idx)
             self.messages_list.DeleteItem(idx)
             if self._unread_sep_idx >= 0 and idx < self._unread_sep_idx:
                 self._unread_sep_idx -= 1
+        if unread_changed:
+            self._recompute_unread_sep_idx()
+            index = self._unread_sep_idx
+            if index >= 0:
+                self.messages_list.SetItemText(index, self._render_message_line(self._sorted_messages[index]))
         for i in range(len(self._all_sorted_messages) - 1, -1, -1):
             m = self._all_sorted_messages[i]
             if isinstance(m, dict) and m.get("key", {}).get("id") in msg_ids:

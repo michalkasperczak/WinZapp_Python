@@ -66,6 +66,9 @@ class Menu:
         self.labels.append(label)
         return label
 
+    def Bind(self, event_type, handler, item):
+        self.binding = event_type, handler, item
+
 
 class Store:
     def __init__(self, saved=("gemini",)):

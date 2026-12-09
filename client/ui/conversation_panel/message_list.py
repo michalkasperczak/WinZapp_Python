@@ -1140,7 +1140,7 @@ class MessageListMixin:
             self.messages_list.EnsureVisible(last)
             self.messages_list.SetFocus()
 
-    # ── Alt+3: jump to unread separator ────────────────────────────────────
+    # ── Alt+3: jump to the first unread message ────────────────────────────
 
     def _on_accel_jump_unread(self, event):
         i18n = self.main_window.i18n
@@ -1149,14 +1149,17 @@ class MessageListMixin:
         if self._unread_sep_idx < 0 or self._unread_sep_idx >= self.messages_list.GetItemCount():
             self.main_window.output(i18n.t("no_unread_in_conv"), interrupt=True)
             return
-        self.messages_list.Focus(self._unread_sep_idx)
-        self.messages_list.Select(self._unread_sep_idx, True)
-        self.messages_list.EnsureVisible(self._unread_sep_idx)
-        self.messages_list.SetFocus()
-        self.main_window.output(
-            self.messages_list.GetItemText(self._unread_sep_idx),
-            interrupt=True,
-        )
+        index = self._unread_sep_idx
+        already_focused = self.messages_list.HasFocus() and self.messages_list.GetFocusedItem() == index
+        if self.messages_list.GetFocusedItem() != index:
+            self.messages_list.Focus(index)
+        if self.messages_list.GetFirstSelected() != index:
+            self.messages_list.Select(index, True)
+        self.messages_list.EnsureVisible(index)
+        if not self.messages_list.HasFocus():
+            self.messages_list.SetFocus()
+        if already_focused:
+            self.main_window.output(self.messages_list.GetItemText(index), interrupt=True)
         # mark_conversation_as_read is triggered by _on_message_focused which
         # fires when Focus() is called above — no need to call it here again.
 

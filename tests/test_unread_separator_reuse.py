@@ -72,7 +72,6 @@ class _Stub:
     _update_unread_separator_for_incoming = (
         ConversationsPanel._update_unread_separator_for_incoming
     )
-    _anchor_below_unread_separator = ConversationsPanel._anchor_below_unread_separator
 
     def __init__(self):
         self.main_window = _FakeMainWindow()
@@ -89,15 +88,17 @@ class _Stub:
         self._reaction_map = {}
         self._render_separator = lambda count: f"__sep__{count}"
         self._render_message_line = (
-            lambda msg, *a, **kw: self._render_separator(msg.get("count", 1))
-            if self._is_separator(msg)
+            lambda msg, *a, **kw: f"{self._first_unread_count} unread, {msg['key']['id']}"
+            if msg["key"]["id"] == self._first_unread_msg_id
             else msg["key"]["id"]
         )
 
 
 def _sep(stub):
     assert stub._unread_sep_idx >= 0
-    return stub._sorted_messages[stub._unread_sep_idx]
+    row = stub._sorted_messages[stub._unread_sep_idx]
+    assert row["key"]["id"] == stub._first_unread_msg_id
+    return {"count": stub._first_unread_count}
 
 
 class TestSeparatorNotReusedAfterBeingRead:
@@ -127,7 +128,7 @@ class TestSeparatorNotReusedAfterBeingRead:
         sep = _sep(stub)
         assert sep["count"] == 1, "must reset to 1, not accumulate to 2"
         # The old separator row is gone; only the new one remains in the list.
-        assert sum(1 for m in stub._sorted_messages if stub._is_separator(m)) == 1
+        assert not any(stub._is_separator(m) for m in stub._sorted_messages)
 
     def test_marking_read_re_arms_for_the_very_next_message_too(self):
         """The re-arm (_unread_sep_marked_read reset to False) happens inside
@@ -261,5 +262,5 @@ class TestSystemEventsThroughTheRealPath:
         # Consequência aceita e documentada em _counts_toward_unread_separator():
         # o separador diz 1 com DUAS linhas abaixo dele, porque a segunda é um
         # evento de sistema que o badge do preview também não contou.
-        assert stub._sorted_messages[stub._unread_sep_idx + 1:][0]["key"]["id"] == "m1"
-        assert len(stub._sorted_messages) - stub._unread_sep_idx - 1 == 2
+        assert stub._sorted_messages[stub._unread_sep_idx:][0]["key"]["id"] == "m1"
+        assert len(stub._sorted_messages) - stub._unread_sep_idx == 2

@@ -21,7 +21,7 @@ KEY = ChatKey("telegram", "test", 500)
 
 
 def bot_chat():
-    return ChatPreview(KEY, "DeezLoad", "", 0, 0, True, "chatTypePrivate", is_bot=True)
+    return ChatPreview(KEY, "Example", "", 0, 0, True, "chatTypePrivate", is_bot=True)
 
 
 def done(value):
@@ -72,7 +72,7 @@ def test_choosing_a_search_or_an_unsupported_button(monkeypatch):
 
 
 def test_a_search_button_writes_the_bot_and_the_query_in_the_field():
-    bot = Profile("DeezLoad", 5, username="DeezLoadBot")
+    bot = Profile("Example", 5, username="ExampleBot")
     raw = {"id": 10, "chat_id": 500, "sender_id": {"@type": "messageSenderUser", "user_id": 7},
            "via_bot_user_id": 5, "content": {"@type": "messageText", "text": {"text": "Search options"}}}
     message = message_from_td(raw, "test")
@@ -81,16 +81,16 @@ def test_a_search_button_writes_the_bot_and_the_query_in_the_field():
                             _paste_open_chat_text=Mock(return_value=True), i18n=SimpleNamespace(t=lambda k: k + " {bot}"),
                             main_window=SimpleNamespace(output=Mock()))
     TelegramInlineBotsMixin._start_inline_query(panel, message, ".s ")
-    panel._paste_open_chat_text.assert_called_once_with(KEY, "@DeezLoadBot .s ", overwrite=True)
-    assert panel._inline_bot_ids == {"deezloadbot": 5}
-    panel.main_window.output.assert_called_once_with("telegram_inline_query_ready @DeezLoadBot", interrupt=False)
+    panel._paste_open_chat_text.assert_called_once_with(KEY, "@ExampleBot .s ", overwrite=True)
+    assert panel._inline_bot_ids == {"examplebot": 5}
+    panel.main_window.output.assert_called_once_with("telegram_inline_query_ready @ExampleBot", interrupt=False)
 
 
 @pytest.mark.parametrize("text,query", [
-    ("@DeezLoadBot example song", ("DeezLoadBot", "example song")),
+    ("@ExampleBot example song", ("ExampleBot", "example song")),
     ("@gif ", ("gif", "")),
-    ("@DeezLoadBot", None),
-    ("hello @DeezLoadBot x", None),
+    ("@ExampleBot", None),
+    ("hello @ExampleBot x", None),
 ])
 def test_inline_query_is_a_bot_name_and_a_space_at_the_start(text, query):
     assert inline_query(text) == query
@@ -174,7 +174,7 @@ def test_bot_results_appear_below_the_field_and_enter_sends_one(inline_panel):
     service.chat_action.return_value = done({"inline_query_id": "77", "results": [
         {"@type": "inlineQueryResultAudio", "id": "a1", "audio": {"title": "Believer", "performer": "Example Artist"}},
         {"@type": "inlineQueryResultPhoto", "id": "p1", "photo": {}}]})
-    panel.search("@DeezLoadBot imagine")
+    panel.search("@ExampleBot example")
     service.chat_action.assert_called_once_with(KEY, "getInlineQueryResults", bot_user_id=5, query="imagine",
                                                 offset="")
     assert panel._inline_bot_list.GetStrings() == ["Example Song, Example Artist", "Photo 2"]
@@ -212,18 +212,18 @@ def test_names_that_are_no_bot_are_looked_up_once(inline_panel):
     assert service.request.call_count == 1 and panel._inline_bot_ids == {"all": None}
     # A network failure is no answer, so the name is looked up again.
     service.request.return_value = failure()
-    panel.search("@DeezLoadBot x")
-    panel.search("@DeezLoadBot xy")
-    assert service.request.call_count == 3 and "deezloadbot" not in panel._inline_bot_ids
+    panel.search("@ExampleBot x")
+    panel.search("@ExampleBot xy")
+    assert service.request.call_count == 3 and "examplebot" not in panel._inline_bot_ids
 
 
 def test_results_for_an_older_text_are_dropped(inline_panel):
     panel, service = inline_panel
-    panel._inline_bot_ids["deezloadbot"] = 5
+    panel._inline_bot_ids["examplebot"] = 5
     pending = Future()
     service.chat_action.return_value = pending
-    panel.search("@DeezLoadBot imagine")
-    panel.composer.ChangeValue("@DeezLoadBot example song")
+    panel.search("@ExampleBot example")
+    panel.composer.ChangeValue("@ExampleBot example song")
     pending.set_result({"inline_query_id": "1", "results": [{"@type": "inlineQueryResultArticle", "id": "a",
                                                             "title": "Old"}]})
     assert not panel._inline_bot_list.IsShown()
@@ -232,34 +232,34 @@ def test_results_for_an_older_text_are_dropped(inline_panel):
 
 def test_a_failed_or_empty_search_is_announced_but_not_the_buttons_own_text(inline_panel):
     panel, service = inline_panel
-    panel._inline_bot_ids["deezloadbot"] = 5
+    panel._inline_bot_ids["examplebot"] = 5
     service.chat_action.return_value = failure(502)
-    panel.search("@DeezLoadBot imagine")
+    panel.search("@ExampleBot example")
     panel.main_window.output.assert_called_once_with("telegram_inline_bot_failed", interrupt=False)
     panel.main_window.output.reset_mock()
     service.chat_action.return_value = done({"inline_query_id": "1", "results": []})
-    panel._inline_bot_preset = "@DeezLoadBot .s "
-    panel.search("@DeezLoadBot .s ")
+    panel._inline_bot_preset = "@ExampleBot .s "
+    panel.search("@ExampleBot .s ")
     panel.main_window.output.assert_not_called()
-    panel.search("@DeezLoadBot .s zzz")
+    panel.search("@ExampleBot .s zzz")
     panel.main_window.output.assert_called_once_with("telegram_inline_no_results", interrupt=False)
     # Nor does a button's own text that the bot never answers.
     panel.main_window.output.reset_mock()
     service.chat_action.return_value = failure(502)
-    panel.search("@DeezLoadBot .s ")
+    panel.search("@ExampleBot .s ")
     panel.main_window.output.assert_not_called()
 
 
 def test_results_of_a_new_bot_button_are_announced_again(inline_panel):
     panel, service = inline_panel
-    panel._inline_bot_ids["deezloadbot"] = 5
+    panel._inline_bot_ids["examplebot"] = 5
     service.chat_action.return_value = done({"inline_query_id": "1", "results": [
         {"@type": "inlineQueryResultArticle", "id": "a", "title": "One"}]})
-    panel.search("@DeezLoadBot lustmord")
-    panel.search("@DeezLoadBot lustmord prime")
+    panel.search("@ExampleBot example artist")
+    panel.search("@ExampleBot example artist song")
     assert panel.main_window.output.call_count == 1
-    panel._inline_bot_preset = "@DeezLoadBot .alb lustmord"
-    panel.search("@DeezLoadBot .alb lustmord")
+    panel._inline_bot_preset = "@ExampleBot .alb example artist"
+    panel.search("@ExampleBot .alb example artist")
     assert panel.main_window.output.call_count == 2
     assert panel._inline_bot_list.GetAccessible().GetName(0) == (wx.ACC_OK, "telegram_inline_results_label")
 
@@ -294,10 +294,10 @@ def test_the_results_list_selects_its_first_result_when_tabbed_to(inline_panel):
 
 
 def results_shown(panel, service):
-    panel._inline_bot_ids["deezloadbot"] = 5
+    panel._inline_bot_ids["examplebot"] = 5
     service.chat_action.return_value = done({"inline_query_id": "77", "results": [
         {"@type": "inlineQueryResultArticle", "id": "a1", "title": "One"}]})
-    panel.search("@DeezLoadBot one")
+    panel.search("@ExampleBot one")
     assert panel._show_inline_results()
 
 
@@ -308,7 +308,7 @@ def test_a_result_is_not_sent_into_another_chat_text_or_during_a_send(inline_pan
     if change == "chat":
         panel._current_chat = ChatPreview(ChatKey("telegram", "test", 501), "Other", "", 0, 0, True, "chatTypePrivate")
     elif change == "text":
-        panel.composer.ChangeValue("@DeezLoadBot one more")
+        panel.composer.ChangeValue("@ExampleBot one more")
     else:
         panel._sending = True
     panel._pick_inline_result()
@@ -335,10 +335,10 @@ def test_closing_the_chat_closes_the_results():
     panel._dismiss_inline_bot.assert_called_once_with()
 
 
-@pytest.mark.parametrize("text,typing", [("@DeezLoadBot imagine", False), ("hello", True)])
+@pytest.mark.parametrize("text,typing", [("@ExampleBot example", False), ("hello", True)])
 def test_a_bot_search_is_not_sent_as_typing(inline_panel, text, typing):
     panel, _ = inline_panel
-    panel._inline_bot_ids["deezloadbot"] = 5
+    panel._inline_bot_ids["examplebot"] = 5
     panel._update_telegram_mentions = Mock()
     panel._voice_pending = lambda: False
     panel._send_activity = Mock()
@@ -353,12 +353,12 @@ def test_a_bot_search_is_not_sent_as_typing(inline_panel, text, typing):
 def test_a_search_button_replaces_the_field_and_a_paste_adds_to_it(overwrite):
     composer = Mock(IsShownOnScreen=lambda: True, IsEnabled=lambda: True, IsEditable=lambda: True)
     panel = SimpleNamespace(_current_chat=bot_chat(), composer=composer)
-    assert TelegramChatsMixin._paste_open_chat_text(panel, KEY, "@DeezLoadBot .s ", overwrite=overwrite)
+    assert TelegramChatsMixin._paste_open_chat_text(panel, KEY, "@ExampleBot .s ", overwrite=overwrite)
     composer.SetFocus.assert_called_once_with()
     if overwrite:
-        composer.SetValue.assert_called_once_with("@DeezLoadBot .s ")
+        composer.SetValue.assert_called_once_with("@ExampleBot .s ")
         composer.SetInsertionPointEnd.assert_called_once_with()
         composer.WriteText.assert_not_called()
     else:
-        composer.WriteText.assert_called_once_with("@DeezLoadBot .s ")
+        composer.WriteText.assert_called_once_with("@ExampleBot .s ")
         composer.SetValue.assert_not_called()

@@ -24,7 +24,7 @@ class ListPanel(TelegramBotButtonsMixin):
         self.main_window = SimpleNamespace(output=Mock())
         self.messages_pane = parent
         self.messages_list = wx.ListBox(parent)
-        self._current_chat = ChatPreview(KEY, "DeezLoad", "", 0, 0, True, "chatTypePrivate", is_bot=True)
+        self._current_chat = ChatPreview(KEY, "Example", "", 0, 0, True, "chatTypePrivate", is_bot=True)
         self._service = Mock()
         self._after_operation = Mock()
         self._on_bot_button_answer = Mock()

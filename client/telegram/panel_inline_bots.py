@@ -12,7 +12,7 @@ import re
 
 import wx
 
-from .panel_bot_buttons import ListName
+from ui.accessible import AccessibleName
 
 # One line only, so that Down Arrow keeps moving through a longer message.
 _INLINE_QUERY = re.compile(r"@([A-Za-z][A-Za-z0-9_]{2,31}) (.*)")
@@ -71,7 +71,7 @@ class TelegramInlineBotsMixin:
         label = self.i18n.t("telegram_inline_results_label")
         self._inline_bot_list = wx.ListBox(parent, name=label)
         self._inline_bot_list.SetMinSize((-1, 84))
-        self._inline_bot_accessible = ListName(label)
+        self._inline_bot_accessible = AccessibleName(label)
         self._inline_bot_list.SetAccessible(self._inline_bot_accessible)
         self._inline_bot_list.Bind(wx.EVT_LISTBOX_DCLICK, self._pick_inline_result)
         self._inline_bot_list.Bind(wx.EVT_SET_FOCUS, self._focus_inline_results)
@@ -192,8 +192,8 @@ class TelegramInlineBotsMixin:
             labels, ids = [], []
             for entry in result.get("results") or ():
                 result_id = entry.get("id")
-                word = _KIND_WORDS.get(entry.get("@type"))
-                label = inline_result_label(entry) or (f"{self.i18n.t(word)} {len(ids) + 1}" if word else "")
+                word = self.i18n.t(_KIND_WORDS[kind]) if (kind := entry.get("@type")) in _KIND_WORDS else ""
+                label = inline_result_label(entry) or (f"{word[:1].upper()}{word[1:]} {len(ids) + 1}" if word else "")
                 if label and isinstance(result_id, str) and result_id:
                     labels.append(label)
                     ids.append(result_id)
@@ -211,7 +211,9 @@ class TelegramInlineBotsMixin:
                                         interrupt=False)
 
         def failed():
-            self.main_window.output(self.i18n.t("telegram_inline_bot_failed"), interrupt=False)
+            # A bot often never answers a button's own text either; that is no news.
+            if context[1] != self._inline_bot_preset:
+                self.main_window.output(self.i18n.t("telegram_inline_bot_failed"), interrupt=False)
 
         self._after_operation(request, display, failed=None, fallback=failed, valid=lambda: (
             self._inline_bot_marker is marker and self._inline_bot_context() == context))
@@ -232,11 +234,13 @@ class TelegramInlineBotsMixin:
             return
         (key, text, _, _), _ = marker
         query_id, ids = choices
-        self._dismiss_inline_bot(focus=True)
         chat = self._current_chat
-        if (self._service is None or chat is None or chat.key != key or self._sending
-                or self.composer.GetValue() != text):
+        if self._service is None or chat is None or chat.key != key or self.composer.GetValue() != text:
+            self._dismiss_inline_bot(focus=True)
             return
+        if self._sending:
+            return  # The previous message is still on its way; the results stay for later.
+        self._dismiss_inline_bot(focus=True)
         self._sending = True
         self._stop_sending_activity()
         self._refresh_send_button()

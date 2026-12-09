@@ -6,6 +6,8 @@ from time import monotonic
 
 import wx
 
+from ui.accessible import AccessibleName
+
 from .bot_buttons import bot_draft_prompts
 from .panel_content import openable_url
 from .panel_dialogs import Choice, choose, show_profile_text
@@ -23,17 +25,6 @@ def available_bot_buttons(message, can_copy, *, chat=None):
     return tuple(button for button in buttons if (button.action != "copy" or can_copy)
                  and (button.action != "open" or openable_url(button.value))
                  and (button.action not in ("draft", "inline") or can_draft))
-
-
-class ListName(wx.Accessible):
-    """The name a screen reader says for a list, which its window name is not."""
-
-    def __init__(self, label):
-        super().__init__()
-        self.label = label
-
-    def GetName(self, childId):
-        return (wx.ACC_OK, self.label) if childId == 0 else (wx.ACC_NOT_IMPLEMENTED, "")
 
 
 def bot_buttons_for(panel, message):
@@ -61,8 +52,9 @@ def run_bot_button(panel, message, button, *, reopen_menu):
     elif button.action == "unsupported":
         panel.main_window.output(panel.i18n.t("telegram_bot_button_unsupported"))
     else:
-        if reopen_menu:
-            panel._bot_menu_followup = message_identity(message), message.bot_buttons, monotonic() + 10
+        # A button pressed in the list must not reopen a dialog used a moment ago.
+        panel._bot_menu_followup = ((message_identity(message), message.bot_buttons, monotonic() + 10)
+                                    if reopen_menu else None)
         request = service.message_action(message.key, message.message_id, "getCallbackQueryAnswer",
                                          payload={"@type": "callbackQueryPayloadData", "data": button.value})
         panel._after_operation(request, panel._on_bot_button_answer,
@@ -88,7 +80,7 @@ class TelegramBotButtonsMixin:
         label = self.i18n.t("telegram_message_bot_actions").replace("&", "")
         control = wx.ListBox(parent, name=label)
         control.SetMinSize((-1, 100))
-        self._bot_button_list_name = ListName(label)
+        self._bot_button_list_name = AccessibleName(label)
         control.SetAccessible(self._bot_button_list_name)
         control.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self._pick_listed_bot_button())
         control.Bind(wx.EVT_SET_FOCUS, self._focus_bot_button_list)

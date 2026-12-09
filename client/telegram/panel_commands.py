@@ -327,7 +327,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                 shown = None
                 if action.name == "speed":
                     shown = self._speed_button_visible()
-                elif action.name in ("open_attachment", "bot_buttons"):
+                elif action.name == "open_attachment":
                     shown = action.enabled
                 if shown is not None and button.IsShown() != shown:
                     if button.HasFocus() and not shown:

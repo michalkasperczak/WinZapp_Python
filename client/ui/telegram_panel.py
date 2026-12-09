@@ -47,20 +47,9 @@ from telegram.panel_voice import TelegramVoiceMixin
 from telegram.service import TelegramEvent, TelegramService
 from telegram.session import TelegramSession, tdlib_parameters
 from telegram.tdjson import TdJsonTransport
-from ui.accessible import CompatListBoxMessagesCtrl
+from ui.accessible import AccessibleName as _AccessibleName, CompatListBoxMessagesCtrl
 from ui.telegram_calls_pane import TelegramCallsPane
 from version import __version__
-
-
-class _AccessibleName(wx.Accessible):
-    def __init__(self, label: str):
-        super().__init__()
-        self.label = label
-
-    def GetName(self, childId):
-        if childId == 0:
-            return wx.ACC_OK, self.label.replace("&", "")
-        return wx.ACC_NOT_IMPLEMENTED, ""
 
 
 class _AccessibleRows(_AccessibleName):

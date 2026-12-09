@@ -8,8 +8,10 @@ import wx
 from telegram.bot_buttons import BotButton, inline_buttons
 from telegram.models import ChatKey, ChatPreview, MessagePreview, message_from_td
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin, available_bot_buttons
+from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_inline_bots import TelegramInlineBotsMixin, inline_query, inline_result_label
+from telegram.panel_presence import TelegramPresenceMixin
 from telegram.profiles import Profile
 from telegram.requests import send_inline_result
 from telegram.service import TelegramError
@@ -175,7 +177,7 @@ def test_bot_results_appear_below_the_field_and_enter_sends_one(inline_panel):
     panel.search("@DeezLoadBot imagine")
     service.chat_action.assert_called_once_with(KEY, "getInlineQueryResults", bot_user_id=5, query="imagine",
                                                 offset="")
-    assert panel._inline_bot_list.GetStrings() == ["Example Song, Example Artist", "photo 2"]
+    assert panel._inline_bot_list.GetStrings() == ["Example Song, Example Artist", "Photo 2"]
     assert panel._inline_bot_list.IsShown()
     panel.main_window.output.assert_called_once_with("telegram_inline_results_available 2", interrupt=False)
     assert panel._show_inline_results()
@@ -241,6 +243,11 @@ def test_a_failed_or_empty_search_is_announced_but_not_the_buttons_own_text(inli
     panel.main_window.output.assert_not_called()
     panel.search("@DeezLoadBot .s zzz")
     panel.main_window.output.assert_called_once_with("telegram_inline_no_results", interrupt=False)
+    # Nor does a button's own text that the bot never answers.
+    panel.main_window.output.reset_mock()
+    service.chat_action.return_value = failure(502)
+    panel.search("@DeezLoadBot .s ")
+    panel.main_window.output.assert_not_called()
 
 
 def test_results_of_a_new_bot_button_are_announced_again(inline_panel):
@@ -284,3 +291,74 @@ def test_the_results_list_selects_its_first_result_when_tabbed_to(inline_panel):
     panel._inline_bot_list.Set(["One", "Two"])
     panel._focus_inline_results(Mock())
     assert panel._inline_bot_list.GetSelection() == 0
+
+
+def results_shown(panel, service):
+    panel._inline_bot_ids["deezloadbot"] = 5
+    service.chat_action.return_value = done({"inline_query_id": "77", "results": [
+        {"@type": "inlineQueryResultArticle", "id": "a1", "title": "One"}]})
+    panel.search("@DeezLoadBot one")
+    assert panel._show_inline_results()
+
+
+@pytest.mark.parametrize("change", ["chat", "text", "sending"])
+def test_a_result_is_not_sent_into_another_chat_text_or_during_a_send(inline_panel, change):
+    panel, service = inline_panel
+    results_shown(panel, service)
+    if change == "chat":
+        panel._current_chat = ChatPreview(ChatKey("telegram", "test", 501), "Other", "", 0, 0, True, "chatTypePrivate")
+    elif change == "text":
+        panel.composer.ChangeValue("@DeezLoadBot one more")
+    else:
+        panel._sending = True
+    panel._pick_inline_result()
+    service.send_inline_result.assert_not_called()
+    # While a message is still being sent, the results wait; otherwise they are out of date.
+    assert panel._inline_bot_list.IsShown() == (change == "sending")
+
+
+def test_escape_in_the_field_closes_the_results(monkeypatch):
+    composer = object()
+    panel = SimpleNamespace(composer=composer, _telegram_mentions=SimpleNamespace(IsShown=lambda: False),
+                            _inline_bot_list=SimpleNamespace(IsShown=lambda: True), _dismiss_inline_bot=Mock(),
+                            _command_view=lambda focus: "messages")
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: composer))
+    event = SimpleNamespace(GetKeyCode=lambda: wx.WXK_ESCAPE, GetModifiers=lambda: 0, Skip=Mock())
+    TelegramCommandsMixin._telegram_key(panel, event)
+    panel._dismiss_inline_bot.assert_called_once_with()
+    event.Skip.assert_not_called()
+
+
+def test_closing_the_chat_closes_the_results():
+    panel = Mock(_service=None)
+    TelegramChatsMixin._close_current_chat(panel)
+    panel._dismiss_inline_bot.assert_called_once_with()
+
+
+@pytest.mark.parametrize("text,typing", [("@DeezLoadBot imagine", False), ("hello", True)])
+def test_a_bot_search_is_not_sent_as_typing(inline_panel, text, typing):
+    panel, _ = inline_panel
+    panel._inline_bot_ids["deezloadbot"] = 5
+    panel._update_telegram_mentions = Mock()
+    panel._voice_pending = lambda: False
+    panel._send_activity = Mock()
+    panel.composer.ChangeValue(text)
+    TelegramPresenceMixin._on_telegram_composer_changed(panel, Mock())
+    panel._dismiss_inline_bot()
+    assert panel._send_activity.called == typing
+    assert panel._stop_sending_activity.called != typing
+
+
+@pytest.mark.parametrize("overwrite", [True, False])
+def test_a_search_button_replaces_the_field_and_a_paste_adds_to_it(overwrite):
+    composer = Mock(IsShownOnScreen=lambda: True, IsEnabled=lambda: True, IsEditable=lambda: True)
+    panel = SimpleNamespace(_current_chat=bot_chat(), composer=composer)
+    assert TelegramChatsMixin._paste_open_chat_text(panel, KEY, "@DeezLoadBot .s ", overwrite=overwrite)
+    composer.SetFocus.assert_called_once_with()
+    if overwrite:
+        composer.SetValue.assert_called_once_with("@DeezLoadBot .s ")
+        composer.SetInsertionPointEnd.assert_called_once_with()
+        composer.WriteText.assert_not_called()
+    else:
+        composer.WriteText.assert_called_once_with("@DeezLoadBot .s ")
+        composer.SetValue.assert_not_called()

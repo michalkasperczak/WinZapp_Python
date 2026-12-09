@@ -1,13 +1,16 @@
 from dataclasses import replace
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
+import wx
 
 from core.keyboard_shortcuts import binding_for, conflicts
 from core.shortcut_catalog import SHORTCUTS
 from telegram.models import ChatKey, ChatPreview, message_from_td
 from telegram.panel_auto_translation import automatic_candidates, translation_cache_key, translation_chat_setting
-from telegram.panel_mentions import Mention, mention_entities, mention_query, move_mentions
+from telegram.panel_commands import TelegramCommandsMixin
+from telegram.panel_mentions import Mention, TelegramMentionsMixin, mention_entities, mention_query, move_mentions
 from telegram.presentation import chat_preview_label, message_body, message_label
 
 
@@ -66,3 +69,37 @@ def test_new_shortcuts_have_no_conflict_in_active_scope(id, chord):
     shortcut = next(rule for rule in SHORTCUTS if rule.id == id)
     assert binding_for(shortcut, {}, str) == chord
     assert not conflicts(shortcut, chord, {}, SHORTCUTS, str)
+
+
+@pytest.mark.parametrize("key, handler", [
+    (wx.WXK_RETURN, "_pick_telegram_mention"),
+    (wx.WXK_NUMPAD_ENTER, "_pick_telegram_mention"),
+    (wx.WXK_ESCAPE, "_dismiss_telegram_mentions"),
+])
+def test_enter_and_escape_on_the_suggestions_reach_them(monkeypatch, key, handler):
+    # A list box never gets these keys itself, so the panel's key hook must handle them.
+    suggestions = object()
+    panel = SimpleNamespace(_telegram_mentions=suggestions, _pick_telegram_mention=Mock(),
+                            _dismiss_telegram_mentions=Mock(), _command_view=lambda focus: "messages")
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: suggestions))
+    event = SimpleNamespace(GetKeyCode=lambda: key, GetModifiers=lambda: 0, Skip=Mock())
+    TelegramCommandsMixin._telegram_key(panel, event)
+    getattr(panel, handler).assert_called_once()
+    event.Skip.assert_not_called()
+
+
+def test_picking_a_suggestion_says_that_it_is_a_mention():
+    key = ChatKey("telegram", "test", -100)
+    composer = SimpleNamespace(GetRange=lambda start, end: "@pau"[start:end], Replace=Mock(), SetInsertionPoint=Mock(),
+                               GetValue=lambda: "@Paulina ", SetFocus=Mock())
+    panel = SimpleNamespace(
+        _telegram_mentions=SimpleNamespace(GetSelection=lambda: 0),
+        _mention_choices=[SimpleNamespace(mention="@Paulina", title="Paulina", user_id=71)],
+        _mention_marker=((key, 4, 4, "@pau", "pau"), False), _current_chat=SimpleNamespace(key=key),
+        composer=composer, _mention_drafts={}, i18n=SimpleNamespace(t=lambda name: name + ": {name}"),
+        main_window=SimpleNamespace(output=Mock()), _dismiss_telegram_mentions=Mock())
+    panel._set_mention_draft = lambda *args: TelegramMentionsMixin._set_mention_draft(panel, *args)
+    TelegramMentionsMixin._pick_telegram_mention(panel)
+    composer.Replace.assert_called_once_with(0, 4, "@Paulina ")
+    assert panel._mention_drafts[key][1] == (Mention(0, 8, 71),)
+    panel.main_window.output.assert_called_once_with("telegram_mention_added: Paulina", interrupt=False)

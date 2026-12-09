@@ -155,6 +155,8 @@ class TelegramMentionsMixin:
         spans = (*spans, Mention(start, start + len(display), profile.user_id))
         self._set_mention_draft(key, text, tuple(sorted(spans, key=lambda span: span.start)))
         self.composer.SetInsertionPoint(end - utf16_length(token) + utf16_length(display) + 1)
+        # The field only shows the name, so say that it is a mention.
+        self.main_window.output(self.i18n.t("telegram_mention_added").format(name=profile.title), interrupt=False)
 
     def _set_mention_draft(self, key, text, spans):
         if spans:

@@ -2,7 +2,7 @@ V3.0.1.0
 
 - Alt+3 trece la primul mesaj necitit. WinZapp citește numărul de mesaje necitite împreună cu textul. Starea de mesaj fixat sau marcat cu stea se citește împreună cu mesajul.
 
-- În Telegram, Ctrl+P fixează sau anulează fixarea mesajului dacă ai permisiune, iar Ctrl+Shift+O îl redirecționează către Mesaje salvate. Ctrl+săgeată dreapta adaugă sau elimină reacția de apreciere în ambele servicii. Scrie @ într-un grup și folosește săgeata jos pentru sugestii, Enter pentru alegere sau Escape pentru întoarcere. Poți adăuga o descriere înainte de trimiterea fișierului. Fișierele fără nume primesc data mesajului și un număr. Meniul conversației activează traducerea automată. Shift+Enter traduce un mesaj prin Telegram, iar meniul mesajului permite și folosirea serviciului configurat pentru traducere în setările IA.
+- În Telegram, Ctrl+P fixează sau anulează fixarea mesajului dacă ai permisiune, iar Ctrl+Shift+O îl redirecționează către Mesaje salvate. Ctrl+săgeată dreapta adaugă sau elimină reacția de apreciere în ambele servicii. Scrie @ într-un grup și folosește săgeata jos pentru sugestii, Enter pentru alegere sau Escape pentru întoarcere. Fiecare mențiune inserată are sub câmpul de mesaj un buton „Eliminați mențiunea”. Poți adăuga o descriere înainte de trimiterea fișierului. Fișierele fără nume primesc data mesajului și un număr. Meniul conversației activează traducerea automată. Shift+Enter traduce un mesaj prin Telegram, iar meniul mesajului permite și folosirea serviciului configurat pentru traducere în setările IA.
 
 - Mesajele vocale și audio afișează direct durata. Comenzile pentru ascultarea audio în Telegram sunt aceleași ca în WhatsApp.
 

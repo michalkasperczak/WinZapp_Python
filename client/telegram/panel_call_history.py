@@ -39,8 +39,7 @@ class TelegramCallHistoryMixin:
         if getattr(self._service, "authorization_state", None) != "authorizationStateReady":
             return
         if self._voice_pending():
-            key = "telegram_voice_ready" if self._voice_state == "ready" else "recording_in_progress"
-            self.main_window.output(self.i18n.t(key), interrupt=True)
+            self.main_window.output(self.i18n.t(self._voice_busy_status()), interrupt=True)
             return
         self._pending_message_jump = None
         self._context_waiter = None

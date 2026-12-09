@@ -1,14 +1,17 @@
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
+import pytest
 import wx
 
 from core.keyboard_shortcuts import conflicts
 from core.shortcut_catalog import SHORTCUTS, TELEGRAM_CHAT_FILTERS
+from telegram.panel_action_catalog import Action
 from telegram.panel_chat_actions import TelegramChatActionsMixin
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_content import TelegramContentMixin
+from telegram.panel_voice import TelegramVoiceMixin
 from telegram.models import ChatKey, ChatPreview, MessagePreview
 
 
@@ -74,6 +77,8 @@ class Panel(TelegramCommandsMixin, TelegramChatsMixin, TelegramContentMixin, Tel
 
 def test_context_actions_buttons_and_dispatch_share_reply_permissions():
     panel = Panel()
+    panel.composer = Mock(GetValue=lambda: "", IsThisEnabled=lambda: True)
+    panel.messages_pane = Mock()
     action = next(action for action in panel._actions("messages") if action.name == "reply")
     assert action.enabled and panel._action_label(action) == "telegram_reply"
     panel._refresh_action_buttons()
@@ -85,6 +90,7 @@ def test_context_actions_buttons_and_dispatch_share_reply_permissions():
     panel._current_chat = replace(panel._current_chat, can_send=False)
     panel._refresh_action_buttons()
     panel._action_buttons["reply"].Enable.assert_called_with(False)
+    panel._action_buttons["reply"].Show.assert_called_with(False)
     panel._run_action("messages", "reply")
     panel._on_reply.assert_called_once_with()
 
@@ -245,3 +251,121 @@ def test_message_pin_and_like_apply_only_on_the_message_list():
     actions = {action.name: action for action in panel._actions("messages")}
     assert panel._action_shortcut_names(actions["like"])
     assert panel._action_shortcut_names(actions["message_pin"])
+
+
+@pytest.mark.parametrize("name, enabled, voice_state, text, field_enabled, shown", [
+    ("record", True, "idle", "", True, True),
+    ("record", True, "idle", "Hi", True, False),  # Send takes its place.
+    ("record", True, "idle", "Hi", False, True),  # Voice only: the old draft cannot be sent.
+    ("record", True, "recording", "Hi", True, True),  # Now it stops the recording.
+    ("attach", True, "idle", "Hi", True, True),
+    ("attach", True, "recording", "", True, False),
+    ("reply", False, "idle", "", True, False),
+    ("reply", True, "idle", "", True, True),
+])
+def test_a_composer_button_is_there_only_while_it_can_be_used(name, enabled, voice_state, text, field_enabled,
+                                                              shown):
+    panel = Panel()
+    panel._voice_state = voice_state
+    panel.composer = SimpleNamespace(GetValue=lambda: text, IsThisEnabled=lambda: field_enabled)
+    assert panel._action_button_shown(Action(name, name, "_on_reply", enabled)) == shown
+
+
+@pytest.mark.parametrize("voice_state, status", [("recording", "&recording_in_progress"),
+                                                  ("paused", "&recording_paused"),
+                                                  ("ready", "&telegram_voice_ready")])
+def test_attaching_waits_until_the_recording_is_over(monkeypatch, voice_state, status):
+    panel = Panel()
+    panel._voice_busy_status = lambda: TelegramVoiceMixin._voice_busy_status(panel)
+    panel._service = Mock()
+    panel._voice_state = voice_state
+    panel.main_window.output = Mock()
+    monkeypatch.setattr(wx, "FileDialog", Mock())
+    # Telegram keeps the shortcut, so that it does not reach the window's Switch account.
+    assert panel._find_action_for_key("messages", (6, ord("A")), in_composer=True) == "attach"
+    panel._run_action("messages", "attach")
+    panel.main_window.output.assert_called_once_with(status)
+    wx.FileDialog.assert_not_called()
+
+
+@pytest.mark.parametrize("in_message_row, field_enabled, target", [
+    (False, True, "composer"),
+    (False, False, "messages_list"),  # Where one cannot write, the field is disabled.
+    (True, True, "messages_list"),
+])
+def test_a_hidden_button_hands_the_focus_to_where_one_can_go_on(in_message_row, field_enabled, target):
+    panel = Panel()
+    panel.composer = Mock(IsEnabled=lambda: field_enabled)
+    panel.messages_list = Mock()
+    panel._focus_after_hidden_button(in_message_row)
+    for control in ("composer", "messages_list"):
+        assert getattr(panel, control).SetFocus.called == (control == target), control
+
+
+@pytest.mark.parametrize("focused", [True, False])
+def test_sending_with_the_button_leaves_the_focus_in_the_field(focused):
+    panel = Panel()
+    controls = Mock()
+    panel.composer, panel.send_button = controls.composer, controls.send_button
+    panel.composer.GetValue.return_value = "Hi"
+    panel.send_button.HasFocus.return_value = focused
+    panel._service = Mock()
+    panel._sending = False
+    panel._mention_drafts = {}
+    panel._stop_sending_activity = panel._set_status = Mock()
+    panel._on_send_text()
+    steps = [step for step in controls.mock_calls if step[0] in ("composer.SetFocus", "send_button.Enable")]
+    # The field takes the focus before the disabled Send could hand it to the next button.
+    assert steps == ([call.composer.SetFocus()] if focused else []) + [call.send_button.Enable(False)]
+
+
+def test_hiding_a_focused_button_hands_the_focus_on():
+    from dataclasses import replace
+
+    panel = Panel()
+    panel.composer = Mock(GetValue=lambda: "", IsEnabled=lambda: False)
+    panel.messages_pane = Mock()
+    panel._focus_after_hidden_button = Mock()
+    panel._action_buttons = {name: Mock(IsShown=lambda: True, HasFocus=lambda: True)
+                             for name in ("reply", "open_attachment")}
+    panel._current_chat = replace(panel._current_chat, can_send=False)
+    panel._refresh_action_buttons()
+    panel._focus_after_hidden_button.assert_has_calls([call(False), call(True)], any_order=True)
+    for button in panel._action_buttons.values():
+        button.Show.assert_called_once_with(False)
+
+
+def test_only_filling_or_emptying_the_field_swaps_record_and_send():
+    panel = Panel()
+    value = [""]
+    panel.composer = SimpleNamespace(GetValue=lambda: value[0], IsThisEnabled=lambda: True)
+    panel._composer_had_text = False
+    panel._refresh_action_buttons = Mock(
+        side_effect=lambda: setattr(panel, "_composer_had_text", panel._composer_has_text()))
+    event = Mock()
+    for text, refreshes in (("H", 1), ("Hi", 1), (" ", 2), ("", 2), ("H", 3)):
+        value[0] = text
+        panel._on_composer_text(event)
+        assert panel._refresh_action_buttons.call_count == refreshes, text
+    # The field's other change handler still runs.
+    assert event.Skip.call_count == 5
+
+
+@pytest.mark.parametrize("voice_state, shortcuts", [
+    ("idle", {(2, ord("R")): "record", (6, ord("A")): "attach",
+              (0, wx.WXK_ESCAPE): "back", (2, ord("W")): "back"}),
+    ("recording", {(2, ord("R")): "send_voice", (6, ord("P")): "pause_voice", (6, ord("D")): "discard_voice",
+                   (6, ord("A")): "attach"}),
+])
+def test_the_message_menu_leaves_the_field_s_buttons_to_their_buttons_and_shortcuts(voice_state, shortcuts):
+    panel = Panel()
+    panel._voice_state = voice_state
+    panel._list_for_view = lambda view: Mock(IsShownOnScreen=lambda: False)
+    panel._context_target = lambda view: None
+    panel._popup_actions = Mock(return_value=[])
+    TelegramCommandsMixin._show_action_menu(panel, "messages", resolve=False)
+    listed = {action.name for action in panel._popup_actions.call_args.args[1]}
+    assert "reply" in listed
+    assert not listed & {"record", "pause_voice", "send_voice", "discard_voice", "attach", "back"}
+    for chord, name in shortcuts.items():
+        assert panel._find_action_for_key("messages", chord, in_composer=True) == name, chord

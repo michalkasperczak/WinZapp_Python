@@ -12,7 +12,7 @@ V3.0.1.0
 
 - Každý řádek společného seznamu končí názvem služby. Při více účtech je bezprostředně před ním název účtu.
 - Po návratu z Telegramu nebo ze společného seznamu do WhatsAppu se v hlavní navigaci zobrazí položky WhatsAppu včetně Kanálů, Komunit a položky Status. V chatu WhatsAppu otevřeném ze společného seznamu se klávesami Alt+1 i první položkou navigace vrátíte do seznamu Všechny konverzace.
-- Odkazy ve zprávách Telegramu lze otevřít klávesami Tab a Enter stejně jako ve WhatsAppu, i v chatech otevřených ze společného seznamu. NVDA při přechodu na jediný odkaz přečte jeho adresu a oznámí, že jde o odkaz.
+- Odkazy ve zprávách Telegramu lze otevřít klávesami Tab a Enter stejně jako ve WhatsAppu, i v chatech otevřených ze společného seznamu. NVDA při přechodu na jediný odkaz přečte jeho adresu a oznámí, že jde o odkaz. Pod polem zprávy v Telegramu se tlačítko Odeslat zprávu zobrazí až po napsání textu, stejně jako ve WhatsAppu. Když je pole prázdné, je na jeho místě Nahrát hlasovou zprávu. Ostatní tlačítka se zobrazují jen tehdy, když je lze použít, a tlačítka nahrávání jsou hned vedle pole. Nahrávání, přidání přílohy a návrat se v kontextové nabídce zprávy neopakují. Použijte jejich tlačítka nebo zkratky.
 
 - Hlavní navigace v zobrazení Telegramu nabízí položky Telegramu. Zvuk nových zpráv Telegramu funguje i při používání WhatsAppu.
 

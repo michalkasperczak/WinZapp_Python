@@ -12,7 +12,7 @@ V3.0.1.0
 
 - Na wspólnej liście wiersz kończy się nazwą komunikatora. Przy kilku kontach tuż przed nią jest nazwa konta.
 - Gdy wrócisz z Telegrama lub ze wspólnej listy do widoku WhatsAppa, w nawigacji głównej znajdziesz pozycje WhatsAppa, w tym Kanały, Społeczności i Status. W rozmowie WhatsApp otwartej ze wspólnej listy Alt+1 i pierwsza pozycja nawigacji wracają do listy Wszystkie rozmowy.
-- Linki w wiadomościach Telegrama są dostępne przez Tab i Enter tak jak w WhatsAppie, także po otwarciu czatu ze wspólnej listy. NVDA odczytuje adres i rolę linku, gdy przejdziesz do pojedynczego odnośnika.
+- Linki w wiadomościach Telegrama są dostępne przez Tab i Enter tak jak w WhatsAppie, także po otwarciu czatu ze wspólnej listy. NVDA odczytuje adres i rolę linku, gdy przejdziesz do pojedynczego odnośnika. Pod polem wiadomości w Telegramie, tak jak w WhatsAppie, przycisk Wyślij wiadomość pojawia się po wpisaniu tekstu. Gdy pole jest puste, w jego miejscu jest Nagraj wiadomość głosową. Pozostałe przyciski są widoczne tylko wtedy, gdy można ich użyć, a przyciski nagrywania są tuż obok pola. Nagrywania, dodawania załącznika i powrotu nie ma w menu kontekstowym wiadomości. Służą do tego ich przyciski i skróty.
 
 - Nawigacja główna w widoku Telegrama pokazuje jego funkcje. Dźwięk nowej wiadomości Telegrama działa także podczas korzystania z WhatsAppa.
 

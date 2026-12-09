@@ -268,11 +268,23 @@ def test_channel_ownership_blocks_unfollowing_even_if_it_changes_during_confirma
     panel._service.chat_action.assert_not_called()
 
 
-@pytest.mark.parametrize("can_send, sending, enabled", [(True, False, True), (True, True, False), (False, False, False)])
-def test_the_send_button_is_available_only_where_one_can_write(can_send, sending, enabled):
+@pytest.mark.parametrize("can_send, sending, text, voice, shown, enabled", [
+    (True, False, "Hi", False, True, True),
+    (True, True, "Hi", False, True, False),
+    (False, False, "Hi", False, False, False),
+    (True, False, " ", False, False, False),  # Nothing to send: Record is offered instead.
+    (True, False, "Hi", True, False, False),  # A recording has its own Send.
+])
+def test_the_send_button_is_there_only_with_something_to_send(can_send, sending, text, voice, shown, enabled):
     key = ChatKey("telegram", "account", CHANNEL)
     panel = SimpleNamespace(
         _current_chat=ChatPreview(key, "News", "", 0, 0, can_send, "chatTypeSupergroup", is_channel=True),
-        _sending=sending, send_button=Mock(IsEnabled=lambda: not enabled))
+        _sending=sending, _voice_pending=lambda: voice, _composer_has_text=lambda: bool(text.strip()),
+        _focus_after_hidden_button=Mock(), messages_pane=Mock(),
+        send_button=Mock(IsShown=lambda: not shown, IsEnabled=lambda: not enabled, HasFocus=lambda: True))
     TelegramPanel._refresh_send_button(panel)
+    assert panel._composer_had_text == bool(text.strip())
+    panel.send_button.Show.assert_called_once_with(shown)
     panel.send_button.Enable.assert_called_once_with(enabled)
+    # A focused Send that goes away hands the focus on.
+    assert panel._focus_after_hidden_button.called == (not shown)

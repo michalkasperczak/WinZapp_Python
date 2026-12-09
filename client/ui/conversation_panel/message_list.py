@@ -870,11 +870,14 @@ class MessageListMixin:
         Trigger loading older messages on Arrow Up / Page Up when at the top (index 0)."""
         if handle_translation_shortcut(self, event):
             return
+        idx = self.messages_list.GetFocusedItem()
+        if matches(self, event, "message_list.like") and 0 <= idx < len(self._sorted_messages):
+            self._like_message(self._sorted_messages[idx])
+            return
         event = command_key_event(self, 'message_list', event)
         key = event.GetKeyCode()
         ctrl = event.ControlDown()
         shift = event.ShiftDown()
-        idx = self.messages_list.GetFocusedItem()
         total = self.messages_list.GetItemCount()
         logging.info(f"[_on_messages_list_key_down] Key down: {key}, idx: {idx}, is_loading_more: {self._is_loading_more}, offset: {self._messages_offset}")
 

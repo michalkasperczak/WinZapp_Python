@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .panel_auto_translation import automatic_translation_label
 from .panel_bot_buttons import available_bot_buttons
 from .panel_chat_filters import available_filters
 from .panel_content import message_content_choices, openable_url
@@ -11,7 +12,7 @@ from .panel_media_browser import media_sender
 from .panel_message_actions import copy_allowed, message_delete_scopes
 from .panel_profiles import profile_title
 from .panel_message_view import telegram_transcription_available
-from .panel_translation import telegram_translation_allowed, telegram_translation_available
+from .panel_translation import configured_translation, telegram_translation_allowed, telegram_translation_available
 from .panel_timeline_navigation import can_follow_sender
 from .presentation import posted_by_channel
 
@@ -19,7 +20,7 @@ from .presentation import posted_by_channel
 SHARED_CHAT_ACTIONS = frozenset((
     "quick_chats", "profile", "group_members", "chat_media", "add_contact", "copy_title",
     "copy_mention", "copy_phone", "copy_link", "share_link", "share_contact", "chat_pin",
-    "chat_read", "chat_archive", "chat_delete", "add_member", "group_membership",
+    "chat_read", "chat_archive", "chat_delete", "add_member", "group_membership", "auto_translation",
 ))
 
 
@@ -98,6 +99,11 @@ class TelegramActionCatalogMixin:
                    ("telegram_list.next_topic",), args=(1,)),
         )
 
+    def _auto_translation_action(self, chat, view):
+        label = automatic_translation_label(self.main_window, chat)
+        return Action("auto_translation", label or "translation_auto_on", "_toggle_telegram_auto_translation",
+                      bool(label and self._service), args=(view,))
+
     def _chat_actions(self, view="chats"):
         chat = self._selected_chat() if view == "chats" else self._chat_in_view(view)
         profile = self._profile_for(view)
@@ -139,6 +145,7 @@ class TelegramActionCatalogMixin:
             Action("add_member", "group_data_add_member_btn", "_on_add_group_member", bool(chat and chat.can_invite),
                    args=(view,)),
             self._group_membership_action(chat, view),
+            self._auto_translation_action(chat, view),
             Action("create_group", "create_group", "_on_create_group", ready),
             Action("search_public_groups", "telegram_search_groups", "_on_search_public_groups", ready),
             Action("join_group", "group_join_title", "_on_join_group", ready),
@@ -191,6 +198,10 @@ class TelegramActionCatalogMixin:
                    ("messages.ID_ALT_SHIFT_D",), list_only=True),
             Action("translate", "translation_message", "_translate_telegram_message",
                    translatable, ("message_list.translate",), list_only=True),
+            Action("translate_with_provider", "telegram_translate_with_provider", "_translate_with_configured_provider",
+                   translatable and can_copy and bool(configured_translation(self.main_window).provider),
+                   list_only=True),
+            self._auto_translation_action(chat, "current"),
             Action("transcribe", "transcription_view" if selected and selected.transcript else "telegram_transcribe",
                    "_transcribe_telegram_voice", transcribable,
                    ("messages.ID_ALT_SHIFT_T",), list_only=True),
@@ -201,8 +212,8 @@ class TelegramActionCatalogMixin:
             Action("reply_private", "reply_private", "_on_reply_privately", self._can_reply_privately(selected),
                    ("messages.ID_ALT_SHIFT_R",)),
             Action("save_telegram", "telegram_save_to_saved", "_save_in_telegram",
-                   bool(can_copy and properties.get("can_be_forwarded") and not self._saving_to_telegram),
-                   ("messages.ID_CTRL_SHIFT_O",)),
+                   bool(chat and not chat.is_self and can_copy and properties.get("can_be_forwarded")
+                        and not self._saving_to_telegram), ("messages.ID_CTRL_SHIFT_O",), list_only=True),
             Action("copy", "copy_caption" if selected and selected.file_id else "copy_message_text",
                    "_copy_message", bool(can_copy and selected.text),
                    ("messages.ID_CTRL_C",) if not file_copy else ("messages.ID_CTRL_SHIFT_C",) if not links else (),
@@ -232,7 +243,7 @@ class TelegramActionCatalogMixin:
                    args=(True,)),
             Action("message_pin", "unpin_message" if selected and selected.is_pinned else "pin_message",
                    "_toggle_message_pin", bool(properties.get("can_be_pinned") and not self._voice_pending()),
-                   ("messages.ID_CTRL_SHIFT_P",)),
+                   ("telegram_list.pin_message", "messages.ID_CTRL_SHIFT_P"), list_only=True),
             Action("edit_message", "edit_message", "_edit_selected_message",
                    bool(selected and selected.kind == "messageText" and properties.get("can_be_edited")),
                    ("messages.ID_ALT_E",)),

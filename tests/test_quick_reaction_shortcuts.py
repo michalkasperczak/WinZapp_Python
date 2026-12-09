@@ -9,7 +9,7 @@ import pytest
 
 import core.keyboard_shortcuts as keyboard_shortcuts
 from core.shortcut_catalog import SHORTCUTS
-from core.reaction_shortcuts import DEFAULT_QUICK_REACTIONS
+from core.reaction_shortcuts import DEFAULT_QUICK_REACTIONS, THUMBS_UP
 from tests.locales import load_strings, registered_locale_codes
 from ui.conversation_panel.reactions import ReactionsMixin
 
@@ -18,9 +18,7 @@ LOCALES = registered_locale_codes()
 ROWS = [s for s in SHORTCUTS if s.command.startswith("ID_QUICK_REACTION[")]
 
 
-class _Panel:
-    _SELF_REACTOR_KEY = ReactionsMixin._SELF_REACTOR_KEY
-    _on_accel_quick_reaction = ReactionsMixin._on_accel_quick_reaction
+class _Panel(ReactionsMixin):
 
     def __init__(self, slots=None, mine="", selected=0):
         self.conversation = {"remoteJid": "x@s.whatsapp.net"}
@@ -72,6 +70,15 @@ def test_another_reaction_replaces_mine():
     panel = _Panel(mine=DEFAULT_QUICK_REACTIONS[0])
     panel._on_accel_quick_reaction(2)
     assert panel.sent == [("m1", DEFAULT_QUICK_REACTIONS[1])]
+
+
+def test_thumbs_up_toggles_the_reaction_through_the_same_send_path():
+    panel = _Panel()
+    message = panel._sorted_messages[0]
+    panel._like_message(message)
+    panel._reaction_map["m1"] = {panel._SELF_REACTOR_KEY: THUMBS_UP}
+    panel._like_message(message)
+    assert panel.sent == [("m1", THUMBS_UP), ("m1", "")]
 
 
 def test_nothing_selected_or_no_conversation_does_nothing():

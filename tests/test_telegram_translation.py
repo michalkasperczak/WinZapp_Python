@@ -10,12 +10,14 @@ from core.shortcut_catalog import SHORTCUTS
 from telegram import panel_translation
 from telegram.models import ChatKey, ChatPreview, MessagePreview
 from telegram.panel_message_view import TelegramMessageViewMixin
+from telegram.panel_auto_translation import SETTING, TelegramAutoTranslationMixin
 from telegram.panel_operations import TelegramOperationsMixin
 from telegram.panel_translation import TelegramTranslationMixin, telegram_translation_available
 from telegram.service import TelegramError, TelegramService
 
 
-class TranslationPanel(TelegramTranslationMixin, TelegramMessageViewMixin, TelegramOperationsMixin):
+class TranslationPanel(TelegramTranslationMixin, TelegramMessageViewMixin, TelegramOperationsMixin,
+                       TelegramAutoTranslationMixin):
     def __init__(self):
         self.key = ChatKey("telegram", "local", 20)
         self._current_chat = ChatPreview(self.key, "Person", "", 0, 0, True, "chatTypePrivate")
@@ -182,3 +184,22 @@ def test_translation_result_keeps_focus_after_selection_or_request_changes(trans
     panel.complete(**{"@type": "formattedText", "text": "Cześć", "entities": []})
     viewer.assert_not_called()
     assert panel._telegram_translation_pending is None
+
+
+def test_auto_translation_adds_result_to_current_chat_without_opening_a_dialog(translation):
+    panel, viewer, timers = translation
+    panel.main_window._app_settings[SETTING] = {"local:20": True}
+    panel._telegram_auto_language = panel._telegram_auto_target(panel._current_chat)
+    panel._messages = [panel.selected]
+    panel._refresh_messages = Mock()
+    panel._apply_telegram_auto_translation(panel._current_chat)
+    assert panel.sent()[0]["@type"] == "translateMessageText"
+    assert panel.sent()[0]["to_language_code"] == "pl"
+    panel.complete(**{"@type": "formattedText", "text": "Dzień dobry"})
+    assert panel._telegram_translated_body(panel._current_chat, panel.selected, "Bonjour") == (
+        "Bonjour | Translation: Dzień dobry")
+    panel._refresh_messages.assert_called_once()
+    viewer.assert_not_called()
+    timers[0].Stop.assert_called_once()
+    panel._apply_telegram_auto_translation(panel._current_chat)
+    assert len(panel.sent()) == 1

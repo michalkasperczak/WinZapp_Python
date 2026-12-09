@@ -7074,6 +7074,7 @@ msgid "document"
 msgstr "المستند"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/media_files.py
 msgctxt "default_filename_generic"
 msgid "file"
@@ -9979,13 +9980,14 @@ msgctxt "mention_no_suggestions"
 msgid "No mention suggestions"
 msgstr "لا توجد اقتراحات للإشارة"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
 #: client/ui/conversation_panel/mentions.py
 msgctxt "mention_suggestions_available"
 msgid "Mention suggestions available"
 msgstr "اقتراحات الإشارة متاحة"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
+#: client/ui/conversations.py
 msgctxt "mention_suggestions_label"
 msgid "Mention suggestions"
 msgstr "اقتراحات الإشارة"
@@ -12007,6 +12009,7 @@ msgid "{question}. Options: {options}"
 msgstr "{question}. الخيارات: {options}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/polls.py
+#: client/telegram/presentation.py
 #, python-brace-format
 msgctxt "poll_row_question"
 msgid "Poll: {name}"
@@ -12665,6 +12668,12 @@ msgstr "{name} تفاعل بـ {emoji} مع:"
 msgctxt "reaction_preview_you"
 msgid "you reacted with {emoji} to:"
 msgstr "أنت تفاعلت بـ {emoji} مع:"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/conversation_panel/message_menu.py
+msgctxt "reaction_thumbs_up"
+msgid "Toggle thumbs-up reaction"
+msgstr "إضافة أو إزالة تفاعل الإعجاب"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/reactions_dialog.py
@@ -17731,6 +17740,11 @@ msgid "Ad report accepted."
 msgstr "تم قبول الإبلاغ عن الإعلان."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_animation"
+msgid "Animation"
+msgstr "صورة متحركة"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_api_id"
 msgid "Telegram API ID"
 msgstr "معرّف واجهة تيليجرام"
@@ -17746,10 +17760,14 @@ msgid "There are no archived Telegram chats."
 msgstr "لا توجد محادثات تيليغرام مؤرشفة."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_downloads.py
 msgctxt "telegram_attachment"
 msgid "Telegram attachment"
 msgstr "مرفق تيليجرام"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+msgctxt "telegram_attachment_caption"
+msgid "Attachment caption (optional)"
+msgstr "وصف المرفق (اختياري)"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_attachment_open_failed"
@@ -17794,6 +17812,16 @@ msgid ""
 msgstr "خطوة تسجيل الدخول هذه غير مدعومة بعد. استخدم طريقة أخرى في تيليجرام."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_auto_translation_off"
+msgid "Automatic translation disabled for this Telegram chat."
+msgstr "تم إيقاف الترجمة التلقائية في دردشة تيليجرام هذه."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_auto_translation_on"
+msgid "Automatic translation enabled for this Telegram chat."
+msgstr "تم تفعيل الترجمة التلقائية في دردشة تيليجرام هذه."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_back"
 msgid "Back to Telegram chats"
 msgstr "العودة إلى دردشات تيليجرام"
@@ -17831,6 +17859,11 @@ msgstr "تشغيل البوت"
 msgctxt "telegram_bot_start_confirm"
 msgid "Start {name}?"
 msgstr "هل تريد تشغيل البوت {name}؟"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bot_write_access"
+msgid "Bot allowed to send messages"
+msgstr "تم السماح للبوت بإرسال الرسائل"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_call_group"
@@ -18093,6 +18126,11 @@ msgid "Choose who can still see the message after deletion."
 msgstr "اختر من ستُحذف الرسالة لديه."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_dice"
+msgid "Dice"
+msgstr "رمي النرد"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_disconnected"
 msgid "Telegram disconnected."
 msgstr "انقطع الاتصال بتيليجرام."
@@ -18266,9 +18304,19 @@ msgid "Leave the group {name}?"
 msgstr "هل تريد مغادرة مجموعة {name}؟"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_like_unavailable"
+msgid "The thumbs-up reaction is unavailable for this message."
+msgstr "تفاعل الإعجاب غير متاح لهذه الرسالة."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_loading_messages"
 msgid "Loading messages…"
 msgstr "جارٍ تحميل الرسائل…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_location"
+msgid "Location"
+msgstr "موقع"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_marked_read"
@@ -18346,7 +18394,7 @@ msgid "Unknown user"
 msgstr "مستخدم غير معروف"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bot_buttons.py
+#: client/telegram/panel_bot_buttons.py client/telegram/presentation.py
 msgctxt "telegram_message_bot_actions"
 msgid "Bot commands and buttons"
 msgstr "أوامر البوت وأزراره"
@@ -18502,8 +18550,8 @@ msgstr "النص الأصلي للتسجيل"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_other_message"
-msgid "Other message"
-msgstr "رسالة أخرى"
+msgid "Unsupported message type"
+msgstr "نوع رسالة غير مدعوم"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_panel_keyboard"
@@ -18589,6 +18637,11 @@ msgstr "أُضيف التفاعل."
 msgctxt "telegram_reaction_prompt"
 msgid "Enter a reaction emoji."
 msgstr "أدخل رمزاً تعبيرياً للتفاعل."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reaction_removed"
+msgid "Reaction removed."
+msgstr "تمت إزالة التفاعل."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_reactions"
@@ -18727,6 +18780,21 @@ msgctxt "telegram_toggle_audio"
 msgid "Pause or resume audio"
 msgstr "أوقف الصوت مؤقتًا أو استأنفه"
 
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_closed"
+msgid "Topic closed"
+msgstr "تم إغلاق الموضوع"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_created"
+msgid "Topic created"
+msgstr "تم إنشاء الموضوع"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_edited"
+msgid "Topic edited"
+msgstr "تم تعديل الموضوع"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 #, python-brace-format
 msgctxt "telegram_topic_label"
@@ -18748,6 +18816,11 @@ msgstr "استخدم 128 حرفًا بحد أقصى لاسم الموضوع."
 msgctxt "telegram_topic_opened"
 msgid "Topic {name}"
 msgstr "الموضوع {name}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_reopened"
+msgid "Topic reopened"
+msgstr "تمت إعادة فتح الموضوع"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_transcribe"
@@ -18773,6 +18846,11 @@ msgstr "يجري تيليغرام تفريغ الرسالة الصوتية نص�
 msgctxt "telegram_transcription_ready"
 msgid "Telegram transcription ready."
 msgstr "اكتمل التفريغ النصي عبر تيليغرام."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_translate_with_provider"
+msgid "Translate with configured provider"
+msgstr "الترجمة باستخدام الخدمة المحددة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_translation_failed"
@@ -21867,6 +21945,7 @@ msgid "Microsoft resource regio&n, blank for a global resource"
 msgstr "منط&قة مورد Microsoft، اتركها فارغة للمورد العام"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_auto_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 #, python-brace-format
 msgctxt "translation_result"

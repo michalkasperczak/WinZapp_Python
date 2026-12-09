@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -9,8 +10,8 @@ from telegram.models import message_from_td
 from telegram.panel_downloads import TelegramDownloadsMixin, copy_attachment
 
 
-def make_document(name, mime="application/octet-stream"):
-    return message_from_td({"chat_id": 9, "id": 12, "content": {
+def make_document(name, mime="application/octet-stream", *, date=0):
+    return message_from_td({"chat_id": 9, "id": 12, "date": date, "content": {
         "@type": "messageDocument", "document": {"file_name": name, "mime_type": mime, "document": {"id": 24}},
     }}, "ac")
 
@@ -19,8 +20,8 @@ def make_document(name, mime="application/octet-stream"):
     ("Read aloud.nvda-addon", "application/zip", "cache.zip", "Read aloud.nvda-addon"),
     ("Oryginał prezentacji.PDF", "application/pdf", "data.bin", "Oryginał prezentacji.PDF"),
     ("Playlista", "application/pdf", "data.bin", "Playlista.pdf"),
-    ("", "application/octet-stream", "8.mp4", "Załącznik.mp4"),
-    ("", "application/octet-stream", "unknown", "Załącznik"),
+    ("", "application/octet-stream", "8.mp4", "Załącznik_24.mp4"),
+    ("", "application/octet-stream", "unknown", "Załącznik_24"),
     ("..\\CON.pdf", "application/pdf", "8.pdf", "_CON.pdf"),
 ])
 def test_full_sender_filename_first_then_real_download_extension(name, mime, path, result):
@@ -29,11 +30,17 @@ def test_full_sender_filename_first_then_real_download_extension(name, mime, pat
     assert attachment_filename(message, path, "Załącznik") == result
 
 
+def test_unnamed_file_uses_message_time_and_id():
+    timestamp = int(datetime(2026, 12, 9, 8, 41, 12).timestamp())
+    message = make_document("", "application/pdf", date=timestamp)
+    assert attachment_filename(message, "random.tmp", "plik") == "plik_2026-12-09_08-41-12_24.pdf"
+
+
 def test_photo_filename_uses_attachment_suffix_and_native_filter():
     photo = message_from_td({"chat_id": 9, "id": 10, "content": {"@type": "messagePhoto",
                             "photo": {"sizes": [{"photo": {"id": 20}}]}}}, "ac")
-    assert attachment_filename(photo, "cache/TDLib-948", "Załącznik") == "Załącznik.jpg"
-    assert attachment_filename(photo, "cache/TDLib-948.png", "Załącznik") == "Załącznik.png"
+    assert attachment_filename(photo, "cache/TDLib-948", "Załącznik") == "Załącznik_20.jpg"
+    assert attachment_filename(photo, "cache/TDLib-948.png", "Załącznik") == "Załącznik_20.png"
     assert attachment_wildcard("Załącznik.png", "Wszystkie pliki") == "PNG (*.png)|*.png|Wszystkie pliki (*.*)|*.*"
     assert attachment_wildcard("Załącznik", "Wszystkie pliki") == "Wszystkie pliki (*.*)|*.*"
 

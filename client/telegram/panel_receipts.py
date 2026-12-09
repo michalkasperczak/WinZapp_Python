@@ -5,7 +5,7 @@ from __future__ import annotations
 from core.locale_format import preview_time_text
 
 from .panel_dialogs import show_profile_text
-from .presentation import receipt_label, sender_label
+from .presentation import message_body, receipt_label, sender_label
 
 
 class TelegramReceiptsMixin:
@@ -20,7 +20,8 @@ class TelegramReceiptsMixin:
             i18n = self.i18n
             current = service.chat(chat.key) or chat
             lines = (sender_label(self.main_window, service, current, message), preview_time_text(message.date, i18n),
-                     receipt_label(i18n, current, message), *extra)
+                     receipt_label(i18n, current, message),
+                     message_body(self, message, chat=current) if not message.text else "", *extra)
             show_profile_text(self, i18n.t("message_data"), list(filter(None, lines)))
 
         properties = self._properties_for(message) or {}

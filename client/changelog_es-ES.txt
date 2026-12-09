@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- En Telegram, Ctrl+P fija o desfija el mensaje según los permisos y Ctrl+Shift+O lo reenvía a Mensajes guardados. Ctrl+flecha derecha pone o quita el pulgar arriba en ambos servicios. Escribe @ en un grupo y usa la flecha abajo para entrar en las sugerencias, Enter para elegir o Escape para volver. Puedes añadir texto al adjunto antes de enviarlo. Si el archivo descargado carece de nombre, se sugieren la fecha del mensaje y un número. Activa la traducción automática desde el menú del chat. Shift+Enter traduce un mensaje con Telegram y el menú del mensaje también permite utilizar el servicio configurado en los ajustes de IA.
+
 - Los mensajes de voz y de audio muestran directamente su duración. Los atajos para escuchar audio en Telegram son los mismos que en WhatsApp.
 
 - Los mensajes y las vistas previas de Telegram indican quién se unió a un grupo, quién salió y qué contacto se unió a Telegram. La información también aparece en la lista compartida.

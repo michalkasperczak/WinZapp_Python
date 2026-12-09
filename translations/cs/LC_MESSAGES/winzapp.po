@@ -7128,6 +7128,7 @@ msgid "document"
 msgstr "dokument"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/media_files.py
 msgctxt "default_filename_generic"
 msgid "file"
@@ -10050,13 +10051,14 @@ msgctxt "mention_no_suggestions"
 msgid "No mention suggestions"
 msgstr "Žádné návrhy zmínek"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
 #: client/ui/conversation_panel/mentions.py
 msgctxt "mention_suggestions_available"
 msgid "Mention suggestions available"
 msgstr "Jsou k dispozici návrhy zmínek"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
+#: client/ui/conversations.py
 msgctxt "mention_suggestions_label"
 msgid "Mention suggestions"
 msgstr "Návrhy zmínek"
@@ -12097,6 +12099,7 @@ msgid "{question}. Options: {options}"
 msgstr "{question}. Možnosti: {options}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/polls.py
+#: client/telegram/presentation.py
 #, python-brace-format
 msgctxt "poll_row_question"
 msgid "Poll: {name}"
@@ -12758,6 +12761,12 @@ msgstr "{name} reagoval {emoji} na:"
 msgctxt "reaction_preview_you"
 msgid "you reacted with {emoji} to:"
 msgstr "reagovali jste {emoji} na:"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/conversation_panel/message_menu.py
+msgctxt "reaction_thumbs_up"
+msgid "Toggle thumbs-up reaction"
+msgstr "Přidat nebo odebrat reakci palec nahoru"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/reactions_dialog.py
@@ -17856,6 +17865,11 @@ msgid "Ad report accepted."
 msgstr "Hlášení reklamy bylo přijato."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_animation"
+msgid "Animation"
+msgstr "Animace"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_api_id"
 msgid "Telegram API ID"
 msgstr "ID API Telegramu"
@@ -17871,10 +17885,14 @@ msgid "There are no archived Telegram chats."
 msgstr "V archivu nejsou žádné chaty Telegramu."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_downloads.py
 msgctxt "telegram_attachment"
 msgid "Telegram attachment"
 msgstr "Příloha Telegramu"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+msgctxt "telegram_attachment_caption"
+msgid "Attachment caption (optional)"
+msgstr "Popisek přílohy (nepovinný)"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_attachment_open_failed"
@@ -17921,6 +17939,16 @@ msgstr ""
 "způsob."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_auto_translation_off"
+msgid "Automatic translation disabled for this Telegram chat."
+msgstr "Automatický překlad je v tomto chatu na Telegramu vypnutý."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_auto_translation_on"
+msgid "Automatic translation enabled for this Telegram chat."
+msgstr "Automatický překlad je v tomto chatu na Telegramu zapnutý."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_back"
 msgid "Back to Telegram chats"
 msgstr "Zpět na chaty Telegramu"
@@ -17958,6 +17986,11 @@ msgstr "Spustit bota"
 msgctxt "telegram_bot_start_confirm"
 msgid "Start {name}?"
 msgstr "Spustit bota {name}?"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bot_write_access"
+msgid "Bot allowed to send messages"
+msgstr "Bot získal oprávnění posílat zprávy"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_call_group"
@@ -18220,6 +18253,11 @@ msgid "Choose who can still see the message after deletion."
 msgstr "Vyberte rozsah smazání zprávy."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_dice"
+msgid "Dice"
+msgstr "Hod kostkou"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_disconnected"
 msgid "Telegram disconnected."
 msgstr "Telegram je odpojen."
@@ -18393,9 +18431,19 @@ msgid "Leave the group {name}?"
 msgstr "Opustit skupinu {name}?"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_like_unavailable"
+msgid "The thumbs-up reaction is unavailable for this message."
+msgstr "Reakce palec nahoru není u této zprávy dostupná."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_loading_messages"
 msgid "Loading messages…"
 msgstr "Načítání zpráv…"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_location"
+msgid "Location"
+msgstr "Poloha"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_marked_read"
@@ -18473,7 +18521,7 @@ msgid "Unknown user"
 msgstr "Neznámý uživatel"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bot_buttons.py
+#: client/telegram/panel_bot_buttons.py client/telegram/presentation.py
 msgctxt "telegram_message_bot_actions"
 msgid "Bot commands and buttons"
 msgstr "Příkazy a tlačítka bota"
@@ -18630,8 +18678,8 @@ msgstr "Původní přepis"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_other_message"
-msgid "Other message"
-msgstr "Jiná zpráva"
+msgid "Unsupported message type"
+msgstr "Nepodporovaný typ zprávy"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_panel_keyboard"
@@ -18717,6 +18765,11 @@ msgstr "Reakce byla přidána."
 msgctxt "telegram_reaction_prompt"
 msgid "Enter a reaction emoji."
 msgstr "Zadejte emoji reakce."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reaction_removed"
+msgid "Reaction removed."
+msgstr "Reakce byla odebrána."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_reactions"
@@ -18855,6 +18908,21 @@ msgctxt "telegram_toggle_audio"
 msgid "Pause or resume audio"
 msgstr "Pozastavit nebo obnovit zvuk"
 
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_closed"
+msgid "Topic closed"
+msgstr "Téma bylo uzavřeno"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_created"
+msgid "Topic created"
+msgstr "Téma bylo vytvořeno"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_edited"
+msgid "Topic edited"
+msgstr "Téma bylo upraveno"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 #, python-brace-format
 msgctxt "telegram_topic_label"
@@ -18876,6 +18944,11 @@ msgstr "Název tématu může mít nejvýše 128 znaků."
 msgctxt "telegram_topic_opened"
 msgid "Topic {name}"
 msgstr "Téma {name}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_reopened"
+msgid "Topic reopened"
+msgstr "Téma bylo znovu otevřeno"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_transcribe"
@@ -18901,6 +18974,11 @@ msgstr "Telegram přepisuje hlasovou zprávu."
 msgctxt "telegram_transcription_ready"
 msgid "Telegram transcription ready."
 msgstr "Přepis z Telegramu je hotový."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_translate_with_provider"
+msgid "Translate with configured provider"
+msgstr "Přeložit vybranou službou"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_translation_failed"
@@ -22042,6 +22120,7 @@ msgstr ""
 "Oblast prostředku Microsoft (&region), prázdné pro globální prostředek"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_auto_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 #, python-brace-format
 msgctxt "translation_result"

@@ -78,7 +78,7 @@ def input_reply(key, target):
     return {"@type": "inputMessageReplyToMessage", "message_id": target}
 
 
-def send_text(key: ChatKey, text: str, *, reply_to: int | ExternalReply | None = None) -> dict:
+def send_text(key: ChatKey, text: str, *, reply_to: int | ExternalReply | None = None, entities=()) -> dict:
     if not text.strip():
         raise ValueError("message is empty")
     result = {
@@ -86,7 +86,7 @@ def send_text(key: ChatKey, text: str, *, reply_to: int | ExternalReply | None =
         **topic_fields(key),
         "input_message_content": {
             "@type": "inputMessageText",
-            "text": {"@type": "formattedText", "text": text, "entities": []},
+            "text": {"@type": "formattedText", "text": text, "entities": list(entities)},
             "clear_draft": True,
         },
     }

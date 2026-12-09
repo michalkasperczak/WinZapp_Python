@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Telegram’da Ctrl+P yetkiniz varsa mesajı sabitler veya sabitlemeyi kaldırır, Ctrl+Shift+O Kaydedilen Mesajlar’a iletir. Ctrl+Sağ Ok iki hizmette de beğeni tepkisini ekler veya kaldırır. Grupta @ yazıp Aşağı Ok ile önerilere geçin, Enter ile seçin veya Escape ile dönün. Dosyayı göndermeden önce açıklama ekleyebilirsiniz. İsimsiz dosyalara mesaj tarihi ve dosya numarası verilir. Sohbet menüsünden otomatik çeviriyi açabilirsiniz. Shift+Enter tek bir mesajı Telegram ile çevirir. Mesaj menüsünden yapay zekâ ayarlarında seçili hizmeti de kullanabilirsiniz.
+
 - Sesli mesajlar ve ses dosyaları süreyi doğrudan gösterir. Telegram’da ses dinleme kısayolları WhatsApp ile aynıdır.
 
 - Telegram mesajları ve sohbet önizlemeleri, gruba kimin katıldığını veya gruptan kimin ayrıldığını ve hangi kişinin Telegram’a katıldığını gösterir. Bu bilgiler ortak sohbet listesinde de görünür.

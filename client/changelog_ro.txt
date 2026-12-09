@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- În Telegram, Ctrl+P fixează sau anulează fixarea mesajului dacă ai permisiune, iar Ctrl+Shift+O îl redirecționează către Mesaje salvate. Ctrl+săgeată dreapta adaugă sau elimină reacția de apreciere în ambele servicii. Scrie @ într-un grup și folosește săgeata jos pentru sugestii, Enter pentru alegere sau Escape pentru întoarcere. Poți adăuga o descriere înainte de trimiterea fișierului. Fișierele fără nume primesc data mesajului și un număr. Meniul conversației activează traducerea automată. Shift+Enter traduce un mesaj prin Telegram, iar meniul mesajului permite și folosirea serviciului configurat pentru traducere în setările IA.
+
 - Mesajele vocale și audio afișează direct durata. Comenzile pentru ascultarea audio în Telegram sunt aceleași ca în WhatsApp.
 
 - Mesajele și previzualizările Telegram arată cine a intrat într-un grup, cine a ieșit și ce contact s-a alăturat Telegramului. Informația apare și în lista comună.

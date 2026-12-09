@@ -1,5 +1,6 @@
 """Select a usable Windows filename for a downloaded Telegram attachment."""
 
+from datetime import datetime
 import mimetypes
 import ntpath
 import re
@@ -16,6 +17,16 @@ def _extension(name):
     return suffix if _EXTENSION.fullmatch(suffix) else ""
 
 
+def _unnamed_attachment(message, prefix):
+    timestamp = ""
+    if message.date > 0:
+        try:
+            timestamp = datetime.fromtimestamp(message.date).strftime("%Y-%m-%d_%H-%M-%S")
+        except (OSError, OverflowError, ValueError):
+            pass
+    return "_".join(filter(None, (prefix, timestamp, str(message.file_id or message.message_id))))
+
+
 def attachment_filename(message, downloaded, fallback):
     name = _INVALID_NAME.sub("_", ntpath.basename(message.media_name)).strip().rstrip(". ")
     suffix = _extension(name)
@@ -27,7 +38,7 @@ def attachment_filename(message, downloaded, fallback):
         cached = _extension(ntpath.basename(downloaded))
         suffix = cached if cached.lower() not in ("", ".bin", ".tmp") else (
             inferred or _TYPICAL_EXTENSION.get(message.kind, ""))
-        name = (name or fallback) + suffix
+        name = (name or _unnamed_attachment(message, fallback)) + suffix
     if ntpath.isreserved(name):
         name = "_" + name
     return name

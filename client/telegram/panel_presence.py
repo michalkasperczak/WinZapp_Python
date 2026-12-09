@@ -111,6 +111,7 @@ class TelegramPresenceMixin:
 
     def _on_telegram_composer_changed(self, event):
         event.Skip()
+        self._update_telegram_mentions()
         if self._current_chat and self.IsShownOnScreen() and not self._voice_pending():
             if self.composer.GetValue().strip():
                 self._send_activity("chatActionTyping")

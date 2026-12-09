@@ -74,7 +74,8 @@ class TelegramPrivateActionsMixin:
 
     def _save_in_telegram(self):
         message = self._selected_message()
-        if message is None or self._saving_to_telegram:
+        if (message is None or self._saving_to_telegram or self._service is None
+                or self._current_chat is None or self._current_chat.is_self):
             return
         service = self._service
         self._saving_to_telegram = True

@@ -8,6 +8,7 @@ import wx
 
 from core.listed_chats import channels_listed
 
+from .panel_mentions import mention_entities
 from .list_rows import focus_row, focused_index, sync_rows
 from .membership_messages import MEMBERSHIP_MESSAGES
 from .models import emoji_choices
@@ -287,6 +288,7 @@ class TelegramChatsMixin:
 
     def _refresh_messages(self):
         self._membership_name_revision = getattr(self._service, "membership_name_revision", None)
+        self._telegram_auto_language = self._telegram_auto_target(self._current_chat)
         if self._current_chat is None:
             rows, separator = [], None
         else:
@@ -299,6 +301,7 @@ class TelegramChatsMixin:
         self._unread_row = separator
         self._set_message_rows(rows)
         self._update_message_actions()
+        self._apply_telegram_auto_translation(self._current_chat)
 
     def _update_message_actions(self):
         self._refresh_action_buttons()
@@ -335,7 +338,9 @@ class TelegramChatsMixin:
         self.send_button.Enable(False)
         self._set_status("status_pending", announce=False)
         key = self._current_chat.key
-        future = self._service.send_text(key, text, reply_to=self._reply_to)
+        previous, spans = self._mention_drafts.get(key, ("", ()))
+        options = {"entities": mention_entities(text, spans)} if previous == text and spans else {}
+        future = self._service.send_text(key, text, reply_to=self._reply_to, **options)
         future.add_done_callback(lambda f: wx.CallAfter(self._finish_send, key, f, text))
 
     def _refresh_send_button(self):
@@ -355,6 +360,7 @@ class TelegramChatsMixin:
             draft = self._drafts.get(key)
             if draft is not None and draft[0] == sent_text:
                 self._drafts.pop(key, None)
+                self._mention_drafts.pop(key, None)
             return
         if self.composer.GetValue() == sent_text:
             self.composer.Clear()
@@ -396,18 +402,29 @@ class TelegramChatsMixin:
         if copy_allowed(self._current_chat, message, self._properties_for(message)):
             self._copy_to_clipboard(message.text)
 
-    def _on_react(self, event=None):
+    def _on_react(self, event=None, quick_emoji=""):
         message = self._selected_message()
-        if self._reaction_pending or message is None or self._service is None or self._current_chat is None:
+        if (self._reaction_pending or message is None or self._service is None
+                or self._current_chat is None or message.message_id <= 0 or message.send_state):
             return
         self._reaction_pending = True
         self._refresh_action_buttons()
         service = self._service
         key, message_id = self._current_chat.key, message.message_id
+        if quick_emoji and quick_emoji in message.chosen_reactions:
+            future = service.message_action(key, message_id, "removeMessageReaction",
+                                            reaction_type={"@type": "reactionTypeEmoji", "emoji": quick_emoji})
+            self._watch_reaction(service, future, "telegram_reaction_removed")
+            return
         future = service.available_reactions(key, message_id)
-        future.add_done_callback(lambda f: wx.CallAfter(self._choose_reaction, service, key, message_id, f))
+        future.add_done_callback(lambda f: wx.CallAfter(self._choose_reaction, service, key, message_id, f, quick_emoji))
 
-    def _choose_reaction(self, service, key, message_id, future):
+    def _reaction_finished(self):
+        if not self.IsBeingDeleted():
+            self._reaction_pending = False
+            self._refresh_action_buttons()
+
+    def _choose_reaction(self, service, key, message_id, future, quick_emoji=""):
         if self.IsBeingDeleted() or self._service is not service:
             return
         self._reaction_pending = False
@@ -419,6 +436,12 @@ class TelegramChatsMixin:
             self._set_status("telegram_action_failed")
             return
         choices = emoji_choices(future.result())
+        if quick_emoji:
+            if quick_emoji not in choices:
+                self._set_status("telegram_like_unavailable")
+                return
+            self._send_telegram_reaction(service, key, message_id, quick_emoji)
+            return
         if not choices:
             self._set_status("telegram_no_reactions")
             return
@@ -431,13 +454,31 @@ class TelegramChatsMixin:
         finally:
             dialog.Destroy()
         if emoji and self._service is service:
-            future = service.add_reaction(key, message_id, emoji)
-            future.add_done_callback(lambda f: wx.CallAfter(self._on_action_result, f,
-                                                              "telegram_reaction_added"))
+            self._send_telegram_reaction(service, key, message_id, emoji)
+
+    def _send_telegram_reaction(self, service, key, message_id, emoji):
+        self._reaction_pending = True
+        self._refresh_action_buttons()
+        self._watch_reaction(service, service.add_reaction(key, message_id, emoji), "telegram_reaction_added")
+
+    def _watch_reaction(self, service, future, status):
+        def finish(result):
+            if self._service is service and not self.IsBeingDeleted():
+                self._reaction_finished()
+                self._on_action_result(result, status)
+
+        future.add_done_callback(lambda result: wx.CallAfter(finish, result))
 
     def _on_attach(self, event=None):
-        if self._service is None or self._current_chat is None or not accepts(self._current_chat, "messageDocument"):
+        service, chat = self._service, self._current_chat
+        if service is None or chat is None or not accepts(chat, "messageDocument"):
             return
+
+        def still_available():
+            current = self._current_chat
+            return bool(service is self._service and current and current.key == chat.key
+                        and accepts(current, "messageDocument"))
+
         dialog = wx.FileDialog(self, self.i18n.t("telegram_choose_attachment"),
                                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
@@ -446,9 +487,20 @@ class TelegramChatsMixin:
             path = dialog.GetPath()
         finally:
             dialog.Destroy()
-        future = self._service.send_document(self._current_chat.key, path)
+        if not still_available():
+            return
+        with wx.TextEntryDialog(self, self.i18n.t("telegram_attachment_caption"),
+                                self.i18n.t("telegram_choose_attachment"), style=wx.OK | wx.CANCEL | wx.TE_MULTILINE) as prompt:
+            if prompt.ShowModal() != wx.ID_OK or not still_available():
+                return
+            caption = prompt.GetValue().strip()
+        try:
+            future = service.send_document(chat.key, path, caption)
+        except (OSError, ValueError):
+            self._set_status("telegram_action_failed")
+            return
         self._set_status("status_pending", announce=False)
-        future.add_done_callback(lambda f: wx.CallAfter(self._on_action_result, f))
+        self._after_operation(future, valid=still_available)
 
     def _on_back(self, event=None):
         if self._voice_pending():
@@ -462,6 +514,7 @@ class TelegramChatsMixin:
         self._show_pane("chats")
 
     def _close_current_chat(self):
+        self._dismiss_telegram_mentions()
         self._bot_menu_followup = None
         self._stop_sending_activity()
         self._stop_playback()

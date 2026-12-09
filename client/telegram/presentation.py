@@ -39,6 +39,19 @@ def sender_label(window, service, chat, message) -> str:
     return chat.title if chat is not None and chat.kind == "chatTypePrivate" else ""
 
 
+_CONTENT_LABELS = {
+    "messageAnimation": "telegram_animation",
+    "messageSticker": "sticker",
+    "messageDice": "telegram_dice",
+    "messageLocation": "telegram_location",
+    "messageVenue": "telegram_location",
+    "messagePinMessage": "telegram_message_pinned",
+    "messageBotWriteAccessAllowed": "telegram_bot_write_access",
+    "messageForumTopicCreated": "telegram_topic_created",
+    "messageForumTopicEdited": "telegram_topic_edited",
+}
+
+
 def message_body(panel, message, *, chat=None) -> str:
     i18n = panel.i18n
     if is_membership_message(message, chat):
@@ -65,7 +78,18 @@ def message_body(panel, message, *, chat=None) -> str:
         return f"{media}, {message.text}" if message.text else media
     if message.kind == "messageContact":
         return f"{i18n.t('telegram_shared_contact')}, {message.text}" if message.text else i18n.t("telegram_shared_contact")
-    return message.text or i18n.t("telegram_other_message")
+    detail = message.content_detail
+    if message.kind == "messagePoll" and detail:
+        return i18n.t("poll_row_question").format(name=detail)
+    if message.kind == "messageForumTopicIsClosedToggled":
+        return i18n.t("telegram_topic_closed" if detail == "closed" else "telegram_topic_reopened")
+    if (label := _CONTENT_LABELS.get(message.kind)):
+        return ", ".join(filter(None, (i18n.t(label), detail or message.text)))
+    if message.text or detail:
+        return message.text or detail
+    if message.bot_buttons:
+        return i18n.t("telegram_message_bot_actions")
+    return i18n.t("telegram_other_message")
 
 
 def chat_label(panel, chat: ChatPreview) -> str:
@@ -121,7 +145,11 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     quoted_sender = sender_label(window, panel._service, chat, quoted) if quoted else ""
     replying = i18n.t("replying_to").format(name=quoted_sender) if quoted_sender else ""
     hide_sender = not sender or (message.is_outgoing and hide_own_sender_enabled(window.settings))
-    parts = [row_lead(sender, replying, message_body(panel, message, chat=chat), hide_sender)]
+    body = message_body(panel, message, chat=chat)
+    translate = getattr(panel, "_telegram_translated_body", None)
+    if translate is not None:
+        body = translate(chat, message, body)
+    parts = [row_lead(sender, replying, body, hide_sender)]
     if message.transcript and (message.key, message.message_id) in getattr(panel, "_inline_transcripts", ()):
         parts.append(i18n.t("transcription_inline_spoken").format(text=message.transcript))
     date = FormattingMixin._format_date(panel, message.date)

@@ -83,7 +83,7 @@ class TelegramDownloadsMixin:
             self._set_status("telegram_action_failed")
             return
 
-        filename = attachment_filename(message, source, self.i18n.t("telegram_attachment"))
+        filename = attachment_filename(message, source, self.i18n.t("default_filename_generic"))
         wildcard = attachment_wildcard(filename, self.i18n.t("all_files"))
         with wx.FileDialog(self, self.i18n.t("save_as"),
                            defaultDir=resolve_save_dialog_folder(self.main_window.settings),

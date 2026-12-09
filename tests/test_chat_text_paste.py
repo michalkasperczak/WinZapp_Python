@@ -8,6 +8,7 @@ import wx
 from core.keyboard_shortcuts import SECTION
 from main_window.combined_chats import CombinedChatSources
 from telegram.models import ChatKey, ChatPreview
+from telegram.panel_chat_actions import TelegramChatActionsMixin
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import TelegramCommandsMixin
 from ui import clipboard_text
@@ -75,7 +76,7 @@ def test_telegram_paste_callback_requires_an_exact_writable_destination():
 
 
 def test_telegram_chat_paste_action_uses_same_setting_for_execution_menu_and_help():
-    class Panel(TelegramCommandsMixin, TelegramChatsMixin):
+    class Panel(TelegramCommandsMixin, TelegramChatsMixin, TelegramChatActionsMixin):
         pass
 
     panel = Panel()
@@ -86,6 +87,7 @@ def test_telegram_chat_paste_action_uses_same_setting_for_execution_menu_and_hel
     panel._can_add_contact = lambda profile: False
     panel._voice_pending = lambda: False
     panel._chat_update_pending = set()
+    panel._open_list = "chats"
     panel._navigation_actions = lambda view: ()
     selection = ChatPreview(ChatKey("telegram", "one", 4), "Example", "", 0, 0, True, "chatTypePrivate")
     panel._selected_chat = lambda: selection

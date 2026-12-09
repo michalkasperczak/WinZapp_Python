@@ -3,8 +3,11 @@
 from collections import Counter
 
 
+THUMBS_UP = "👍"
+
+
 DEFAULT_QUICK_REACTIONS = (
-    "❤️", "👍", "👎", "😂", "😮", "😢", "🙏", "🔥", "🎉", "💯", "😎", "🥰",
+    "❤️", THUMBS_UP, "👎", "😂", "😮", "😢", "🙏", "🔥", "🎉", "💯", "😎", "🥰",
 )
 REACTION_HISTORY_LIMIT = 100
 

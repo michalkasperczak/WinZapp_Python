@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- V Telegramu Ctrl+P připíná a odepíná zprávu podle oprávnění. Ctrl+Shift+O ji přepošle do Uložených zpráv. Ctrl+šipka vpravo přidá nebo odebere palec nahoru v obou službách. Po @ ve skupině přejděte šipkou dolů na návrhy a použijte Enter nebo Escape. K příloze lze přidat popisek. Návrh názvu souboru bez původního názvu obsahuje datum zprávy a číslo souboru. Nabídka chatu zapíná automatický překlad Telegramu. Shift+Enter přeloží jednu zprávu, nabídka zprávy umožňuje také použít službu z nastavení AI.
+
 - Hlasové a zvukové zprávy uvádějí přímo svou délku. Telegram používá pro přehrávání zvuku stejné klávesy jako WhatsApp.
 
 - Zprávy a náhledy konverzací Telegramu uvádějí, kdo se připojil ke skupině, kdo ji opustil a který kontakt se připojil k Telegramu. Platí to i pro společný seznam konverzací.

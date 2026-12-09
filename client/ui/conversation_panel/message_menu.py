@@ -344,6 +344,8 @@ class MessageMenuMixin:
                 )
 
         if not is_call:
+            like_item = menu.Append(wx.ID_ANY, popup_item_label(self, i18n.t("reaction_thumbs_up"), "message_list.like"))
+            self.Bind(wx.EVT_MENU, lambda event: self._like_message(msg), like_item)
             # React (opens emoji picker) — Ctrl+Shift+R
             react_item = menu.Append(wx.ID_ANY, f"{i18n.t('react_to_message')}\tCtrl+Shift+R")
             self.Bind(

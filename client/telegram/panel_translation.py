@@ -4,6 +4,14 @@ from __future__ import annotations
 
 import wx
 
+from app_paths import global_dir
+from core.ai_credentials import CredentialError, CredentialStore, store_for_translation
+from core.ai_media.errors import DescriptionError
+from core.ai_media.service import RequestToken, submit
+from core.message_translation import (
+    credential_id, not_ready_key, settings_from, translate, translation_model_ready, uses_key,
+)
+
 from core.i18n import LANGUAGE_NAMES
 from core.text_translation.languages import language_code
 from ui.message_viewer import show_message_text
@@ -35,6 +43,17 @@ def translation_target(window, locale):
     return "pt-BR" if locale.casefold() == "pt-br" else locale.split("-", 1)[0].lower()
 
 
+def configured_translation(window):
+    app = getattr(window, "_app_settings", None)
+    if app is None:
+        return settings_from(None)
+    try:
+        read = getattr(app, "get_snapshot", app.get)
+        return settings_from(read("message_translation"))
+    except (OSError, RuntimeError, ValueError):
+        return settings_from(None)
+
+
 def _translation_error_status(error):
     if isinstance(error, TelegramError):
         if error.code in (406, 429) or error.reason == "TRANSLATE_REQ_QUOTA_EXCEEDED":
@@ -51,6 +70,60 @@ class TelegramTranslationMixin:
         message = self._selected_message()
         if telegram_translation_available(self._current_chat, message):
             self._request_telegram_translation(message)
+
+    def _translate_with_configured_provider(self):
+        message = self._selected_message()
+        chat = self._current_chat
+        config = configured_translation(self.main_window)
+        if (not self._service or not config.provider or not telegram_translation_available(chat, message)
+                or not copy_allowed(chat, message, self._properties_for(message))):
+            return
+        if not translation_model_ready(config):
+            self._set_status(not_ready_key(config))
+            return
+        if getattr(self, "_provider_translation_pending", False):
+            self._set_status("ai_error_busy")
+            return
+        text = _message_text(message) or message.transcript.strip()
+        service = self._service
+        generation, key = self._history_generation, message_identity(message)
+        token = RequestToken()
+
+        def work():
+            api_key = ""
+            if uses_key(config.provider):
+                try:
+                    provider = credential_id(config)
+                    api_key = store_for_translation(CredentialStore(global_dir()), provider).get(provider)
+                except CredentialError:
+                    raise DescriptionError("credentials") from None
+            return translate(config, api_key, text, token)
+
+        def finish(answer, error):
+            self._provider_translation_pending = False
+            if self.IsBeingDeleted() or self._service is not service:
+                return
+            if self._status_key == "translation_waiting":
+                self._set_status("telegram_connected", announce=False)
+            if (generation != self._history_generation or not self.messages_list.HasFocus()
+                    or not self._selection_is("messages", *key)):
+                return
+            current = self._selected_message()
+            if (not current or (_message_text(current) or current.transcript.strip()) != text
+                    or not copy_allowed(self._current_chat, current, self._properties_for(current))):
+                return
+            if error or not answer:
+                self._set_status(error or "telegram_translation_failed")
+                return
+            show_message_text(self.main_window, answer, title=self.i18n.t("translation_message"), allow_copy=True)
+
+        self._provider_translation_pending = True
+        try:
+            submit(work, lambda answer, error: wx.CallAfter(finish, answer, error))
+        except DescriptionError as error:
+            finish(None, error.key)
+        else:
+            self._set_status("translation_waiting")
 
     def _request_telegram_translation(self, message, *, transcript=False, language=None):
         service = self._service

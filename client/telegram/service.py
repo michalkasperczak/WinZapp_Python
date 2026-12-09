@@ -168,9 +168,9 @@ class TelegramService(TelegramDirectoryMixin):
         self._check_account(key)
         return self.request(open_message_content(key, message_id))
 
-    def send_text(self, key: ChatKey, text: str, *, reply_to: int | ExternalReply | None = None) -> Future:
+    def send_text(self, key: ChatKey, text: str, *, reply_to: int | ExternalReply | None = None, entities=()) -> Future:
         self._check_account(key)
-        return self.request(send_text(key, text, reply_to=reply_to))
+        return self.request(send_text(key, text, reply_to=reply_to, entities=entities))
 
     def add_reaction(self, key: ChatKey, message_id: int, emoji: str) -> Future:
         self._check_account(key)

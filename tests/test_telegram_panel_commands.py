@@ -227,3 +227,21 @@ def test_composer_follows_winzapp_send_and_newline_bindings():
     panel._composer_key(event)
     panel._on_send_text.assert_called_once_with()
     event.Skip.assert_not_called()
+
+
+def test_message_pin_and_like_apply_only_on_the_message_list():
+    panel = Panel()
+    panel._properties_for = lambda selected: {"can_be_pinned": True, "can_be_forwarded": True}
+    panel._toggle_message_pin = Mock()
+    panel._on_react = Mock()
+    assert panel._find_action_for_key("messages", (2, ord("P")), in_message_list=True) == "message_pin"
+    assert panel._find_action_for_key("messages", (2, wx.WXK_RIGHT), in_message_list=True) == "like"
+    assert panel._find_action_for_key("messages", (2, ord("P")), in_composer=True) is None
+    assert panel._find_action_for_key("messages", (2, wx.WXK_RIGHT), in_composer=True) is None
+    panel._run_action("messages", "message_pin")
+    panel._run_action("messages", "like")
+    panel._toggle_message_pin.assert_called_once_with()
+    panel._on_react.assert_called_once_with(None, "👍")
+    actions = {action.name: action for action in panel._actions("messages")}
+    assert panel._action_shortcut_names(actions["like"])
+    assert panel._action_shortcut_names(actions["message_pin"])

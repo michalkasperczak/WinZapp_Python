@@ -11,6 +11,7 @@ import time
 import wx
 from ui.dialogs.emoji_picker import choose_reaction_emoji, skin_tone_step
 from core.reaction_shortcuts import (
+    THUMBS_UP,
     quick_reaction_at,
     quick_reactions,
     reaction_to_send,
@@ -169,14 +170,19 @@ class ReactionsMixin:
         index = self.messages_list.GetFirstSelected()
         if index < 0 or index >= len(self._sorted_messages):
             return
-        msg = self._sorted_messages[index]
+        reactions = self.main_window.settings.get("reactions", {})
+        self._toggle_quick_reaction(
+            self._sorted_messages[index], quick_reaction_at(reactions.get("quick_reaction_slots"), digit))
+
+    def _like_message(self, message):
+        self._toggle_quick_reaction(message, THUMBS_UP)
+
+    def _toggle_quick_reaction(self, msg, chosen):
         if self._is_separator(msg) or self._reject_system_event_action(msg):
             return
         msg_id = (msg.get("key") or {}).get("id", "")
         if not msg_id:
             return
-        reactions = self.main_window.settings.get("reactions", {})
-        chosen = quick_reaction_at(reactions.get("quick_reaction_slots"), digit)
         current = (self._reaction_map.get(msg_id) or {}).get(self._SELF_REACTOR_KEY, "")
         self._send_reaction(msg, reaction_to_send(chosen, current))
 

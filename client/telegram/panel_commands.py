@@ -5,6 +5,7 @@ from __future__ import annotations
 import wx
 
 from core.keyboard_shortcuts import SECTION, binding_for
+from core.reaction_shortcuts import THUMBS_UP
 from core.shortcut_catalog import SHORTCUTS
 from ui.shortcut_bindings import event_chord, make_shortcut_table
 from ui.shortcut_names import shortcut_name
@@ -99,6 +100,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         properties = self._properties_for(selected) or {}
         can_copy = copy_allowed(self._current_chat, selected, properties)
         can_reply = bool(can_send and selected and selected.can_reply and properties.get("can_be_replied", True))
+        can_react = bool(selected and self._service and selected.message_id > 0
+                         and not selected.send_state and not self._reaction_pending)
         return (
             Action("send_text", "send_message", "_on_send_text", can_send, ("composer.send",), composer_only=True),
             Action("newline", "shortcut_newline", "_insert_composer_newline", can_send,
@@ -108,8 +111,10 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             Action("reply", "telegram_reply", "_on_reply", can_reply,
                    ("messages.ID_ALT_R",), button=True),
             Action("cancel_reply", "telegram_cancel_reply", "_cancel_reply", self._reply_to is not None),
-            Action("react", "telegram_react", "_on_react", bool(selected and self._service and not self._reaction_pending),
+            Action("react", "telegram_react", "_on_react", can_react,
                    ("messages.ID_CTRL_SHIFT_R",), button=True),
+            Action("like", "reaction_thumbs_up", "_on_react", can_react,
+                   ("message_list.like",), list_only=True, args=(None, THUMBS_UP)),
             *self._selected_message_actions(selected, properties),
             Action("attach", "add_attachment", "_on_attach", can_document,
                    ("messages.ID_CTRL_SHIFT_A",), button=True),
@@ -177,7 +182,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         return False
 
     def overridden_navigation_shortcuts(self):
-        return _UNAVAILABLE_NAV.union(_AUDIO_EDGES, *(action.keys for action in self._navigation_actions()))
+        return _UNAVAILABLE_NAV.union(_AUDIO_EDGES, ("messages.ID_CTRL_SHIFT_O",), *(action.keys for action in self._navigation_actions()))
 
     def _run_action(self, view: str, name: str):
         for action in self._actions(view):
@@ -234,6 +239,12 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         focus = wx.Window.FindFocus()
         chord = telegram_chord(event)
         view = self._command_view(focus)
+        if focus is getattr(self, "_telegram_mentions", None):
+            event.Skip()
+            return
+        if focus is self.composer and chord == (0, wx.WXK_ESCAPE) and self._telegram_mentions.IsShown():
+            self._dismiss_telegram_mentions()
+            return
         if chord == (2, wx.WXK_F1) or (chord == (0, wx.WXK_F1) and not hasattr(self.main_window, "on_f1")):
             self.show_telegram_help(view)
             return
@@ -264,6 +275,11 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
 
     def _composer_key(self, event):
         chord = event_chord(event)
+        if (chord == (0, wx.WXK_DOWN) and self._telegram_mentions.IsShown()
+                and self._mention_context() == self._mention_marker[0]):
+            self._telegram_mentions.SetSelection(0)
+            self._telegram_mentions.SetFocus()
+            return
         name = self._find_action_for_key("messages", chord, in_composer=True)
         if name in ("send_text", "newline"):
             self._run_action("messages", name)

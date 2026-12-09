@@ -40,6 +40,8 @@ from telegram.panel_private_actions import TelegramPrivateActionsMixin
 from telegram.panel_search import TelegramSearchMixin
 from telegram.panel_timeline_navigation import TelegramTimelineNavigationMixin
 from telegram.panel_translation import TelegramTranslationMixin
+from telegram.panel_mentions import TelegramMentionsMixin
+from telegram.panel_auto_translation import TelegramAutoTranslationMixin
 from telegram.panel_voice import TelegramVoiceMixin
 from telegram.service import TelegramEvent, TelegramService
 from telegram.session import TelegramSession, tdlib_parameters
@@ -88,7 +90,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                     TelegramMediaBrowserMixin, TelegramMessageActionsMixin,
                     TelegramOperationsMixin, TelegramPresenceMixin, TelegramProfilesMixin, TelegramReceiptsMixin,
                     TelegramMessageViewMixin, TelegramPrivateActionsMixin, TelegramSearchMixin,
-                    TelegramTimelineNavigationMixin, TelegramTranslationMixin,
+                    TelegramTimelineNavigationMixin, TelegramTranslationMixin, TelegramMentionsMixin,
+                    TelegramAutoTranslationMixin,
                     TelegramVoiceMixin, TelegramPlaybackMixin, TelegramAudioSpeedMixin, wx.Panel):
     def __init__(self, main_window, parent, credentials: tuple[int, str]):
         super().__init__(parent)
@@ -211,6 +214,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.composer.Bind(wx.EVT_TEXT, self._on_telegram_composer_changed)
         self.composer.Bind(wx.EVT_KEY_DOWN, self._composer_key)
         message_sizer.Add(self.composer, 0, wx.EXPAND | wx.ALL, 5)
+        self._init_telegram_mentions(self.messages_pane, message_sizer)
         actions = wx.WrapSizer(wx.HORIZONTAL)
         self.send_button = wx.Button(self.messages_pane, label=i18n.t("send_message"))
         self.send_button.Bind(wx.EVT_BUTTON, self._on_send_text)
@@ -619,6 +623,12 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._saving_to_telegram = False
         self._voice_recognition.clear()
         self._telegram_translation_pending = None
+        self._telegram_auto_pending = None
+        self._telegram_auto_language = None
+        self.__dict__.pop("_telegram_auto_results", None)
+        self.__dict__.pop("_telegram_auto_retry", None)
+        self._dismiss_telegram_mentions()
+        self._mention_drafts.clear()
         self._inline_transcripts.clear()
         self._context_waiter = None
         self._chat_update_pending.clear()

@@ -133,6 +133,8 @@ class MessagePreview:
     call: CallRecord | None = None
     mime_type: str = ""
     membership_user_ids: tuple[int, ...] = ()
+    chosen_reactions: tuple[str, ...] = ()
+    content_detail: str = ""
 
 
 def emoji_choices(reactions: dict) -> list[str]:
@@ -246,6 +248,26 @@ def forum_topic_id(raw):
     return value if topic.get("@type") == "messageTopicForum" and type(value) is int and 1 <= value < 2**31 else None
 
 
+def preview_detail(kind, content):
+    if kind == "messagePoll":
+        question = (content.get("poll") or {}).get("question") or ""
+        return question.get("text", "") if isinstance(question, dict) else question
+    if kind == "messageSticker":
+        return (content.get("sticker") or {}).get("emoji") or ""
+    if kind in ("messageAnimatedEmoji", "messageDice"):
+        return content.get("emoji") or ""
+    if kind == "messageVenue":
+        venue = content.get("venue") or {}
+        return ", ".join(filter(None, (venue.get("title"), venue.get("address"))))
+    if kind == "messageForumTopicIsClosedToggled":
+        return "closed" if content.get("is_closed") else "open"
+    if kind in ("messageForumTopicCreated", "messageForumTopicEdited"):
+        return content.get("name") or ""
+    if kind == "messageCustomServiceAction":
+        return content.get("text") or ""
+    return ""
+
+
 def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> MessagePreview:
     key = ChatKey("telegram", account_id, raw.get("chat_id"), forum_topic_id(raw) or fallback_topic)
     content = raw.get("content") or {}
@@ -288,6 +310,11 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         if (reaction_type := item.get("type") or {}).get("@type") == "reactionTypeEmoji"
         and reaction_type.get("emoji")
     )
+    chosen_reactions = tuple(
+        reaction["emoji"] for item in reaction_items if item.get("is_chosen")
+        and (reaction := item.get("type") or {}).get("@type") == "reactionTypeEmoji"
+        and reaction.get("emoji")
+    )
     sender = raw.get("sender_id") or {}
     sender_is_chat = sender.get("@type") == "messageSenderChat"
     sender_id = sender.get("chat_id" if sender_is_chat else "user_id")
@@ -327,4 +354,6 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
                     or (content_type == "messageVideoNote" and content.get("is_viewed"))),
         call=call_record(content, bool(raw.get("is_outgoing"))),
         membership_user_ids=membership_user_ids(raw),
+        chosen_reactions=chosen_reactions,
+        content_detail=preview_detail(content_type, content),
     )

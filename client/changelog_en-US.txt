@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- On a Telegram message, Ctrl+P pins or unpins it where permitted, and Ctrl+Shift+O forwards it to Saved Messages. Ctrl+Right Arrow toggles a thumbs-up in both services. Telegram group mentions appear after @. Press Down to enter the suggestions, Enter to insert, or Escape to return. You can add a caption before sending a file. Downloaded files without an original name include the message date and a file number. Telegram chat menus let you toggle automatic translation. Shift+Enter translates one message through Telegram. The message menu can also use the provider configured in AI settings.
+
 - Voice and audio messages show their length directly. Telegram uses the same keys as WhatsApp for listening to audio.
 
 - Telegram chat previews and message lists now identify people who join or leave a group and contacts who join Telegram. This also applies to the shared conversation list.

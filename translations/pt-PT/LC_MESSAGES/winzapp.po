@@ -18338,6 +18338,12 @@ msgctxt "telegram_chat_archived"
 msgid "Chat archived."
 msgstr "Conversa arquivada."
 
+#. Telegram chat history cleared, the chat stays listed
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_cleared"
+msgid "Telegram chat cleared."
+msgstr "Conversa do Telegram limpa."
+
 #. Telegram chat list deletion
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_deleted"

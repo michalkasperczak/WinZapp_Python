@@ -240,7 +240,14 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         chord = telegram_chord(event)
         view = self._command_view(focus)
         if focus is getattr(self, "_telegram_mentions", None):
-            event.Skip()
+            # Enter and Escape never reach the list's own key handler: the
+            # window uses them before a list box gets them.
+            if chord == (0, wx.WXK_RETURN):
+                self._pick_telegram_mention()
+            elif chord == (0, wx.WXK_ESCAPE):
+                self._dismiss_telegram_mentions(focus=True)
+            else:
+                event.Skip()
             return
         if focus is self.composer and chord == (0, wx.WXK_ESCAPE) and self._telegram_mentions.IsShown():
             self._dismiss_telegram_mentions()

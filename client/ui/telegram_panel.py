@@ -629,6 +629,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.__dict__.pop("_telegram_auto_retry", None)
         self._dismiss_telegram_mentions()
         self._mention_drafts.clear()
+        self._refresh_mention_buttons()
         self._inline_transcripts.clear()
         self._context_waiter = None
         self._chat_update_pending.clear()

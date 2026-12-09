@@ -269,6 +269,7 @@ class TelegramChatsMixin:
         draft, self._reply_to = self._drafts.get(chat.key, ("", None))
         self.composer.ChangeValue(draft)
         self.composer.SetInsertionPointEnd()
+        self._refresh_mention_buttons()
         self.reply_status.SetLabel(self.i18n.t("telegram_replying") if self._reply_to else "")
         self._refresh_chat_heading()
         self.composer.Enable(accepts(chat, "messageText"))
@@ -546,6 +547,7 @@ class TelegramChatsMixin:
                 self._drafts.pop(key, None)
             self._service.close_chat(key)
         self._current_chat = None
+        self._refresh_mention_buttons()
         self._reset_history()
         self._last_viewed_message = None
         self._unread_after = self._unread_row = None

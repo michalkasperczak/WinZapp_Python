@@ -2,7 +2,7 @@ V3.0.1.0
 
 - Alt+3 przechodzi prosto do pierwszej nieprzeczytanej wiadomości. WinZapp odczytuje licznik razem z jej treścią. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.
 
-- Na wiadomości Telegrama Ctrl+P przypina lub odpina ją, gdy pozwalają na to uprawnienia. Ctrl+Shift+O przekazuje ją do Zapisanych wiadomości. W obu komunikatorach Ctrl+strzałka w prawo dodaje lub usuwa kciuk w górę. W grupie Telegrama wpisz @, wejdź w podpowiedzi strzałką w dół, wybierz uczestnika i użyj Entera. Escape wraca do pola pisania. Przed wysłaniem pliku możesz dodać podpis. Przy pobieraniu pliku bez nazwy WinZapp podpowiada datę wiadomości i numer pliku. Menu czatu pozwala włączyć automatyczne tłumaczenie przez Telegram. Shift+Enter tłumaczy jedną wiadomość przez Telegram. Menu wiadomości pozwala też użyć usługi wybranej w ustawieniach AI.
+- Na wiadomości Telegrama Ctrl+P przypina lub odpina ją, gdy pozwalają na to uprawnienia. Ctrl+Shift+O przekazuje ją do Zapisanych wiadomości. W obu komunikatorach Ctrl+strzałka w prawo dodaje lub usuwa kciuk w górę. W grupie Telegrama wpisz @, wejdź w podpowiedzi strzałką w dół, wybierz uczestnika i użyj Entera. Escape wraca do pola pisania. Pod polem pisania każda wstawiona wzmianka ma przycisk „Usuń wzmiankę”. Przed wysłaniem pliku możesz dodać podpis. Przy pobieraniu pliku bez nazwy WinZapp podpowiada datę wiadomości i numer pliku. Menu czatu pozwala włączyć automatyczne tłumaczenie przez Telegram. Shift+Enter tłumaczy jedną wiadomość przez Telegram. Menu wiadomości pozwala też użyć usługi wybranej w ustawieniach AI.
 
 - Przy głosówkach i plikach audio WinZapp podaje samą długość nagrania, na przykład „Wiadomość głosowa 5 sekund”. Skróty odtwarzania audio w Telegramie działają tak samo jak w WhatsAppie.
 

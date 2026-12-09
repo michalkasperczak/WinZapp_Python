@@ -1,14 +1,18 @@
 from dataclasses import replace
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
+import wx
 
 from core.keyboard_shortcuts import binding_for, conflicts
 from core.shortcut_catalog import SHORTCUTS
 from telegram.models import ChatKey, ChatPreview, message_from_td
 from telegram.panel_auto_translation import automatic_candidates, translation_cache_key, translation_chat_setting
-from telegram.panel_mentions import Mention, mention_entities, mention_query, move_mentions
+from telegram.panel_commands import TelegramCommandsMixin
+from telegram.panel_mentions import Mention, TelegramMentionsMixin, mention_entities, mention_query, move_mentions
 from telegram.presentation import chat_preview_label, message_body, message_label
+from tests.conftest import hidden_frame
 
 
 @pytest.mark.parametrize("kind,details,spoken", [
@@ -66,3 +70,111 @@ def test_new_shortcuts_have_no_conflict_in_active_scope(id, chord):
     shortcut = next(rule for rule in SHORTCUTS if rule.id == id)
     assert binding_for(shortcut, {}, str) == chord
     assert not conflicts(shortcut, chord, {}, SHORTCUTS, str)
+
+
+@pytest.mark.parametrize("key, handler", [
+    (wx.WXK_RETURN, "_pick_telegram_mention"),
+    (wx.WXK_NUMPAD_ENTER, "_pick_telegram_mention"),
+    (wx.WXK_ESCAPE, "_dismiss_telegram_mentions"),
+])
+def test_enter_and_escape_on_the_suggestions_reach_them(monkeypatch, key, handler):
+    # A list box never gets these keys itself, so the panel's key hook must handle them.
+    suggestions = object()
+    panel = SimpleNamespace(_telegram_mentions=suggestions, _pick_telegram_mention=Mock(),
+                            _dismiss_telegram_mentions=Mock(), _command_view=lambda focus: "messages")
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: suggestions))
+    event = SimpleNamespace(GetKeyCode=lambda: key, GetModifiers=lambda: 0, Skip=Mock())
+    TelegramCommandsMixin._telegram_key(panel, event)
+    getattr(panel, handler).assert_called_once()
+    event.Skip.assert_not_called()
+
+
+def test_picking_a_suggestion_says_that_it_is_a_mention():
+    key = ChatKey("telegram", "test", -100)
+    composer = SimpleNamespace(GetRange=lambda start, end: "@pau"[start:end], Replace=Mock(), SetInsertionPoint=Mock(),
+                               GetValue=lambda: "@paulina_k ", SetFocus=Mock())
+    panel = SimpleNamespace(
+        _telegram_mentions=SimpleNamespace(GetSelection=lambda: 0),
+        _mention_choices=[SimpleNamespace(mention="@paulina_k", title="Paulina Kowalska", user_id=71)],
+        _mention_marker=((key, 4, 4, "@pau", "pau"), False), _current_chat=SimpleNamespace(key=key),
+        composer=composer, _mention_drafts={}, i18n=SimpleNamespace(t=lambda name: name + ": {name}"),
+        main_window=SimpleNamespace(output=Mock()), _dismiss_telegram_mentions=Mock(),
+        _refresh_mention_buttons=Mock())
+    panel._set_mention_draft = lambda *args: TelegramMentionsMixin._set_mention_draft(panel, *args)
+    TelegramMentionsMixin._pick_telegram_mention(panel)
+    composer.Replace.assert_called_once_with(0, 4, "@paulina_k ")
+    assert panel._mention_drafts[key][1] == (Mention(0, 10, 71),)
+    # The same name as the field and the "Remove mention" button.
+    panel.main_window.output.assert_called_once_with("telegram_mention_added: paulina_k", interrupt=False)
+
+
+class MentionPanel(TelegramMentionsMixin):
+    def __init__(self, parent):
+        self.i18n = SimpleNamespace(t=lambda key: {"remove_mention": "Usuń wzmiankę o @{name}"}.get(key, key))
+        self.messages_pane = parent
+        self._current_chat = ChatPreview(ChatKey("telegram", "test", -100), "Group", "", 0, 0, True,
+                                         "chatTypeBasicGroup")
+        self._service = None
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        self.composer = wx.TextCtrl(parent, style=wx.TE_MULTILINE)
+        self.composer.Bind(wx.EVT_TEXT, lambda event: self._update_telegram_mentions())
+        self._init_telegram_mentions(parent, sizer)
+        parent.SetSizer(sizer)
+
+    def labels(self):
+        return [button.GetLabel() for button in self._mention_buttons.GetChildren()]
+
+
+@pytest.fixture
+def mention_panel(wx_app):
+    frame = hidden_frame()
+    try:
+        yield MentionPanel(wx.Panel(frame))
+    finally:
+        frame.Destroy()
+
+
+@pytest.mark.parametrize("text", ["Hi @Ann and @Bob ", "Hi 🙂\n@Ann and @Bob "])
+def test_each_mention_has_a_button_that_takes_it_out_of_the_draft(mention_panel, text):
+    panel = mention_panel
+    key = panel._current_chat.key
+    panel.composer.ChangeValue(text)
+    ann, bob = text.index("@Ann"), text.index("@Bob")
+    panel._set_mention_draft(key, text, (Mention(ann, ann + 4, 1), Mention(bob, bob + 4, 2)))
+    assert panel.labels() == ["Usuń wzmiankę o @Ann", "Usuń wzmiankę o @Bob"]
+    assert panel._mention_buttons.IsShown()
+    panel._remove_telegram_mention(0)
+    left = text.replace("@Ann ", "")
+    assert panel.composer.GetValue() == left
+    assert panel._mention_drafts[key] == (left, (Mention(left.index("@Bob"), left.index("@Bob") + 4, 2),))
+    assert panel.labels() == ["Usuń wzmiankę o @Bob"]
+    panel.composer.Clear()
+    assert key not in panel._mention_drafts
+    assert panel.labels() == [] and not panel._mention_buttons.IsShown()
+
+
+def test_mention_buttons_follow_the_open_chat_and_keep_an_ampersand(mention_panel):
+    panel = mention_panel
+    group = panel._current_chat
+    panel.composer.ChangeValue("@R&D ")
+    panel._set_mention_draft(group.key, "@R&D ", (Mention(0, 4, 1),))
+    assert panel.labels() == ["Usuń wzmiankę o @R&&D"]
+    panel._current_chat = replace(group, key=ChatKey("telegram", "test", -200))
+    panel._refresh_mention_buttons()
+    assert panel.labels() == [] and not panel._mention_buttons.IsShown()
+    panel._current_chat = group
+    panel._refresh_mention_buttons()
+    assert panel.labels() == ["Usuń wzmiankę o @R&&D"]
+
+
+def test_a_mention_button_removes_its_mention_after_its_own_click(mention_panel, wx_app):
+    panel = mention_panel
+    key = panel._current_chat.key
+    panel.composer.ChangeValue("Hi @Ann ")
+    panel._set_mention_draft(key, "Hi @Ann ", (Mention(3, 7, 1),))
+    button = panel._mention_buttons.GetChildren()[0]
+    button.GetEventHandler().ProcessEvent(wx.CommandEvent(wx.wxEVT_BUTTON, button.GetId()))
+    assert panel.composer.GetValue() == "Hi @Ann "  # The button still exists while its click runs.
+    wx_app.ProcessPendingEvents()
+    assert panel.composer.GetValue() == "Hi "
+    assert panel.labels() == []

@@ -14,7 +14,7 @@ V3.0.1.0
 - Ao regressar do Telegram ou da lista conjunta ao WhatsApp, a navegação principal apresenta as opções do WhatsApp, incluindo Canais, Comunidades e Estado. Numa conversa do WhatsApp aberta a partir da lista conjunta, Alt+1 e o primeiro item da navegação voltam a Todas as conversas.
 - As ligações das mensagens do Telegram usam Tab e Enter como no WhatsApp, incluindo nas conversas abertas em Todas as conversas. O NVDA anuncia o endereço e a função de ligação ao chegar a uma ligação única.
 
-- A navegação principal na vista do Telegram apresenta opções do Telegram. O som de uma nova mensagem do Telegram também funciona enquanto usa o WhatsApp.
+- A navegação principal na vista do Telegram apresenta opções do Telegram. O som de uma nova mensagem do Telegram também funciona enquanto usa o WhatsApp. O Telegram tem sons de mensagem próprios: uma bolha na conversa aberta, duas noutra conversa e três quando o WinZapp está em segundo plano. Pode alterá-los em Definições > Sons de eventos.
 
 - O WhatsApp e o Telegram reproduzem mensagens de voz consecutivas de acordo com a definição. Delete funciona na lista do Telegram e na lista partilhada. Escolher uma opção de eliminação no Telegram confirma a eliminação da mensagem.
 

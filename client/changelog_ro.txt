@@ -14,7 +14,7 @@ V3.0.1.0
 - Când revii la WhatsApp din Telegram sau din lista comună, navigarea principală afișează opțiunile WhatsApp, inclusiv Canale, Comunități și Stare. Într-o conversație WhatsApp deschisă din lista comună, Alt+1 și primul element din navigare revin la Toate conversațiile.
 - Linkurile din mesajele Telegram se deschid cu Tab și Enter, ca în WhatsApp, inclusiv în conversațiile deschise din lista comună. Când ajungi la un singur link, NVDA anunță adresa și rolul său de link.
 
-- Navigarea principală din vizualizarea Telegram afișează opțiuni Telegram. Sunetul unui mesaj nou Telegram funcționează și când folosești WhatsApp.
+- Navigarea principală din vizualizarea Telegram afișează opțiuni Telegram. Sunetul unui mesaj nou Telegram funcționează și când folosești WhatsApp. Telegram are propriile sunete pentru mesaje: o bulă în conversația deschisă, două în altă conversație și trei când WinZapp este în fundal. Le poți schimba în Setări > Sunete de evenimente.
 
 - WhatsApp și Telegram redau consecutiv mesajele vocale conform setării. Delete funcționează în lista Telegram și în lista comună. Alegerea unei opțiuni de ștergere în Telegram confirmă ștergerea mesajului.
 

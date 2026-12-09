@@ -313,12 +313,15 @@ class TelegramService(TelegramDirectoryMixin):
                     self._remember_latest_topic_message(response.get("last_message"))
                 self._emit(TelegramEvent("chats", None))
         elif kind == "updateNotificationGroup":
+            audible = [item for item in response.get("added_notifications") or ()
+                       if not item.get("is_silent") and (item.get("type") or {}).get("@type")
+                       in ("notificationTypeNewMessage", "notificationTypeNewPushMessage")]
             if (self.authorization_state == "authorizationStateReady"
-                    and response.get("notification_sound_id") not in (0, "0", None)
-                    and any(not item.get("is_silent") and (item.get("type") or {}).get("@type")
-                            in ("notificationTypeNewMessage", "notificationTypeNewPushMessage")
-                            for item in response.get("added_notifications") or ())):
-                self._emit(TelegramEvent("message_notification", None))
+                    and response.get("notification_sound_id") not in (0, "0", None) and audible):
+                # Its chat and forum topic tell whether it is in the open chat.
+                message = (audible[-1].get("type") or {}).get("message") or {}
+                self._emit(TelegramEvent("message_notification", {
+                    "chat_id": response.get("chat_id"), "topic_id": forum_topic_id(message)}))
         elif kind == "updateNewMessage":
             message = response.get("message")
             self._remember_latest_topic_message(message)

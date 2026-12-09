@@ -14,7 +14,7 @@ V3.0.1.0
 - Po návratu z Telegramu nebo ze společného seznamu do WhatsAppu se v hlavní navigaci zobrazí položky WhatsAppu včetně Kanálů, Komunit a položky Status. V chatu WhatsAppu otevřeném ze společného seznamu se klávesami Alt+1 i první položkou navigace vrátíte do seznamu Všechny konverzace.
 - Odkazy ve zprávách Telegramu lze otevřít klávesami Tab a Enter stejně jako ve WhatsAppu, i v chatech otevřených ze společného seznamu. NVDA při přechodu na jediný odkaz přečte jeho adresu a oznámí, že jde o odkaz.
 
-- Hlavní navigace v zobrazení Telegramu nabízí položky Telegramu. Zvuk nových zpráv Telegramu funguje i při používání WhatsAppu.
+- Hlavní navigace v zobrazení Telegramu nabízí položky Telegramu. Zvuk nových zpráv Telegramu funguje i při používání WhatsAppu. Telegram má vlastní zvuky zpráv: jedna bublinka v otevřeném chatu, dvě v jiném chatu a tři, když je WinZapp na pozadí. Změnit je můžete v Nastavení > Zvuky událostí.
 
 - WhatsApp i Telegram přehrávají hlasové zprávy za sebou podle nastavení. Delete funguje v seznamu chatů Telegramu i ve společném seznamu. Výběrem rozsahu odstranění v Telegramu potvrdíte odstranění zprávy.
 

@@ -14,7 +14,7 @@ V3.0.1.0
 - Al volver a WhatsApp desde Telegram o desde la lista compartida, la navegación principal muestra las opciones de WhatsApp, como Canales, Comunidades y Estado. En un chat de WhatsApp abierto desde la lista compartida, Alt+1 y la primera opción de navegación vuelven a Todas las conversaciones.
 - Los enlaces de los mensajes de Telegram se abren con Tab e Intro, como en WhatsApp, también en los chats abiertos desde la lista compartida. NVDA anuncia la dirección y el rol de enlace al llegar a un enlace único.
 
-- La navegación principal en la vista de Telegram muestra opciones de Telegram. El sonido de un mensaje nuevo de Telegram también funciona mientras usas WhatsApp.
+- La navegación principal en la vista de Telegram muestra opciones de Telegram. El sonido de un mensaje nuevo de Telegram también funciona mientras usas WhatsApp. Telegram tiene sus propios sonidos de mensaje: una burbuja en el chat abierto, dos en otro chat y tres cuando WinZapp está en segundo plano. Puedes cambiarlos en Configuración > Sonidos de eventos.
 
 - WhatsApp y Telegram reproducen mensajes de voz consecutivos según el ajuste. Supr funciona en las listas de chats de Telegram y compartida. Elegir el alcance de la eliminación en Telegram confirma que se elimine el mensaje.
 

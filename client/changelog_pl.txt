@@ -16,7 +16,7 @@ V3.0.1.0
 
 - Nawigacja główna w widoku Telegrama pokazuje jego funkcje. Dźwięk nowej wiadomości Telegrama działa także podczas korzystania z WhatsAppa.
 
-- Głosówki WhatsAppa i Telegrama odtwarzają się po kolei zgodnie z ustawieniem. Delete działa na liście czatów Telegrama i na liście wspólnej. Wybór zakresu usunięcia wiadomości Telegrama od razu zatwierdza usunięcie.
+- Głosówki WhatsAppa i Telegrama odtwarzają się po kolei zgodnie z ustawieniem. Delete działa na liście czatów Telegrama i na liście wspólnej. Wybór zakresu usunięcia wiadomości Telegrama od razu zatwierdza usunięcie. Ctrl+Shift+L czyści zaznaczony czat Telegrama na liście czatów, w archiwum i na wspólnej liście, a w otwartej rozmowie Telegrama czyści tę rozmowę. Wiadomości znikają tylko u Ciebie, a czat zostaje na liście. Działa tam, gdzie Telegram zezwala na usunięcie czatu u Ciebie, ale nie w pojedynczym temacie grupy z tematami.
 
 - Ctrl+V na liście czatów WhatsAppa, Telegrama lub na liście wspólnej wkleja tekst ze schowka do pola pisania zaznaczonego czatu. Jeżeli konto jest w innym oknie, najpierw przełącz się na to konto. W Telegramie Enter otwiera podgląd zdjęcia. Spacja odtwarza i wstrzymuje nagrania. Tematy z najnowszą aktywnością są na dole listy. Alt+2 na czacie otwiera ostatnią wiadomość w najnowszym temacie. Alt+D na czacie bota wraca do pola pisania w ostatnim temacie, w którym pisałeś w tej sesji. Aby utworzyć temat, wybierz Nowy temat i zatwierdź jego nazwę. Opcja zależy od uprawnień. Na wiadomości bota Tab przechodzi do przycisku Polecenia i przyciski bota, gdy są dostępne. Enter otwiera listę. Polecenia tekstowe i gotowe odpowiedzi trafiają do pola pisania jako szkic. Wbudowane przyciski Telegrama wykonują przypisaną im akcję po wybraniu.
 

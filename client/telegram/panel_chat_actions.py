@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import wx
 
+from ui.dialogs.checkbox_confirm import confirm_with_checkbox
+from ui.dialogs.confirmation_prefs import CONFIRM_CLEAR_CHAT, confirmation_enabled, disable_confirmation
 from ui.dialogs.delete_chat_confirm import confirm_delete_chat
 
 from .list_rows import focus_row, focused_index
@@ -142,13 +144,43 @@ class TelegramChatActionsMixin:
         if (self._service is service and self._selection_is(view, chat.key)
                 and self._can_delete_chat(service.chat(chat.key))):
             request = service.chat_action(chat.key, "deleteChatHistory", remove_from_chat_list=True, revoke=False)
-            def deleted(_):
-                key = "telegram_chat_deleted"
-                self._set_status(key, announce=view != "shared_chats")
-                if view == "shared_chats" and parent.IsShownOnScreen():
-                    self.main_window.output(t(key))
+            self._chat_update(chat.key, request,
+                              lambda _: self._report_chat_change(view, parent, "telegram_chat_deleted"))
 
-            self._chat_update(chat.key, request, deleted)
+    def _report_chat_change(self, view, parent, key):
+        self._set_status(key, announce=view != "shared_chats")
+        if view == "shared_chats" and parent.IsShownOnScreen():
+            self.main_window.output(self.i18n.t(key))
+
+    def _can_clear_chat(self, chat):
+        # A forum topic shares one history with the whole chat.
+        return self._can_delete_chat(chat) and chat.key.topic_id is None
+
+    def _clear_chat(self, view="chats"):
+        """Delete every message for this account only; the chat stays in its list."""
+        chat = self._chat_in_view(view)
+        if not self._can_clear_chat(chat):
+            return
+        service = self._service
+        parent = self.main_window.combined_chats_panel if view == "shared_chats" else self
+        t = self.i18n.t
+        if confirmation_enabled(self.main_window, CONFIRM_CLEAR_CHAT):
+            confirmed, dont_ask = confirm_with_checkbox(
+                parent, t("clear_confirm_msg"), t("clear_chat"), t("mark_all_read_dont_show_again"),
+                yes_label=t("yes_button"), no_label=t("no_button"), checked=False, default_yes=True)
+            if not confirmed:
+                return
+            if dont_ask:
+                disable_confirmation(self.main_window, CONFIRM_CLEAR_CHAT)
+        if view == "current":
+            shown = bool(self.IsShownOnScreen() and self.messages_pane.IsShown()
+                         and self._current_chat is not None and self._current_chat.key == chat.key)
+        else:
+            shown = self._selection_is(view, chat.key)
+        if self._service is service and shown and self._can_clear_chat(service.chat(chat.key)):
+            request = service.chat_action(chat.key, "deleteChatHistory", remove_from_chat_list=False, revoke=False)
+            self._chat_update(chat.key, request,
+                              lambda _: self._report_chat_change(view, parent, "telegram_chat_cleared"))
 
     def _toggle_chat_read(self, view="chats"):
         chat = self._chat_in_view(view) if view == "shared_chats" else self._selected_chat()

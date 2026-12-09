@@ -20,7 +20,7 @@ from .presentation import posted_by_channel
 SHARED_CHAT_ACTIONS = frozenset((
     "quick_chats", "profile", "group_members", "chat_media", "add_contact", "copy_title",
     "copy_mention", "copy_phone", "copy_link", "share_link", "share_contact", "chat_pin",
-    "chat_read", "chat_archive", "chat_delete", "add_member", "group_membership", "auto_translation",
+    "chat_read", "chat_archive", "chat_clear", "chat_delete", "add_member", "group_membership", "auto_translation",
 ))
 
 
@@ -139,6 +139,8 @@ class TelegramActionCatalogMixin:
                    else "mark_as_unread", "_toggle_chat_read", idle, ("chats.ID_TOGGLE_READ_LIST",), args=(view,)),
             Action("chat_archive", "unarchive_chat" if chat and chat.archived else "archive_chat", "_move_chat_archive",
                    idle, ("chats.ID_ARCHIVE_LIST",), args=(view,)),
+            Action("chat_clear", "clear_chat", "_clear_chat", self._can_clear_chat(chat), ("chats.ID_CLEAR_LIST",),
+                   chat_list_only=True, args=(view,)),
             Action("chat_delete", "delete_chat", "_delete_chat",
                    self._can_delete_chat(chat), ("chats.ID_DELETE_CONV",),
                    chat_list_only=True, args=(view,)),
@@ -237,6 +239,8 @@ class TelegramActionCatalogMixin:
                    bool(media_sender(selected) and not channel_post)),
             Action("search_in_chat", "search_in_conv", "_search_in_telegram_chat", bool(chat), ("messages.ID_CTRL_SHIFT_F",)),
             self._group_membership_action(chat, "current"),
+            Action("chat_clear", "clear_chat", "_clear_chat", self._can_clear_chat(chat), ("messages.ID_CTRL_SHIFT_L",),
+                   args=("current",)),
             Action("forward", "forward_message", "_forward_selected", bool(can_copy and properties.get("can_be_forwarded")),
                    ("messages.ID_CTRL_SHIFT_E",), args=(False,)),
             Action("share_copy", "telegram_share_copy", "_forward_selected", bool(can_copy and properties.get("can_be_copied")),

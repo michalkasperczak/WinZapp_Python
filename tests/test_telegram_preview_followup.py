@@ -11,8 +11,8 @@ from telegram.models import ChatKey, ChatPreview, message_from_td
 from telegram.panel_auto_translation import automatic_candidates, translation_cache_key, translation_chat_setting
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_mentions import Mention, TelegramMentionsMixin, mention_entities, mention_query, move_mentions
-from tests.conftest import hidden_frame
 from telegram.presentation import chat_preview_label, message_body, message_label
+from tests.conftest import hidden_frame
 
 
 @pytest.mark.parametrize("kind,details,spoken", [
@@ -92,19 +92,20 @@ def test_enter_and_escape_on_the_suggestions_reach_them(monkeypatch, key, handle
 def test_picking_a_suggestion_says_that_it_is_a_mention():
     key = ChatKey("telegram", "test", -100)
     composer = SimpleNamespace(GetRange=lambda start, end: "@pau"[start:end], Replace=Mock(), SetInsertionPoint=Mock(),
-                               GetValue=lambda: "@Paulina ", SetFocus=Mock())
+                               GetValue=lambda: "@paulina_k ", SetFocus=Mock())
     panel = SimpleNamespace(
         _telegram_mentions=SimpleNamespace(GetSelection=lambda: 0),
-        _mention_choices=[SimpleNamespace(mention="@Paulina", title="Paulina", user_id=71)],
+        _mention_choices=[SimpleNamespace(mention="@paulina_k", title="Ala Example", user_id=71)],
         _mention_marker=((key, 4, 4, "@pau", "pau"), False), _current_chat=SimpleNamespace(key=key),
         composer=composer, _mention_drafts={}, i18n=SimpleNamespace(t=lambda name: name + ": {name}"),
         main_window=SimpleNamespace(output=Mock()), _dismiss_telegram_mentions=Mock(),
         _refresh_mention_buttons=Mock())
     panel._set_mention_draft = lambda *args: TelegramMentionsMixin._set_mention_draft(panel, *args)
     TelegramMentionsMixin._pick_telegram_mention(panel)
-    composer.Replace.assert_called_once_with(0, 4, "@Paulina ")
-    assert panel._mention_drafts[key][1] == (Mention(0, 8, 71),)
-    panel.main_window.output.assert_called_once_with("telegram_mention_added: Paulina", interrupt=False)
+    composer.Replace.assert_called_once_with(0, 4, "@paulina_k ")
+    assert panel._mention_drafts[key][1] == (Mention(0, 10, 71),)
+    # The same name as the field and the "Remove mention" button.
+    panel.main_window.output.assert_called_once_with("telegram_mention_added: ala_example", interrupt=False)
 
 
 class MentionPanel(TelegramMentionsMixin):
@@ -150,3 +151,30 @@ def test_each_mention_has_a_button_that_takes_it_out_of_the_draft(mention_panel,
     panel.composer.Clear()
     assert key not in panel._mention_drafts
     assert panel.labels() == [] and not panel._mention_buttons.IsShown()
+
+
+def test_mention_buttons_follow_the_open_chat_and_keep_an_ampersand(mention_panel):
+    panel = mention_panel
+    group = panel._current_chat
+    panel.composer.ChangeValue("@R&D ")
+    panel._set_mention_draft(group.key, "@R&D ", (Mention(0, 4, 1),))
+    assert panel.labels() == ["Usuń wzmiankę o @R&&D"]
+    panel._current_chat = replace(group, key=ChatKey("telegram", "test", -200))
+    panel._refresh_mention_buttons()
+    assert panel.labels() == [] and not panel._mention_buttons.IsShown()
+    panel._current_chat = group
+    panel._refresh_mention_buttons()
+    assert panel.labels() == ["Usuń wzmiankę o @R&&D"]
+
+
+def test_a_mention_button_removes_its_mention_after_its_own_click(mention_panel, wx_app):
+    panel = mention_panel
+    key = panel._current_chat.key
+    panel.composer.ChangeValue("Hi @Ann ")
+    panel._set_mention_draft(key, "Hi @Ann ", (Mention(3, 7, 1),))
+    button = panel._mention_buttons.GetChildren()[0]
+    button.GetEventHandler().ProcessEvent(wx.CommandEvent(wx.wxEVT_BUTTON, button.GetId()))
+    assert panel.composer.GetValue() == "Hi @Ann "  # The button still exists while its click runs.
+    wx_app.ProcessPendingEvents()
+    assert panel.composer.GetValue() == "Hi "
+    assert panel.labels() == []

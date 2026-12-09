@@ -61,7 +61,6 @@ class TelegramMentionsMixin:
         label = self.i18n.t("mention_suggestions_label")
         self._telegram_mentions = wx.ListBox(parent, name=label)
         self._telegram_mentions.SetMinSize((-1, 84))
-        self._telegram_mentions.Bind(wx.EVT_KEY_DOWN, self._telegram_mention_key)
         self._telegram_mentions.Bind(wx.EVT_LISTBOX_DCLICK, self._pick_telegram_mention)
         sizer.Add(self._telegram_mentions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 5)
         self._telegram_mentions.Hide()
@@ -143,15 +142,6 @@ class TelegramMentionsMixin:
         self._after_operation(request, display, failed=None, valid=lambda: (
             self._mention_marker is marker and self._mention_context() == context))
 
-    def _telegram_mention_key(self, event):
-        code = event.GetKeyCode()
-        if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
-            self._pick_telegram_mention()
-        elif code == wx.WXK_ESCAPE:
-            self._dismiss_telegram_mentions(focus=True)
-        else:
-            event.Skip()
-
     def _pick_telegram_mention(self, event=None):
         index = self._telegram_mentions.GetSelection()
         if not 0 <= index < len(self._mention_choices) or self._mention_marker is None:
@@ -169,8 +159,10 @@ class TelegramMentionsMixin:
         spans = (*spans, Mention(start, start + len(display), profile.user_id))
         self._set_mention_draft(key, text, tuple(sorted(spans, key=lambda span: span.start)))
         self.composer.SetInsertionPoint(end - utf16_length(token) + utf16_length(display) + 1)
-        # The field only shows the name, so say that it is a mention.
-        self.main_window.output(self.i18n.t("telegram_mention_added").format(name=profile.title), interrupt=False)
+        # The field shows plain text, so say that it is a mention, with the
+        # name its "Remove mention" button uses.
+        self.main_window.output(self.i18n.t("telegram_mention_added").format(name=display.removeprefix("@")),
+                                interrupt=False)
 
     def _set_mention_draft(self, key, text, spans):
         if spans:
@@ -189,8 +181,10 @@ class TelegramMentionsMixin:
         panel = self._mention_buttons
         panel.DestroyChildren()
         for index, name in enumerate(names):
-            button = wx.Button(panel, label=self.i18n.t("remove_mention").format(name=name))
-            button.Bind(wx.EVT_BUTTON, lambda event, index=index: self._remove_telegram_mention(index))
+            # A name such as "R&D" must not turn into a mnemonic.
+            button = wx.Button(panel, label=self.i18n.t("remove_mention").format(name=name).replace("&", "&&"))
+            # The removal destroys this button, so it must not happen inside its own click.
+            button.Bind(wx.EVT_BUTTON, lambda event, index=index: wx.CallAfter(self._remove_telegram_mention, index))
             panel.GetSizer().Add(button, 0, wx.BOTTOM, 3)
         panel.Show(bool(names))
         panel.Layout()

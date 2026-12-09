@@ -33,9 +33,18 @@ def inline_buttons(markup):
     for row in markup.get("rows") or ():
         for raw in row:
             kind = raw.get("type") or {}
-            action = _ACTIONS.get(kind.get("@type"))
+            name = kind.get("@type")
             label = raw.get("text")
-            if action is None or not isinstance(label, str) or not label.strip():
+            if not isinstance(label, str) or not label.strip() or name == "inlineKeyboardButtonTypeDisabled":
+                continue
+            if (name == "inlineKeyboardButtonTypeSwitchInline"
+                    and (kind.get("target_chat") or {}).get("@type") == "targetChatCurrent"):
+                buttons.append(BotButton(label, "inline", kind.get("query") or ""))
+                continue
+            action = _ACTIONS.get(name)
+            if action is None:
+                # Listed all the same, so that the menu matches the message.
+                buttons.append(BotButton(label, "unsupported", name or ""))
                 continue
             command, key = action
             value = kind.get(key)

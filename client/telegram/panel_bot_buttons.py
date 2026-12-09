@@ -17,11 +17,12 @@ def available_bot_buttons(message, can_copy, *, chat=None):
         return ()
     can_draft = bool(chat and chat.can_send and (not chat.is_forum or chat.key.topic_id is not None))
     buttons = message.bot_buttons
-    if can_draft and chat.is_bot and not message.is_outgoing and not message.forwarded and not buttons:
-        buttons = bot_draft_prompts(message.text)
+    if (can_draft and chat.is_bot and not message.is_outgoing and not message.forwarded
+            and all(button.action == "unsupported" for button in buttons)):
+        buttons = (*bot_draft_prompts(message.text), *buttons)
     return tuple(button for button in buttons if (button.action != "copy" or can_copy)
                  and (button.action != "open" or openable_url(button.value))
-                 and (button.action != "draft" or can_draft))
+                 and (button.action not in ("draft", "inline") or can_draft))
 
 
 class TelegramBotButtonsMixin:
@@ -49,6 +50,10 @@ class TelegramBotButtonsMixin:
             self._copy_to_clipboard(button.value)
         elif button.action == "draft":
             self._paste_open_chat_text(message.key, button.value)
+        elif button.action == "inline":
+            self._start_inline_query(message, button.value)
+        elif button.action == "unsupported":
+            self.main_window.output(self.i18n.t("telegram_bot_button_unsupported"))
         else:
             self._bot_menu_followup = message_identity(message), message.bot_buttons, monotonic() + 10
             request = service.message_action(message.key, message.message_id, "getCallbackQueryAnswer",

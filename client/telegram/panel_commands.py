@@ -242,8 +242,19 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         if focus is getattr(self, "_telegram_mentions", None):
             event.Skip()
             return
+        if focus is getattr(self, "_inline_bot_list", None):
+            if chord == (0, wx.WXK_RETURN):
+                self._pick_inline_result()
+            elif chord == (0, wx.WXK_ESCAPE):
+                self._dismiss_inline_bot(focus=True)
+            else:
+                event.Skip()
+            return
         if focus is self.composer and chord == (0, wx.WXK_ESCAPE) and self._telegram_mentions.IsShown():
             self._dismiss_telegram_mentions()
+            return
+        if focus is self.composer and chord == (0, wx.WXK_ESCAPE) and self._inline_bot_list.IsShown():
+            self._dismiss_inline_bot()
             return
         if chord == (2, wx.WXK_F1) or (chord == (0, wx.WXK_F1) and not hasattr(self.main_window, "on_f1")):
             self.show_telegram_help(view)
@@ -279,6 +290,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                 and self._mention_context() == self._mention_marker[0]):
             self._telegram_mentions.SetSelection(0)
             self._telegram_mentions.SetFocus()
+            return
+        if chord == (0, wx.WXK_DOWN) and self._show_inline_results():
             return
         name = self._find_action_for_key("messages", chord, in_composer=True)
         if name in ("send_text", "newline"):

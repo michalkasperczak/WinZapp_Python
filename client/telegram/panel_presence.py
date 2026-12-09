@@ -112,8 +112,10 @@ class TelegramPresenceMixin:
     def _on_telegram_composer_changed(self, event):
         event.Skip()
         self._update_telegram_mentions()
+        self._update_inline_bot()
         if self._current_chat and self.IsShownOnScreen() and not self._voice_pending():
-            if self.composer.GetValue().strip():
+            # As in Telegram, searching with a bot is not typing a message.
+            if self.composer.GetValue().strip() and not self._composing_inline_query():
                 self._send_activity("chatActionTyping")
             else:
                 self._stop_sending_activity()

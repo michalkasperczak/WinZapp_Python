@@ -155,7 +155,7 @@ def test_inline_bot_buttons_only_send_a_callback_after_selection(monkeypatch):
              {"text": "Web app", "type": {"@type": "inlineKeyboardButtonTypeWebApp", "url": "https://example.test/"}}]]
     buttons = inline_buttons({"@type": "replyMarkupInlineKeyboard", "rows": rows})
     message = MessagePreview(KEY, 10, "", 0, False, "messageText", True, bot_buttons=buttons)
-    assert [choice.label for choice in available_bot_buttons(message, can_copy=False)] == ["Run", "Link"]
+    assert [choice.label for choice in available_bot_buttons(message, can_copy=False)] == ["Run", "Link", "Web app"]
     service = SimpleNamespace(message_action=Mock())
     panel = SimpleNamespace(_service=service, _selected_message=lambda: message, _properties_for=lambda m: {},
                             _current_chat=preview(), i18n=SimpleNamespace(t=str), _after_operation=Mock(),

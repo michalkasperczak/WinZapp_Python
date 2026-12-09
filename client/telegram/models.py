@@ -135,6 +135,7 @@ class MessagePreview:
     membership_user_ids: tuple[int, ...] = ()
     chosen_reactions: tuple[str, ...] = ()
     content_detail: str = ""
+    via_bot_id: int | None = None
 
 
 def emoji_choices(reactions: dict) -> list[str]:
@@ -356,4 +357,5 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         membership_user_ids=membership_user_ids(raw),
         chosen_reactions=chosen_reactions,
         content_detail=preview_detail(content_type, content),
+        via_bot_id=raw.get("via_bot_user_id") if isinstance(raw.get("via_bot_user_id"), int) else None,
     )

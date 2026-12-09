@@ -16994,6 +16994,12 @@ msgid "Back to Telegram chats"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py client/telegram/panel_inline_bots.py
+msgctxt "telegram_bot_button_unsupported"
+msgid "WinZapp does not support this button yet"
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py
 msgctxt "telegram_bot_buttons"
 msgid "Bot buttons"
@@ -17442,6 +17448,38 @@ msgctxt "telegram_individual_help"
 msgid ""
 "Individual shows private chats with people, including Saved Messages. Choose"
 " Bots only for bot chats."
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_bot_failed"
+msgid "The bot did not answer"
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_no_results"
+msgid "The bot found no results"
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_query_ready"
+msgid "Type your query after {bot}. Results appear below the message field."
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_results_available"
+msgid "Bot results: {count}"
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_results_label"
+msgid "Bot results"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po

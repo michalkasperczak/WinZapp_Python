@@ -17954,6 +17954,12 @@ msgid "Back to Telegram chats"
 msgstr "Zpět na chaty Telegramu"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py client/telegram/panel_inline_bots.py
+msgctxt "telegram_bot_button_unsupported"
+msgid "WinZapp does not support this button yet"
+msgstr "WinZapp toto tlačítko zatím nepodporuje"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py
 msgctxt "telegram_bot_buttons"
 msgid "Bot buttons"
@@ -18407,6 +18413,38 @@ msgid ""
 msgstr ""
 "Jednotlivci zobrazí soukromé chaty s lidmi a uložené zprávy. Chaty s boty "
 "najdete pod filtrem Pouze boti."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_bot_failed"
+msgid "The bot did not answer"
+msgstr "Bot neodpověděl"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_no_results"
+msgid "The bot found no results"
+msgstr "Bot nic nenašel"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_query_ready"
+msgid "Type your query after {bot}. Results appear below the message field."
+msgstr "Napište dotaz za {bot}. Výsledky se zobrazí pod polem zprávy."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_results_available"
+msgid "Bot results: {count}"
+msgstr "Výsledky bota: {count}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_results_label"
+msgid "Bot results"
+msgstr "Výsledky bota"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format

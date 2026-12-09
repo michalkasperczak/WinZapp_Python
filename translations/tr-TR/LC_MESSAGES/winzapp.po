@@ -18003,6 +18003,12 @@ msgid "Back to Telegram chats"
 msgstr "Telegram sohbetlerine dön"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py client/telegram/panel_inline_bots.py
+msgctxt "telegram_bot_button_unsupported"
+msgid "WinZapp does not support this button yet"
+msgstr "WinZapp bu düğmeyi henüz desteklemiyor"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py
 msgctxt "telegram_bot_buttons"
 msgid "Bot buttons"
@@ -18456,6 +18462,39 @@ msgid ""
 msgstr ""
 "Bireysel, kişilerle özel sohbetleri ve Kayıtlı Mesajları gösterir. Bot "
 "sohbetleri için Yalnızca botlar filtresini seçin."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_bot_failed"
+msgid "The bot did not answer"
+msgstr "Bot yanıt vermedi"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_no_results"
+msgid "The bot found no results"
+msgstr "Bot sonuç bulamadı"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_query_ready"
+msgid "Type your query after {bot}. Results appear below the message field."
+msgstr ""
+"Sorgunuzu {bot} sonrasına yazın. Sonuçlar mesaj alanının altında görünür."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_results_available"
+msgid "Bot results: {count}"
+msgstr "Bot sonuçları: {count}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_results_label"
+msgid "Bot results"
+msgstr "Bot sonuçları"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format

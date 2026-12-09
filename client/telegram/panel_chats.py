@@ -79,13 +79,19 @@ class TelegramChatsMixin:
         if self._current_chat is not None and (text := read_clipboard_text()):
             self._paste_open_chat_text(self._current_chat.key, text)
 
-    def _paste_open_chat_text(self, key, text):
+    def _paste_open_chat_text(self, key, text, *, overwrite=False):
         chat = self._current_chat
-        if (chat and (chat.key == key or key.topic_id is None and replace(chat.key, topic_id=None) == key)
+        if not (chat and (chat.key == key or key.topic_id is None and replace(chat.key, topic_id=None) == key)
                 and accepts(chat, "messageText")
                 and self.composer.IsShownOnScreen() and self.composer.IsEnabled() and self.composer.IsEditable()):
-            self.composer.SetFocus()
+            return False
+        self.composer.SetFocus()
+        if overwrite:
+            self.composer.SetValue(text)
+            self.composer.SetInsertionPointEnd()
+        else:
             self.composer.WriteText(text)
+        return True
 
     def _focus_messages(self):
         if self._require_open_chat():
@@ -531,6 +537,7 @@ class TelegramChatsMixin:
 
     def _close_current_chat(self):
         self._dismiss_telegram_mentions()
+        self._dismiss_inline_bot()
         self._bot_menu_followup = None
         self._stop_sending_activity()
         self._stop_playback()

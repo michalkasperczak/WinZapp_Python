@@ -167,7 +167,11 @@ class TelegramVoiceMixin:
         if status:
             self._set_status(status, announce=announce and not self.recording_speech_is_muted())
         if focus and self.messages_pane.IsShownOnScreen():
-            self._action_buttons[focus].SetFocus()
+            button = self._action_buttons[focus]
+            if button.IsShown():
+                button.SetFocus()
+            else:  # Record is not there while the field holds text.
+                self._focus_after_hidden_button()
 
     def _clear_voice_clip(self):
         clip, self._voice_clip = self._voice_clip, None

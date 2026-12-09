@@ -351,6 +351,9 @@ class TelegramChatsMixin:
             return
         self._sending = True
         self._stop_sending_activity()
+        if self.send_button.HasFocus():
+            # As in WhatsApp; a disabled Send would hand the focus to the next button.
+            self.composer.SetFocus()
         self.send_button.Enable(False)
         self._set_status("status_pending", announce=False)
         key = self._current_chat.key
@@ -360,9 +363,18 @@ class TelegramChatsMixin:
         future.add_done_callback(lambda f: wx.CallAfter(self._finish_send, key, f, text))
 
     def _refresh_send_button(self):
-        """Leave the button out of the tab order where one cannot write."""
+        """Send is there once the field has something to send, as in WhatsApp."""
         chat = self._current_chat
-        enabled = bool(chat and accepts(chat, "messageText") and not self._sending)
+        # Another chat's draft is put in with ChangeValue, which sends no change event, so
+        # the field's handler compares with the state the buttons were last built for.
+        self._composer_had_text = typed = self._composer_has_text()
+        shown = bool(chat and accepts(chat, "messageText") and not self._voice_pending() and typed)
+        if self.send_button.IsShown() != shown:
+            if self.send_button.HasFocus() and not shown:
+                self._focus_after_hidden_button()
+            self.send_button.Show(shown)
+            self.messages_pane.Layout()
+        enabled = shown and not self._sending
         if self.send_button.IsEnabled() != enabled:
             self.send_button.Enable(enabled)
 

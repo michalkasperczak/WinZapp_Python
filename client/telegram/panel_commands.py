@@ -116,8 +116,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             Action("like", "reaction_thumbs_up", "_on_react", can_react,
                    ("message_list.like",), list_only=True, args=(None, THUMBS_UP)),
             *self._selected_message_actions(selected, properties),
-            Action("attach", "add_attachment", "_on_attach", can_document,
-                   ("messages.ID_CTRL_SHIFT_A",), button=True),
+            Action("attach", "add_attachment", "_on_attach", can_document and not self._voice_pending(),
+                   ("messages.ID_CTRL_SHIFT_A",), button=True, context=False),
             Action("download", "save_as", "_on_download", bool(
                 self._service and can_copy and selected.file_id and self._pending_file_id is None),
                    ("messages.ID_CTRL_SHIFT_S",), button=True),
@@ -146,16 +146,18 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             Action("record", "telegram_stop_recording" if recording else "record_voice_message",
                    "_voice_record_or_stop", bool(can_voice and self._voice_available()
                                                  and (voice_state == "idle" or recording)),
-                   ("messages.ID_CTRL_R",) if voice_state == "idle" else (), button=True),
+                   ("messages.ID_CTRL_R",) if voice_state == "idle" else (), button=True, context=False),
             Action("pause_voice", "resume_recording" if voice_state == "paused" else "pause_recording",
-                   "_toggle_voice_pause", recording, ("messages.ID_CTRL_SHIFT_P",), button=True),
+                   "_toggle_voice_pause", recording, ("messages.ID_CTRL_SHIFT_P",), button=True,
+                   context=False),
             Action("send_voice", "send_voice_message", "_voice_send_command",
-                   bool(can_voice and (voice_state == "ready" or recording)), ("messages.ID_CTRL_R",), button=True),
+                   bool(can_voice and (voice_state == "ready" or recording)), ("messages.ID_CTRL_R",), button=True,
+                   context=False),
             Action("discard_voice", "discard_voice_message", "_discard_voice",
                    recording or voice_state in ("opening", "processing", "ready"),
-                   ("messages.ID_CTRL_SHIFT_D",), button=True),
+                   ("messages.ID_CTRL_SHIFT_D",), button=True, context=False),
             Action("back", "telegram_back", "_on_back", self._current_chat is not None and not self._voice_pending(),
-                   ("messages.ID_ESC", "messages.CTRL_W"), button=True),
+                   ("messages.ID_ESC", "messages.CTRL_W"), button=True, context=False),
             *navigation,
         )
 
@@ -297,20 +299,45 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                 label = self._action_label(action)
                 if button.GetLabel() != label:
                     button.SetLabel(label)
-                shown = None
+                shown = self._action_button_shown(action)
                 if action.name == "speed":
                     shown = self._speed_button_visible()
                 elif action.name in ("open_attachment", "bot_buttons"):
                     shown = action.enabled
-                if shown is not None and button.IsShown() != shown:
+                if button.IsShown() != shown:
                     if button.HasFocus() and not shown:
-                        self.messages_list.SetFocus()
+                        self._focus_after_hidden_button(action.name in MESSAGE_ROW_BUTTONS)
                     button.Show(shown)
                     layout_changed = True
                 if button.IsEnabled() != action.enabled:
                     button.Enable(action.enabled)
         if layout_changed:
             self.messages_pane.Layout()
+
+    def _action_button_shown(self, action):
+        """As in WhatsApp, a button is there only while it can do something."""
+        if not action.enabled:
+            return False
+        if action.name == "record" and not self._voice_pending():
+            return not self._composer_has_text()  # Send takes its place.
+        return True
+
+    def _composer_has_text(self):
+        # IsEnabled would also be False while a dialog disables the window.
+        return self.composer.IsThisEnabled() and bool(self.composer.GetValue().strip())
+
+    def _focus_after_hidden_button(self, in_message_row=False):
+        """Hand the focus on from a button that is being hidden."""
+        if not in_message_row and self.composer.IsEnabled():
+            self.composer.SetFocus()
+        else:
+            self.messages_list.SetFocus()
+
+    def _on_composer_text(self, event):
+        event.Skip()
+        # Typing the first character, or clearing the field, swaps Record and Send.
+        if self._composer_has_text() != self._composer_had_text:
+            self._refresh_action_buttons()
 
     def _list_key(self, view, event):
         key = event.GetKeyCode()

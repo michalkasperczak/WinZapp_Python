@@ -110,6 +110,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._history_refresh_call = None
         self._last_viewed_message = None
         self._sending = False
+        self._composer_had_text = False
         self._pending_file_id: int | None = None
         self._pending_download_message = None
         self._pending_download_future = None
@@ -212,6 +213,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self.composer.SetAccessible(self.composer_accessible)
         self.composer.Bind(wx.EVT_TEXT_ENTER, self._on_send_text)
         self.composer.Bind(wx.EVT_TEXT, self._on_telegram_composer_changed)
+        self.composer.Bind(wx.EVT_TEXT, self._on_composer_text)
         self.composer.Bind(wx.EVT_KEY_DOWN, self._composer_key)
         message_sizer.Add(self.composer, 0, wx.EXPAND | wx.ALL, 5)
         self._init_telegram_mentions(self.messages_pane, message_sizer)
@@ -233,6 +235,15 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
                 message_sizer.Insert(row_actions_index + index, button, 0, wx.LEFT | wx.BOTTOM, 5)
             else:
                 actions.Add(button, 0, wx.ALL, 4)
+        # Right after Send, in this order: Record takes the place of Send while the
+        # field is empty, and a recording keeps its controls next to the field.
+        previous, position = self.send_button, 1
+        for name in ("record", "pause_voice", "send_voice", "discard_voice", "attach"):
+            if (button := self._action_buttons.get(name)) is not None:
+                actions.Detach(button)
+                actions.Insert(position, button, 0, wx.ALL, 4)
+                button.MoveAfterInTabOrder(previous)
+                previous, position = button, position + 1
         self._refresh_action_buttons()
         message_sizer.Add(actions, 0, wx.EXPAND)
         self.messages_pane.SetSizer(message_sizer)

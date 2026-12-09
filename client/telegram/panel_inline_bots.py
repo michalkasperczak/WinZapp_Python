@@ -12,6 +12,8 @@ import re
 
 import wx
 
+from .panel_bot_buttons import ListName
+
 # One line only, so that Down Arrow keeps moving through a longer message.
 _INLINE_QUERY = re.compile(r"@([A-Za-z][A-Za-z0-9_]{2,31}) (.*)")
 # Words for results that have no title of their own.
@@ -33,15 +35,6 @@ def _join(*parts):
     # Bots often put "Artist: …" and "Album: …" on separate lines.
     return ", ".join(line.strip() for part in parts if isinstance(part, str)
                      for line in part.splitlines() if line.strip())
-
-
-class _ResultsName(wx.Accessible):
-    def __init__(self, label):
-        super().__init__()
-        self.label = label
-
-    def GetName(self, childId):
-        return (wx.ACC_OK, self.label) if childId == 0 else (wx.ACC_NOT_IMPLEMENTED, "")
 
 
 def inline_result_label(result):
@@ -78,8 +71,7 @@ class TelegramInlineBotsMixin:
         label = self.i18n.t("telegram_inline_results_label")
         self._inline_bot_list = wx.ListBox(parent, name=label)
         self._inline_bot_list.SetMinSize((-1, 84))
-        # The window name is not what a screen reader says for the list.
-        self._inline_bot_accessible = _ResultsName(label)
+        self._inline_bot_accessible = ListName(label)
         self._inline_bot_list.SetAccessible(self._inline_bot_accessible)
         self._inline_bot_list.Bind(wx.EVT_LISTBOX_DCLICK, self._pick_inline_result)
         self._inline_bot_list.Bind(wx.EVT_SET_FOCUS, self._focus_inline_results)

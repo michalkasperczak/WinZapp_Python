@@ -18197,6 +18197,13 @@ msgctxt "telegram_bot_buttons"
 msgid "Bot buttons"
 msgstr "Butoanele botului"
 
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py
+#, python-brace-format
+msgctxt "telegram_bot_buttons_changed"
+msgid "New bot buttons: {count}"
+msgstr "Butoane noi ale botului: {count}"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
 msgctxt "telegram_bot_commands"
 msgid "Bot commands"
@@ -18800,9 +18807,9 @@ msgstr "Comenzile și butoanele botului"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_message_bot_tab_help"
 msgid ""
-"Press Tab from the message list, then Enter on Bot commands and buttons."
-msgstr ""
-"În lista de mesaje, apasă Tab, apoi Enter pe Comenzile și butoanele botului."
+"Press Tab from the message list to reach the Bot commands and buttons list, "
+"then Enter on one."
+msgstr "În lista de mesaje, apasă Tab pentru lista Comenzile și butoanele botului, apoi Enter pe cel ales."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_message_deleted"

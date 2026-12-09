@@ -18,6 +18,8 @@ from .panel_quick_chats import TelegramQuickChatsMixin
 
 
 MESSAGE_ROW_BUTTONS = ("bot_buttons", "open_attachment", "speed")
+_LIST_KEYS = (wx.WXK_UP, wx.WXK_DOWN, wx.WXK_LEFT, wx.WXK_RIGHT, wx.WXK_HOME, wx.WXK_END,
+              wx.WXK_PAGEUP, wx.WXK_PAGEDOWN)
 
 _WINZAPP_BINDINGS = {}
 for _shortcut in SHORTCUTS:
@@ -242,6 +244,14 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         if focus is getattr(self, "_telegram_mentions", None):
             event.Skip()
             return
+        if focus is getattr(self, "_bot_button_list", None):
+            if chord == (0, wx.WXK_RETURN):
+                self._pick_listed_bot_button()
+                return
+            if chord[0] in (0, 4) and (32 <= chord[1] < 256 or chord[1] in _LIST_KEYS):
+                # Letters and arrows move in the list rather than to the message field.
+                event.Skip()
+                return
         if focus is getattr(self, "_inline_bot_list", None):
             if chord == (0, wx.WXK_RETURN):
                 self._pick_inline_result()
@@ -306,6 +316,10 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         layout_changed = False
         for action in self._actions("messages"):
             button = self._action_buttons.get(action.name)
+            if action.name == "bot_buttons" and button is not None:
+                # A list of the message's buttons stands in for a button here.
+                layout_changed = self._refresh_bot_button_list(action.enabled) or layout_changed
+                continue
             if button is not None:
                 label = self._action_label(action)
                 if button.GetLabel() != label:

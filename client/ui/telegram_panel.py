@@ -226,14 +226,18 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         for action in self._actions("messages"):
             if not action.button:
                 continue
-            button = wx.Button(self.messages_pane, label=self._action_label(action))
-            button.Bind(wx.EVT_BUTTON, lambda event, name=action.name: self._run_action("messages", name))
+            if action.name == "bot_buttons":
+                button = self._init_bot_button_list(self.messages_pane)
+            else:
+                button = wx.Button(self.messages_pane, label=self._action_label(action))
+                button.Bind(wx.EVT_BUTTON, lambda event, name=action.name: self._run_action("messages", name))
             self._action_buttons[action.name] = button
             if action.name in MESSAGE_ROW_BUTTONS:
                 index = MESSAGE_ROW_BUTTONS.index(action.name)
                 after = self._links_panel if index == 0 else self._action_buttons[MESSAGE_ROW_BUTTONS[index - 1]]
                 button.MoveAfterInTabOrder(after)
-                message_sizer.Insert(row_actions_index + index, button, 0, wx.LEFT | wx.BOTTOM, 5)
+                flags = wx.LEFT | wx.BOTTOM | (wx.EXPAND | wx.RIGHT if action.name == "bot_buttons" else 0)
+                message_sizer.Insert(row_actions_index + index, button, 0, flags, 5)
             else:
                 actions.Add(button, 0, wx.ALL, 4)
         self._refresh_action_buttons()

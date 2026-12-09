@@ -501,7 +501,7 @@ class TelegramChatsMixin:
         if service is None or chat is None or not accepts(chat, "messageDocument"):
             return
         if self._voice_pending():
-            # As when switching chats. The shortcut stays taken, or it would reach Switch account.
+            # As when switching chats: say why rather than open the file picker.
             self.main_window.output(self.i18n.t(self._voice_busy_status()))
             return
 

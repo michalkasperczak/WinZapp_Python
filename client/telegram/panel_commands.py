@@ -116,8 +116,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             Action("like", "reaction_thumbs_up", "_on_react", can_react,
                    ("message_list.like",), list_only=True, args=(None, THUMBS_UP)),
             *self._selected_message_actions(selected, properties),
+            # Native, so that where one cannot attach the shortcut does not reach Switch account.
             Action("attach", "add_attachment", "_on_attach", can_document,
-                   ("messages.ID_CTRL_SHIFT_A",), button=True, context=False),
+                   ("messages.ID_CTRL_SHIFT_A",), button=True, context=False, native=True),
             Action("download", "save_as", "_on_download", bool(
                 self._service and can_copy and selected.file_id and self._pending_file_id is None),
                    ("messages.ID_CTRL_SHIFT_S",), button=True),

@@ -14,7 +14,7 @@ V3.0.1.0
 - Gdy wrócisz z Telegrama lub ze wspólnej listy do widoku WhatsAppa, w nawigacji głównej znajdziesz pozycje WhatsAppa, w tym Kanały, Społeczności i Status. W rozmowie WhatsApp otwartej ze wspólnej listy Alt+1 i pierwsza pozycja nawigacji wracają do listy Wszystkie rozmowy.
 - Linki w wiadomościach Telegrama są dostępne przez Tab i Enter tak jak w WhatsAppie, także po otwarciu czatu ze wspólnej listy. NVDA odczytuje adres i rolę linku, gdy przejdziesz do pojedynczego odnośnika.
 
-- Nawigacja główna w widoku Telegrama pokazuje jego funkcje. Dźwięk nowej wiadomości Telegrama działa także podczas korzystania z WhatsAppa.
+- Nawigacja główna w widoku Telegrama pokazuje jego funkcje. Dźwięk nowej wiadomości Telegrama działa także podczas korzystania z WhatsAppa. Telegram ma własne dźwięki wiadomości: jeden bąbelek w otwartym czacie, dwa w innym czacie i trzy, gdy WinZapp jest w tle. Możesz je zmienić w Ustawienia > Dźwięki zdarzeń.
 
 - Głosówki WhatsAppa i Telegrama odtwarzają się po kolei zgodnie z ustawieniem. Delete działa na liście czatów Telegrama i na liście wspólnej. Wybór zakresu usunięcia wiadomości Telegrama od razu zatwierdza usunięcie.
 

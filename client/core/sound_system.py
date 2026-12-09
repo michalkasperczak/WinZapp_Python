@@ -607,6 +607,9 @@ SOUND_EVENTS: list[tuple[str, str]] = [
     ("message_current", "message_current.ogg"),
     ("message_foreground", "message_foreground.ogg"),
     ("message_background", "message_background.ogg"),
+    ("telegram_message_current", "telegram_message_current.ogg"),
+    ("telegram_message_foreground", "telegram_message_foreground.ogg"),
+    ("telegram_message_background", "telegram_message_background.ogg"),
     ("reaction_received", "reaction_received.ogg"),
     ("call_incoming", "call_incoming.ogg"),
     ("call_ended", "call_ended.ogg"),
@@ -626,6 +629,17 @@ SOUND_EVENT_FALLBACKS: dict[str, str] = {
     "message_edit_saved": "message_sent",
     "message_edited_foreground": "message_foreground",
     "message_edited_background": "message_background",
+}
+
+# An event no pack has a file for (an install with WhatsApp's sounds only)
+# plays the pack's file for another one. Unlike SOUND_EVENT_FALLBACKS, nothing
+# else carries over: Telegram's sounds are there to tell it apart from
+# WhatsApp, so a pack without them still gets the default pack's, and the
+# user's own file for a WhatsApp message stays WhatsApp's.
+SOUND_EVENT_SUBSTITUTES: dict[str, str] = {
+    "telegram_message_current": "message_current",
+    "telegram_message_foreground": "message_foreground",
+    "telegram_message_background": "message_background",
 }
 
 # Events that stay silent until the user turns them on in Sound Events.
@@ -744,6 +758,7 @@ def resolve_sound_event_path(active_pack, default_pack, event_key: str, override
        (non-pack-aware) implementation was missing: an empty or invalid
        stored path used to silently produce no sound instead of falling
        back to the bundled default.
+    4. Steps 2 and 3 for its SOUND_EVENT_SUBSTITUTES entry, if it has one.
     Returns '' if nothing resolves at all (caller falls back to NullSound).
     """
     if override_path and os.path.isfile(override_path):
@@ -761,6 +776,8 @@ def resolve_sound_event_path(active_pack, default_pack, event_key: str, override
             p = _pack_relative_file(pack, pack.get("events", {}).get(key, ""))
             if p and os.path.isfile(p):
                 return p
+    if event_key in SOUND_EVENT_SUBSTITUTES:
+        return resolve_sound_event_path(active_pack, default_pack, SOUND_EVENT_SUBSTITUTES[event_key])
     return ""
 
 

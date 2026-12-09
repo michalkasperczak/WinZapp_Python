@@ -95,6 +95,15 @@ def send_text(key: ChatKey, text: str, *, reply_to: int | ExternalReply | None =
     return result
 
 
+def send_inline_result(key: ChatKey, query_id, result_id: str, *,
+                       reply_to: int | ExternalReply | None = None) -> dict:
+    result = {"@type": "sendInlineQueryResultMessage", "chat_id": _chat_id(key), **topic_fields(key),
+              "query_id": query_id, "result_id": result_id, "hide_via_bot": False}
+    if reply_to is not None:
+        result["reply_to"] = input_reply(key, reply_to)
+    return result
+
+
 def add_reaction(key: ChatKey, message_id: int, emoji: str) -> dict:
     if message_id <= 0 or not emoji.strip():
         raise ValueError("invalid reaction")

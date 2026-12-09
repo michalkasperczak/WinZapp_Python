@@ -11,7 +11,8 @@ from typing import Callable
 from .models import ChatKey, ExternalReply, forum_topic_id
 from .requests import (add_reaction, available_reactions, chat_request, close_chat, download_file,
                        forward_message, get_history, load_chats, message_request, open_chat,
-                       open_message_content, send_document, send_text, send_voice_note, view_messages)
+                       open_message_content, send_document, send_inline_result, send_text, send_voice_note,
+                       view_messages)
 from .service_directory import TelegramDirectoryMixin
 
 
@@ -171,6 +172,11 @@ class TelegramService(TelegramDirectoryMixin):
     def send_text(self, key: ChatKey, text: str, *, reply_to: int | ExternalReply | None = None, entities=()) -> Future:
         self._check_account(key)
         return self.request(send_text(key, text, reply_to=reply_to, entities=entities))
+
+    def send_inline_result(self, key: ChatKey, query_id, result_id: str, *,
+                           reply_to: int | ExternalReply | None = None) -> Future:
+        self._check_account(key)
+        return self.request(send_inline_result(key, query_id, result_id, reply_to=reply_to))
 
     def add_reaction(self, key: ChatKey, message_id: int, emoji: str) -> Future:
         self._check_account(key)

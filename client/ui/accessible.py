@@ -768,3 +768,16 @@ class CompatListBoxMessagesCtrl(wx.ListBox):
 
         else:
             super().Bind(event_type, handler, *args, **kwargs)
+
+
+class AccessibleName(wx.Accessible):
+    """The name a screen reader says for a control, without its mnemonic marker."""
+
+    def __init__(self, label: str):
+        super().__init__()
+        self.label = label
+
+    def GetName(self, childId):
+        if childId == 0:
+            return wx.ACC_OK, self.label.replace("&", "")
+        return wx.ACC_NOT_IMPLEMENTED, ""

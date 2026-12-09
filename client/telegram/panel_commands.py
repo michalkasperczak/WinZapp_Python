@@ -116,7 +116,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             Action("like", "reaction_thumbs_up", "_on_react", can_react,
                    ("message_list.like",), list_only=True, args=(None, THUMBS_UP)),
             *self._selected_message_actions(selected, properties),
-            Action("attach", "add_attachment", "_on_attach", can_document and not self._voice_pending(),
+            Action("attach", "add_attachment", "_on_attach", can_document,
                    ("messages.ID_CTRL_SHIFT_A",), button=True, context=False),
             Action("download", "save_as", "_on_download", bool(
                 self._service and can_copy and selected.file_id and self._pending_file_id is None),
@@ -320,6 +320,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             return False
         if action.name == "record" and not self._voice_pending():
             return not self._composer_has_text()  # Send takes its place.
+        if action.name == "attach":
+            return not self._voice_pending()
         return True
 
     def _composer_has_text(self):

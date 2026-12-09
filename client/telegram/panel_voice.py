@@ -29,6 +29,12 @@ class TelegramVoiceMixin:
     def _voice_available(self):
         return self._voice_supported
 
+    def _voice_busy_status(self):
+        """What to say when something has to wait for the voice message."""
+        return {"paused": "recording_paused", "processing": "telegram_preparing_voice",
+                "ready": "telegram_voice_ready", "sending": "telegram_sending_message"}.get(
+                    self._voice_state, "recording_in_progress")
+
     def _voice_pending(self):
         return self._voice_state != "idle"
 

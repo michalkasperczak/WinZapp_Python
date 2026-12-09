@@ -11,6 +11,7 @@ from telegram.panel_chat_actions import TelegramChatActionsMixin
 from telegram.panel_chats import TelegramChatsMixin
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_content import TelegramContentMixin
+from telegram.panel_voice import TelegramVoiceMixin
 from telegram.models import ChatKey, ChatPreview, MessagePreview
 
 
@@ -258,6 +259,7 @@ def test_message_pin_and_like_apply_only_on_the_message_list():
     ("record", True, "idle", "Hi", False, True),  # Voice only: the old draft cannot be sent.
     ("record", True, "recording", "Hi", True, True),  # Now it stops the recording.
     ("attach", True, "idle", "Hi", True, True),
+    ("attach", True, "recording", "", True, False),
     ("reply", False, "idle", "", True, False),
     ("reply", True, "idle", "", True, True),
 ])
@@ -269,12 +271,21 @@ def test_a_composer_button_is_there_only_while_it_can_be_used(name, enabled, voi
     assert panel._action_button_shown(Action(name, name, "_on_reply", enabled)) == shown
 
 
-def test_attaching_waits_until_the_recording_is_over():
+@pytest.mark.parametrize("voice_state, status", [("recording", "&recording_in_progress"),
+                                                  ("paused", "&recording_paused"),
+                                                  ("ready", "&telegram_voice_ready")])
+def test_attaching_waits_until_the_recording_is_over(monkeypatch, voice_state, status):
     panel = Panel()
-    panel._voice_state = "recording"
-    assert panel._find_action_for_key("messages", (6, ord("A"))) is None
-    panel._voice_state = "idle"
-    assert panel._find_action_for_key("messages", (6, ord("A"))) == "attach"
+    panel._voice_busy_status = lambda: TelegramVoiceMixin._voice_busy_status(panel)
+    panel._service = Mock()
+    panel._voice_state = voice_state
+    panel.main_window.output = Mock()
+    monkeypatch.setattr(wx, "FileDialog", Mock())
+    # Telegram keeps the shortcut, so that it does not reach the window's Switch account.
+    assert panel._find_action_for_key("messages", (6, ord("A")), in_composer=True) == "attach"
+    panel._run_action("messages", "attach")
+    panel.main_window.output.assert_called_once_with(status)
+    wx.FileDialog.assert_not_called()
 
 
 @pytest.mark.parametrize("in_message_row, field_enabled, target", [
@@ -343,7 +354,8 @@ def test_only_filling_or_emptying_the_field_swaps_record_and_send():
 @pytest.mark.parametrize("voice_state, shortcuts", [
     ("idle", {(2, ord("R")): "record", (6, ord("A")): "attach",
               (0, wx.WXK_ESCAPE): "back", (2, ord("W")): "back"}),
-    ("recording", {(2, ord("R")): "send_voice", (6, ord("P")): "pause_voice", (6, ord("D")): "discard_voice"}),
+    ("recording", {(2, ord("R")): "send_voice", (6, ord("P")): "pause_voice", (6, ord("D")): "discard_voice",
+                   (6, ord("A")): "attach"}),
 ])
 def test_the_message_menu_leaves_the_field_s_buttons_to_their_buttons_and_shortcuts(voice_state, shortcuts):
     panel = Panel()

@@ -170,6 +170,15 @@ def test_a_finished_recording_leaves_the_focus_in_the_field_when_record_is_not_t
     assert panel._focus_after_hidden_button.called == (not record_shown)
 
 
+@pytest.mark.parametrize("state, status", [
+    ("opening", "recording_in_progress"), ("recording", "recording_in_progress"), ("paused", "recording_paused"),
+    ("processing", "telegram_preparing_voice"), ("ready", "telegram_voice_ready"),
+    ("sending", "telegram_sending_message"),
+])
+def test_what_waits_for_a_voice_message_hears_where_it_is(state, status):
+    assert TelegramVoiceMixin._voice_busy_status(SimpleNamespace(_voice_state=state)) == status
+
+
 def test_pausing_before_the_download_is_done_does_not_announce_playback_as_started():
     playback = Playback(("chat", 88))
     panel = SimpleNamespace(_playback=playback, _set_status=Mock())

@@ -256,8 +256,7 @@ class TelegramChatsMixin:
                     after_open()
                 return
             if self._voice_pending():
-                self.main_window.output(self.i18n.t("telegram_voice_ready" if self._voice_state == "ready"
-                                                   else "recording_in_progress"))
+                self.main_window.output(self.i18n.t(self._voice_busy_status()))
                 return
             self._close_current_chat()
         self._current_chat = chat
@@ -500,6 +499,10 @@ class TelegramChatsMixin:
     def _on_attach(self, event=None):
         service, chat = self._service, self._current_chat
         if service is None or chat is None or not accepts(chat, "messageDocument"):
+            return
+        if self._voice_pending():
+            # As when switching chats. The shortcut stays taken, or it would reach Switch account.
+            self.main_window.output(self.i18n.t(self._voice_busy_status()))
             return
 
         def still_available():

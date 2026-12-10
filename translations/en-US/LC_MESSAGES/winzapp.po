@@ -22555,8 +22555,8 @@ msgstr "Message &field (default)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "First unread &message or last message"
+msgid "Unread &messages or last message"
+msgstr "Unread &messages or last message"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22699,15 +22699,15 @@ msgstr "Continue where you left off (last focused message)"
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "First unread message or last message"
+msgid "Unread messages or last message"
+msgstr "Unread messages or last message"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22889,6 +22889,12 @@ msgstr "Announce \"Starre&d\" at the start of the message, before the sender"
 msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr "Show statuses &in a separate player (opens a new dialog)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "Show the unread count as an e&xtra row"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

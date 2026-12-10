@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Alt+3 přejde na první nepřečtenou zprávu. WinZapp přečte počet spolu s textem. Připnutí a hvězdička se čtou u příslušné zprávy.
+- Počet nepřečtených zpráv může mít vlastní řádek hned nad první nepřečtenou zprávou (výchozí), nebo se číst spolu s ní. Určuje to volba "Zobrazovat počet nepřečtených zpráv na samostatném řádku" v Nastavení > Rozhraní > Chaty, stejně pro WhatsApp i Telegram. Alt+3 přejde na tento řádek, nebo na tuto zprávu. Připnutí a hvězdička se čtou u příslušné zprávy.
 
 - V Telegramu Ctrl+P připíná a odepíná zprávu podle oprávnění. Ctrl+Shift+O ji přepošle do Uložených zpráv. Ctrl+šipka vpravo přidá nebo odebere palec nahoru v obou službách. Po @ ve skupině přejděte šipkou dolů na návrhy a použijte Enter nebo Escape. K příloze lze přidat popisek. Návrh názvu souboru bez původního názvu obsahuje datum zprávy a číslo souboru. Nabídka chatu zapíná automatický překlad Telegramu. Shift+Enter přeloží jednu zprávu, nabídka zprávy umožňuje také použít službu z nastavení AI.
 

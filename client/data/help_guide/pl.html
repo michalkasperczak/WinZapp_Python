@@ -395,7 +395,8 @@
 </ul>
 
 <h3>Otwieranie czatu</h3>
-<p>Enter otwiera wybrany czat. Miejsce ustawienia fokusu wybierasz w Ustawienia &gt; Interfejs &gt; Czaty: pole wiadomości albo lista wiadomości na pierwszej nieprzeczytanej lub ostatniej wiadomości. Esc lub Ctrl+W zamyka czat. Opcja „Pozycja automatycznego ustawiania fokusu na liście wiadomości” na tej samej stronie określa, którą wiadomość wybrać na liście. „Pierwsza nieprzeczytana lub ostatnia wiadomość” kieruje do nowych wiadomości, a przy ich braku — do końca czatu. „Kontynuuj od miejsca, w którym przerwano (ostatnia wiadomość z fokusem)” wraca do ostatnio przeglądanej wiadomości, także po przejściu do innego czatu i po nadejściu nowych wiadomości. Trzeci wariant zachowuje miejsce po przerwaniu przeglądania w środku czatu, a po dotarciu do końca kieruje do pierwszej nieprzeczytanej lub ostatniej wiadomości.</p>
+<p>Enter otwiera wybrany czat. Miejsce ustawienia fokusu wybierasz w Ustawienia &gt; Interfejs &gt; Czaty: pole wiadomości albo lista wiadomości na początku nieprzeczytanych lub na ostatniej wiadomości. Esc lub Ctrl+W zamyka czat. Opcja „Pozycja automatycznego ustawiania fokusu na liście wiadomości” na tej samej stronie określa, którą wiadomość wybrać na liście. „Początek nieprzeczytanych lub ostatnia wiadomość” kieruje do nowych wiadomości, a przy ich braku — do końca czatu. „Kontynuuj od miejsca, w którym przerwano (ostatnia wiadomość z fokusem)” wraca do ostatnio przeglądanej wiadomości, także po przejściu do innego czatu i po nadejściu nowych wiadomości. Trzeci wariant zachowuje miejsce po przerwaniu przeglądania w środku czatu, a po dotarciu do końca kieruje do pierwszej nieprzeczytanej lub ostatniej wiadomości.</p>
+<p>Na tej samej stronie opcja „Pokazuj licznik nieprzeczytanych jako osobny wiersz”, domyślnie włączona, umieszcza licznik w osobnym wierszu tuż nad pierwszą nieprzeczytaną wiadomością. Po jej wyłączeniu licznik jest odczytywany razem z pierwszą nieprzeczytaną wiadomością. Działa tak samo w WhatsAppie i w Telegramie.</p>
 
 <h3>Menu kontekstowe czatu</h3>
 <p>Otwórz je klawiszem Aplikacji lub Shift+F10. Pozycje zależą od czatu:</p>
@@ -608,7 +609,7 @@
 
 <h3>Tłumaczenie lokalne i usługi tłumaczeniowe</h3>
 <p>W ustawieniach tłumaczenia pole „Dostawca” obejmuje również „Model lokalny na tym komputerze”. Dostępnych jest dwanaście modeli z rodzin SMaLL-100, M2M-100, mBART-50, NLLB-200 i MADLAD-400, w kilku rozmiarach. Pobierz wybrany model przyciskiem „Pobierz model”; może on działać na procesorze lub karcie graficznej. Tekst tłumaczonych wiadomości nie opuszcza komputera, dlatego nie pojawia się pytanie o zgodę na jego wysłanie ani nie obowiązuje dzienny limit tłumaczeń. Język źródłowy może być wykrywany automatycznie lub wybierany ręcznie. Pole „Dostawca” oferuje też usługi LibreTranslate, DeepL, Google Cloud Translation, Microsoft Translator (z regionem zasobu) i Google Translate oraz lokalnych dostawców Ollama i LM Studio.</p>
-<p>Alt+3 przechodzi prosto do pierwszej nieprzeczytanej wiadomości. WinZapp odczytuje licznik razem z jej treścią. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.</p>
+<p>Domyślnie Alt+3 przechodzi do wiersza z licznikiem nieprzeczytanych, który stoi tuż nad pierwszą nieprzeczytaną wiadomością, i go odczytuje. Gdy w Ustawienia &gt; Interfejs &gt; Czaty wyłączysz opcję „Pokazuj licznik nieprzeczytanych jako osobny wiersz”, WinZapp odczytuje licznik razem z pierwszą nieprzeczytaną wiadomością, a Alt+3 przechodzi do niej. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.</p>
 
   </section>
 
@@ -1168,7 +1169,7 @@
 <p>Zaznacz wiadomość z adresem i naciśnij Tab, aby przejść do linku pod listą wiadomości. Enter otwiera adres. Gdy wiadomość zawiera kilka adresów, Tab przechodzi do listy linków, a strzałki wybierają adres. Shift+Tab wraca do wiadomości. Tak samo działa czat otwarty z listy Wszystkie rozmowy. NVDA odczytuje adres i rolę linku, gdy przejdziesz do pojedynczego odnośnika.</p>
 <p>Na wiadomości bota Tab przechodzi do przycisku Polecenia i przyciski bota, gdy są dostępne. Enter otwiera listę. Polecenia tekstowe i gotowe odpowiedzi trafiają do pola pisania jako szkic. Wbudowane przyciski Telegrama wykonują przypisaną im akcję po wybraniu.</p>
 <p>Na wiadomości Telegrama Ctrl+P przypina lub odpina ją, gdy pozwalają na to uprawnienia. Ctrl+Shift+O przekazuje ją do Zapisanych wiadomości. W obu komunikatorach Ctrl+strzałka w prawo dodaje lub usuwa kciuk w górę. W grupie Telegrama wpisz @, wejdź w podpowiedzi strzałką w dół, wybierz uczestnika i użyj Entera. Escape wraca do pola pisania. Przed wysłaniem pliku możesz dodać podpis. Przy pobieraniu pliku bez nazwy WinZapp podpowiada datę wiadomości i numer pliku. Menu czatu pozwala włączyć automatyczne tłumaczenie przez Telegram. Shift+Enter tłumaczy jedną wiadomość przez Telegram. Menu wiadomości pozwala też użyć usługi wybranej w ustawieniach AI.</p>
-<p>Alt+3 przechodzi prosto do pierwszej nieprzeczytanej wiadomości. WinZapp odczytuje licznik razem z jej treścią. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.</p>
+<p>Domyślnie Alt+3 przechodzi do wiersza z licznikiem nieprzeczytanych, który stoi tuż nad pierwszą nieprzeczytaną wiadomością, i go odczytuje. Gdy w Ustawienia &gt; Interfejs &gt; Czaty wyłączysz opcję „Pokazuj licznik nieprzeczytanych jako osobny wiersz”, WinZapp odczytuje licznik razem z pierwszą nieprzeczytaną wiadomością, a Alt+3 przechodzi do niej. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.</p>
 
   </section>
 

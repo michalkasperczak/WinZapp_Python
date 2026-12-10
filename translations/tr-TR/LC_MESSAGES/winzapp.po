@@ -22550,8 +22550,8 @@ msgstr "M&esaj alanı (varsayılan)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "&Okunmamış ilk mesaj veya son mesaj"
+msgid "Unread &messages or last message"
+msgstr "&Okunmamış mesajlar veya son mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22694,14 +22694,14 @@ msgstr "Kaldığınız yerden devam edin (son odaklanılan mesaj)"
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
-"Sohbetin ortasında kaldığınız yer veya sona ulaştıysanız ilk okunmamış mesaj"
+"Sohbetin ortasında kaldığınız yer veya sona ulaştıysanız okunmamış mesajlar"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "İlk okunmamış mesaj veya son mesaj"
+msgid "Unread messages or last message"
+msgstr "Okunmamış mesajlar veya son mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22885,6 +22885,12 @@ msgstr "Mesajın başında, göndericiden &önce \"Yıldızlandı\" duyur"
 msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr "Durumları ayrı bir &oynatıcıda göster (yeni bir iletişim kutusu açar)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "Ok&unmamış mesaj sayısını ayrı bir satırda göster"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

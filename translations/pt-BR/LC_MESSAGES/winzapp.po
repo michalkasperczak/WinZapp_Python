@@ -22767,8 +22767,8 @@ msgstr "Campo de mensa&gem (padrão)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "Pr&imeira mensagem não lida ou última mensagem"
+msgid "Unread &messages or last message"
+msgstr "Mensagens não l&idas ou última mensagem"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22911,15 +22911,15 @@ msgstr "Continuar de onde você parou (última mensagem focada)"
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
-"Onde você parou no meio da conversa ou, se chegou ao fim, a primeira "
-"mensagem não lida"
+"Onde você parou no meio da conversa ou, se chegou ao fim, as mensagens não "
+"lidas"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "Primeira mensagem não lida ou última mensagem"
+msgid "Unread messages or last message"
+msgstr "Mensagens não lidas ou última mensagem"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23104,6 +23104,12 @@ msgstr "Anunciar \"&Favoritada\" no início da mensagem, antes do remetente"
 msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr "Mostrar os &status em player separado (abre novo diálogo)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "E&xibir a contagem de mensagens não lidas em uma linha separada"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

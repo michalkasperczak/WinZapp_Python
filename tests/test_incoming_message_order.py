@@ -77,16 +77,23 @@ def test_duplicate_and_other_chat_deliveries_do_nothing():
     panel.main_window._schedule_refresh_messages.assert_not_called()
 
 
-def test_unread_separator_insertion_does_not_break_pagination_alignment():
+@pytest.mark.parametrize("separate", [True, False], ids=["separate_row", "attached"])
+def test_unread_separator_insertion_does_not_break_pagination_alignment(separate):
     panel = _Panel([_msg("recent", ts=1_800_000_000)])
+    panel.main_window.settings = {"user_interface": {"unread_count_separate_row": separate}}
     panel.messages_list.InsertItem = lambda index, text: panel.messages_list.rows.insert(index, text)
+    panel._update_unread_row_for_incoming = lambda message: (
+        UnreadSeparatorMixin._update_unread_row_for_incoming(panel, message))
     panel._update_unread_separator_for_incoming.side_effect = lambda message: (
         UnreadSeparatorMixin._update_unread_separator_for_incoming(panel, message))
     incoming = _msg("new", ts=1_800_000_001)
     panel._records.append(incoming)
     panel.on_incoming_message("g@g.us", incoming)
-    assert panel._sorted_messages[panel._unread_sep_idx] is incoming
-    assert len(panel._sorted_messages) == 2
+    if separate:
+        assert panel._sorted_messages[-2]["_type"] == "unread_separator"
+    else:
+        assert panel._sorted_messages[panel._unread_sep_idx] is incoming
+        assert len(panel._sorted_messages) == 2
     assert panel._all_sorted_messages[-1] is incoming
     assert len(panel._all_sorted_messages) == 2
 

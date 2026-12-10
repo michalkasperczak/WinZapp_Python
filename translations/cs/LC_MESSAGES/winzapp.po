@@ -22472,8 +22472,8 @@ msgstr "&Pole zprávy (výchozí)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "První nepřečtená &zpráva nebo poslední zpráva"
+msgid "Unread &messages or last message"
+msgstr "Nepřečtené &zprávy nebo poslední zpráva"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22615,14 +22615,13 @@ msgstr "Pokračovat tam, kde jste skončili (poslední zpráva s fokusem)"
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
-msgstr ""
-"Místo přerušení uprostřed chatu, po dosažení konce první nepřečtená zpráva"
+"the unread messages"
+msgstr "Místo přerušení uprostřed chatu, po dosažení konce nepřečtené zprávy"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "První nepřečtená zpráva nebo poslední zpráva"
+msgid "Unread messages or last message"
+msgstr "Nepřečtené zprávy nebo poslední zpráva"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22806,6 +22805,12 @@ msgstr "Ohla&šovat „S hvězdičkou“ na začátku zprávy, před odesílatel
 msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr "Zobrazovat status&y v samostatném přehrávači (otevře nové okno)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "Zobrazovat počet nepřečtených zpráv na samostatném řádk&u"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

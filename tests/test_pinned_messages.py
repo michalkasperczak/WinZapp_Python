@@ -365,12 +365,11 @@ class TestPinnedNavigation:
         panel._first_unread_count = 2
         panel._render_separator = lambda count: f"{count} mensagens não lidas"
         row = dict(message("old"), starred=True)
-        # By default the count is a separator row of its own, not part of the label.
-        assert panel._render_message_line(row).startswith("Fixada, Fulano:")
-        panel.main_window.settings["user_interface"]["unread_count_separate_row"] = False
         label = panel._render_message_line(row)
         assert label.startswith("2 mensagens não lidas, Fixada, Fulano:")
         assert "Com estrela" in label
+        panel.main_window.settings["user_interface"]["unread_count_separate_row"] = True
+        assert panel._render_message_line(row).startswith("Fixada, Fulano:")
         assert panel._render_message_line(message("other")).startswith("Fixada, Fulano:")
 
 

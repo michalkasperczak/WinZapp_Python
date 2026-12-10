@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- The unread count can have a row of its own just above the first unread message (the default) or be read with that message. Choose with "Show the unread count as an extra row" in Settings > Interface > Chats, for WhatsApp and Telegram alike. Alt+3 goes to that row or to that message. Pin and star labels are read with the message they describe.
+- The unread count can have a row of its own just above the first unread message or be read with that message. Choose with "Show the unread count as an extra row" in Settings > Interface > Chats, for WhatsApp and Telegram alike. Alt+3 goes to that row or to that message. Pin and star labels are read with the message they describe.
 
 - Neonize, diagnostics: when WhatsApp fails many times in a row to decrypt messages on the account (MAC, session or key errors), WinZapp says so once, at most every six hours, and suggests exporting the logs in Settings, Advanced, to send to the developer. The notice only informs; no session or key is deleted.
 

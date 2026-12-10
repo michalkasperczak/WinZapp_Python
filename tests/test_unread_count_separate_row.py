@@ -29,14 +29,14 @@ def _settings(separate):
 
 
 class TestDefault:
-    def test_a_separate_row_is_the_default(self):
-        assert DEFAULT_SETTINGS["user_interface"]["unread_count_separate_row"] is True
+    def test_the_first_unread_message_keeps_the_count_by_default(self):
+        assert DEFAULT_SETTINGS["user_interface"]["unread_count_separate_row"] is False
         shipped = json.loads((CLIENT / "data" / "settings_default.json").read_text(encoding="utf-8"))
-        assert shipped["user_interface"]["unread_count_separate_row"] is True
+        assert shipped["user_interface"]["unread_count_separate_row"] is False
 
     @pytest.mark.parametrize("settings", [None, {}, {"user_interface": None}, {"user_interface": {}}, "broken"])
-    def test_missing_or_malformed_settings_keep_the_separate_row(self, settings):
-        assert unread_count_separate_row(settings) is True
+    def test_missing_or_malformed_settings_keep_the_attached_count(self, settings):
+        assert unread_count_separate_row(settings) is False
 
     def test_off_attaches_the_count(self):
         assert unread_count_separate_row(_settings(False)) is False
@@ -71,7 +71,7 @@ class TestSettingsCheckbox:
     def test_an_install_without_the_key_shows_it_checked(self):
         page = _Page({"user_interface": {}})
         page._load_open_position_options()
-        assert page._unread_count_separate_row_cb.GetValue() is True
+        assert page._unread_count_separate_row_cb.GetValue() is False
 
     @pytest.mark.parametrize("value", [True, False])
     def test_the_checkbox_shows_and_saves_the_key(self, value):

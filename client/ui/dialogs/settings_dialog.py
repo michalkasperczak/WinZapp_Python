@@ -4306,7 +4306,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self.main_window.settings.setdefault("user_interface", {})["focus_on_open"] = focus_on_open
             # Read before the save below, like unread_position_changed.
             unread_row_changed = self.main_window.settings.get("user_interface", {}).get(
-                "unread_count_separate_row", True) != self._unread_count_separate_row_cb.GetValue()
+                "unread_count_separate_row", False) != self._unread_count_separate_row_cb.GetValue()
             self._save_open_position_options()
             self._save_bookmark_removal_options()
 

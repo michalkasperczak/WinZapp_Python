@@ -518,12 +518,12 @@ def whats_new_text(local_version: str, release: dict, releases: list, lang_code:
     GitHub notes of every alpha since the installed version
     (core/release_notes.py). Falls back to resolve_changelog() when neither
     part is available (offline, a fork without the file)."""
-    from config import GITHUB_REPO
+    from config import APP_UPDATE_REPO
     from core import release_notes
     tag = release.get("tag_name", "")
     remote_version = tag.lstrip("vV")
     changes = ""
-    fetched = release_notes.changelog_at(fetch, GITHUB_REPO, tag, lang_code) if tag else None
+    fetched = release_notes.changelog_at(fetch, APP_UPDATE_REPO, tag, lang_code) if tag else None
     if fetched is not None:
         locale, offered = fetched
         changes = release_notes.changelog_changes(_read_changelog_file(locale), offered, t)

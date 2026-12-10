@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Počet nepřečtených zpráv může mít vlastní řádek hned nad první nepřečtenou zprávou (výchozí), nebo se číst spolu s ní. Určuje to volba "Zobrazovat počet nepřečtených zpráv na samostatném řádku" v Nastavení > Rozhraní > Chaty, stejně pro WhatsApp i Telegram. Alt+3 přejde na tento řádek, nebo na tuto zprávu. Připnutí a hvězdička se čtou u příslušné zprávy.
+- Počet nepřečtených zpráv může mít vlastní řádek hned nad první nepřečtenou zprávou, nebo se číst spolu s ní. Určuje to volba "Zobrazovat počet nepřečtených zpráv na samostatném řádku" v Nastavení > Rozhraní > Chaty, stejně pro WhatsApp i Telegram. Alt+3 přejde na tento řádek, nebo na tuto zprávu. Připnutí a hvězdička se čtou u příslušné zprávy.
 
 - Neonize, diagnostika: když WhatsApp opakovaně za sebou selže při dešifrování zpráv účtu (chyby MAC, relace nebo klíče), WinZapp to jednou oznámí, nejvýše každých šest hodin, a doporučí exportovat protokoly v Nastavení, Pokročilé, a poslat je vývojáři. Oznámení pouze informuje; žádná relace ani klíč se nemaže.
 

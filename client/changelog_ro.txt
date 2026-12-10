@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Numărul de mesaje necitite poate avea un rând propriu chiar deasupra primului mesaj necitit (implicit) sau poate fi citit împreună cu acel mesaj. Alegerea se face din "Afișează numărul de mesaje necitite pe un rând separat", în Setări > Interfață > Conversații, la fel pentru WhatsApp și Telegram. Alt+3 trece la acel rând sau la acel mesaj. Starea de mesaj fixat sau marcat cu stea se citește împreună cu mesajul.
+- Numărul de mesaje necitite poate avea un rând propriu chiar deasupra primului mesaj necitit sau poate fi citit împreună cu acel mesaj. Alegerea se face din "Afișează numărul de mesaje necitite pe un rând separat", în Setări > Interfață > Conversații, la fel pentru WhatsApp și Telegram. Alt+3 trece la acel rând sau la acel mesaj. Starea de mesaj fixat sau marcat cu stea se citește împreună cu mesajul.
 
 - Neonize, diagnosticare: când WhatsApp nu reușește de multe ori la rând să decripteze mesajele contului (erori de MAC, de sesiune sau de cheie), WinZapp anunță o dată, cel mult la fiecare șase ore, și sugerează exportul jurnalelor din Setări, Avansate, pentru a fi trimise dezvoltatorului. Anunțul doar informează; nicio sesiune sau cheie nu este ștearsă.
 

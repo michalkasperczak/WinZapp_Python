@@ -394,7 +394,8 @@
 </ul>
 
 <h3>Otevření chatu</h3>
-<p>Enter otevře vybraný chat. Kam se přesune fokus, se nastavuje v Nastavení &gt; Rozhraní &gt; Chaty: do pole zprávy, nebo do seznamu zpráv na první nepřečtená zpráva či na poslední zprávu. Na kterou zprávu v seznamu fokus dopadne, určuje "Automaticky vybraná pozice v seznamu zpráv" na téže stránce: "První nepřečtená zpráva nebo poslední zpráva" přejde na nové zprávy, nebo na konec chatu, pokud žádné nejsou; "Pokračovat tam, kde jste skončili (poslední zpráva s fokusem)" se vrátí na zprávu, na které jste byli, i po přepnutí do jiného chatu a po příchodu nových zpráv; "Místo přerušení uprostřed chatu, po dosažení konce první nepřečtená zpráva" udrží vaše místo, když jste přestali číst uprostřed chatu, a pokud jste došli na jeho konec, přejde po příchodu nových zpráv na první nepřečtená zpráva.</p>
+<p>Enter otevře vybraný chat. Kam se přesune fokus, se nastavuje v Nastavení &gt; Rozhraní &gt; Chaty: do pole zprávy, nebo do seznamu zpráv na nepřečtené zprávy či na poslední zprávu. Na kterou zprávu v seznamu fokus dopadne, určuje "Automaticky vybraná pozice v seznamu zpráv" na téže stránce: "Nepřečtené zprávy nebo poslední zpráva" přejde na nové zprávy, nebo na konec chatu, pokud žádné nejsou; "Pokračovat tam, kde jste skončili (poslední zpráva s fokusem)" se vrátí na zprávu, na které jste byli, i po přepnutí do jiného chatu a po příchodu nových zpráv; "Místo přerušení uprostřed chatu, po dosažení konce nepřečtené zprávy" udrží vaše místo, když jste přestali číst uprostřed chatu, a pokud jste došli na jeho konec, přejde po příchodu nových zpráv na první nepřečtená zpráva.</p>
+<p>Volba "Zobrazovat počet nepřečtených zpráv na samostatném řádku" na téže stránce, ve výchozím stavu vypnutá, dává počet nepřečtených zpráv na vlastní řádek hned nad první nepřečtenou zprávou; po vypnutí se počet čte spolu s první nepřečtenou zprávou. Funguje stejně ve WhatsAppu i v Telegramu.</p>
 
 <h3>Místní nabídka chatu</h3>
 <p>Otevřete ji klávesou Aplikace nebo Shift+F10. Položky se liší podle chatu:</p>
@@ -607,7 +608,7 @@
 
 <h3>Offline překlad a překladatelské služby</h3>
 <p>Překlad zpráv: kromě vašich online poskytovatelů AI nabízí "Poskytovatel" v nastavení překladu "Offline model v tomto počítači" (dvanáct modelů, SMaLL-100, M2M-100, mBART-50, NLLB-200 a MADLAD-400 v několika velikostech, stahovaných pomocí "Stáhnout model" a spouštěných na procesoru nebo grafické kartě; text nikdy neopustí počítač, takže se neřeší souhlas ani denní limit), překladatelské služby LibreTranslate, DeepL, Google Cloud Translation, Microsoft Translator (s regionem svého zdroje) a Google Translate a Ollama a LM Studio jako místní poskytovatele. U offline modelu se zdrojový jazyk zjišťuje nebo vybírá.</p>
-<p>Alt+3 přejde na první nepřečtenou zprávu. WinZapp přečte počet spolu s textem. Připnutí a hvězdička se čtou u příslušné zprávy.</p>
+<p>Při zapnuté volbě Alt+3 přejde na řádek s počtem nepřečtených zpráv, který je hned nad první nepřečtenou zprávou, a přečte ho. Když v Nastavení &gt; Rozhraní &gt; Chaty vypnete "Zobrazovat počet nepřečtených zpráv na samostatném řádku", WinZapp přečte počet spolu s první nepřečtenou zprávou a Alt+3 přejde na ni. Připnutí a hvězdička se čtou u příslušné zprávy.</p>
 
   </section>
 
@@ -1075,6 +1076,7 @@
 <h3>Protokoly</h3>
 <p>Protokoly WinZappu (<code>log.log</code>) a místního serveru (<code>wppconnect.log</code>) maskují telefonní čísla, identifikátory WhatsAppu a jména kontaktů, takže je lze poslat při hlášení problému, aniž by se prozradily vaše kontakty. Jsou v <code>data\accounts\&lt;account id&gt;\logs</code>, uvnitř složky WinZappu. <code>log.log</code> se při každém spuštění nahradí. U problémů s opakovanou žádostí o spárování nebo ztrátou relace pošlete také <code>shutdown_audit.log</code>.</p>
 <p>V Pokročilé tlačítko "Exportovat protokoly tohoto účtu..." uloží na pozadí soubor .zip s protokoly aktuálního účtu a mostu Neonize a oznámí, kdy skončí.</p>
+<p>Pokud WhatsApp v enginu Neonize opakovaně za sebou selže při dešifrování zpráv účtu (chyby MAC, relace nebo klíče), WinZapp to jednou oznámí, nejvýše každých šest hodin, a doporučí exportovat protokoly v Pokročilé a poslat je vývojáři. Oznámení pouze informuje; nic se nemaže.</p>
 <p>Problémy hlaste a funkce požadujte v Issues repozitáře (<code>github.com/gabrielhhaber/WinZapp_Python/issues</code>). Nápověda &gt; O programu ukazuje verzi, kterou formulář pro hlášení chyb vyžaduje.</p>
 
   </section>
@@ -1167,9 +1169,9 @@
 <p>Ctrl+V na chatu ve WhatsAppu, Telegramu nebo společném seznamu vloží text do pole zprávy jako koncept. Pokud je účet v jiném okně, nejdřív na něj přepněte.</p>
 <p>V Telegramu Enter zobrazí fotografii a mezerník přehrává nebo pozastavuje zvuk. Témata s nejnovější aktivitou jsou dole. Alt+2 otevře poslední zprávu v nejnovějším tématu. Zkratka pro pole zprávy v chatu bota se vrátí do posledního tématu, ve kterém jste v této relaci psali. Pokud máte oprávnění, zvolte Nové téma a potvrďte jeho název.</p>
 <p>Vyberte zprávu s odkazem a klávesou Tab přejděte na odkaz pod seznamem zpráv. Enter jej otevře. Pokud zpráva obsahuje více odkazů, Tab přejde na jejich seznam a šipky vyberou adresu. Shift+Tab vrátí fokus na zprávu. Stejně funguje chat otevřený ze společného seznamu. NVDA při přechodu na jediný odkaz přečte jeho adresu a oznámí, že jde o odkaz.</p>
-<p>U zprávy bota přejde Tab na Příkazy a tlačítka bota, pokud jsou dostupné. Enter otevře seznam. Textové příkazy a připravené odpovědi se vloží jako koncept. Tlačítka s vlastní akcí ji po výběru provedou.</p>
+<p>U zprávy bota přejde Tab na seznam Příkazy a tlačítka bota, pokud jsou dostupné. Enter provede vybranou položku, a když bot tlačítka vymění, seznam je ukáže a oznámí to. Textové příkazy a připravené odpovědi se vloží jako koncept. Tlačítka s vlastní akcí ji po výběru provedou. Tlačítka, která hledají přes bota, vloží do pole zprávy jeho jméno a dotaz. Stejně funguje napsání @, jména bota a mezery na začátek zprávy. Šipkou dolů přejdete na výsledky bota, Enter odešle vybraný výsledek a Escape seznam zavře. Tlačítka, která WinZapp zatím nepodporuje, jsou v seznamu také a po výběru to oznámí.</p>
 <p>V Telegramu Ctrl+P připíná a odepíná zprávu podle oprávnění. Ctrl+Shift+O ji přepošle do Uložených zpráv. Ctrl+šipka vpravo přidá nebo odebere palec nahoru v obou službách. Po @ ve skupině přejděte šipkou dolů na návrhy a použijte Enter nebo Escape. Každá vložená zmínka má pod polem zprávy tlačítko „Odebrat zmínku“. K příloze lze přidat popisek. Návrh názvu souboru bez původního názvu obsahuje datum zprávy a číslo souboru. Nabídka chatu zapíná automatický překlad Telegramu. Shift+Enter přeloží jednu zprávu, nabídka zprávy umožňuje také použít službu z nastavení AI.</p>
-<p>Alt+3 přejde na první nepřečtenou zprávu. WinZapp přečte počet spolu s textem. Připnutí a hvězdička se čtou u příslušné zprávy.</p>
+<p>Při zapnuté volbě Alt+3 přejde na řádek s počtem nepřečtených zpráv, který je hned nad první nepřečtenou zprávou, a přečte ho. Když v Nastavení &gt; Rozhraní &gt; Chaty vypnete "Zobrazovat počet nepřečtených zpráv na samostatném řádku", WinZapp přečte počet spolu s první nepřečtenou zprávou a Alt+3 přejde na ni. Připnutí a hvězdička se čtou u příslušné zprávy.</p>
 
   </section>
 
@@ -1620,6 +1622,7 @@
 <p>Arabština je nyní dostupná v Nastavení > Obecné > Jazyk, včetně arabského textu v instalačním a odinstalačním programu pro Windows.</p>
 <p class="lead">Každá nová alpha, která přináší funkce, se přidává do návodu. Tento seznam ukazuje, do které alphy je průvodce úplný a co bylo přidáno v každém kole.</p>
 <table class="field-table">
+  <tr><td class="field-name">Zatím nevydáno</td><td>Pokud WhatsApp v enginu Neonize opakovaně za sebou selže při dešifrování zpráv účtu (chyby MAC, relace nebo klíče), WinZapp to jednou oznámí, nejvýše každých šest hodin, a doporučí exportovat protokoly v Pokročilé a poslat je vývojáři. Oznámení pouze informuje; nic se nemaže.</td></tr>
   <tr><th>Alpha</th><th>Co přibylo do návodu</th></tr>
   <tr><td class="field-name">3.0.1.0</td><td>Hlasové a zvukové zprávy uvádějí přímo svou délku. Telegram používá pro přehrávání zvuku stejné klávesy jako WhatsApp.</td></tr>
   <tr><td class="field-name">3.0.1.0</td><td>Zprávy a náhledy konverzací Telegramu uvádějí, kdo se připojil ke skupině, kdo ji opustil a který kontakt se připojil k Telegramu. Platí to i pro společný seznam konverzací.</td></tr>

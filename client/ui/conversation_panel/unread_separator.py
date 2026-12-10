@@ -5,8 +5,8 @@ the ConversationsPanel instance, so every attribute set in
 ConversationsPanel.__init__/init_UI is available here.
 
 Settings > Interface > Chats (core.unread_types.unread_count_separate_row)
-picks how the unread count is shown, in WhatsApp as in Telegram. On (the
-default): an "N unread messages" row of its own just above the first unread
+picks how the unread count is shown, in WhatsApp as in Telegram. On:
+an "N unread messages" row of its own just above the first unread
 message, handled by the ``*_unread_row*`` methods below. Off: the count starts
 the first unread message's own row. ``_unread_sep_idx`` is that separator row
 in the first case and the first unread message in the second.

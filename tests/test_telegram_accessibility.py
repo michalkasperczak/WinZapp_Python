@@ -73,10 +73,12 @@ def test_message_rows_use_existing_voice_reactions_and_delivery_labels():
 
 
 ATTACHED = {"user_interface": {"unread_count_separate_row": False}}
+SEPARATE = {"user_interface": {"unread_count_separate_row": True}}
 
 
-def test_unread_count_is_a_row_of_its_own_by_default():
-    _, panel, chat = window_and_panel()
+def test_unread_count_is_a_row_of_its_own_when_enabled():
+    window, panel, chat = window_and_panel()
+    window.settings = SEPARATE
     previous = MessagePreview(chat.key, 9, "wcześniejsza", 0, False, "messageText", True)
     notice = MessagePreview(chat.key, 10, "", 0, False, "messagePinMessage", False)
     unread = MessagePreview(chat.key, 11, "nowa", 0, False, "messageText", True, is_pinned=True)
@@ -95,8 +97,7 @@ def test_unread_count_is_a_row_of_its_own_by_default():
 
 
 def test_unread_label_and_pin_belong_to_real_messages():
-    window, panel, chat = window_and_panel()
-    window.settings = ATTACHED
+    _, panel, chat = window_and_panel()
     previous = MessagePreview(chat.key, 9, "wcześniejsza", 0, False, "messageText", True)
     notice = MessagePreview(chat.key, 10, "", 0, False, "messagePinMessage", False)
     unread = MessagePreview(chat.key, 11, "nowa", 0, False, "messageText", True, is_pinned=True)
@@ -182,6 +183,7 @@ def test_open_detail_keeps_the_chats_control_visible():
 
 def test_alt_three_focuses_and_reads_the_separator_like_whatsapp():
     window, panel, _ = window_and_panel()
+    window.settings = SEPARATE
     panel._require_open_chat = lambda: True
     panel._history_ready = True
     panel._history_loading = panel._history_dirty = False

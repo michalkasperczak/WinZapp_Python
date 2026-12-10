@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Licznik nieprzeczytanych może mieć osobny wiersz tuż nad pierwszą nieprzeczytaną wiadomością (domyślnie) albo być odczytywany razem z nią. Wybierasz to opcją „Pokazuj licznik nieprzeczytanych jako osobny wiersz” w Ustawienia > Interfejs > Czaty, tak samo dla WhatsAppa i Telegrama. Alt+3 przechodzi do tego wiersza albo do tej wiadomości. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.
+- Licznik nieprzeczytanych może mieć osobny wiersz tuż nad pierwszą nieprzeczytaną wiadomością albo być odczytywany razem z nią. Wybierasz to opcją „Pokazuj licznik nieprzeczytanych jako osobny wiersz” w Ustawienia > Interfejs > Czaty, tak samo dla WhatsAppa i Telegrama. Alt+3 przechodzi do tego wiersza albo do tej wiadomości. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.
 
 - Neonize, diagnostyka: gdy WhatsApp wielokrotnie z rzędu nie potrafi odszyfrować wiadomości konta (błędy MAC, sesji lub klucza), WinZapp informuje o tym raz, najwyżej co sześć godzin, i proponuje wyeksportowanie logów w Ustawieniach, Zaawansowane, aby wysłać je deweloperowi. Komunikat tylko informuje; żadna sesja ani klucz nie jest usuwany.
 

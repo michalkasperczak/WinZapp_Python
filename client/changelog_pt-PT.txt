@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- A contagem de mensagens por ler pode ficar numa linha própria logo acima da primeira mensagem por ler (predefinição) ou ser lida juntamente com essa mensagem. Escolhe-se em "Mostrar a contagem de mensagens por ler numa linha separada", em Definições > Interface > Conversas, da mesma forma para WhatsApp e Telegram. Alt+3 vai para essa linha ou para essa mensagem. Os indicadores de mensagem afixada e com estrela são lidos na própria mensagem.
+- A contagem de mensagens por ler pode ficar numa linha própria logo acima da primeira mensagem por ler ou ser lida juntamente com essa mensagem. Escolhe-se em "Mostrar a contagem de mensagens por ler numa linha separada", em Definições > Interface > Conversas, da mesma forma para WhatsApp e Telegram. Alt+3 vai para essa linha ou para essa mensagem. Os indicadores de mensagem afixada e com estrela são lidos na própria mensagem.
 
 - Neonize, diagnóstico: quando o WhatsApp falha muitas vezes seguidas ao desencriptar mensagens da conta (erros de MAC, de sessão ou de chave), o WinZapp avisa por voz uma vez, no máximo a cada seis horas, e sugere exportar os registos em Definições, Avançadas, para enviar ao programador. O aviso só informa; nenhuma sessão ou chave é apagada.
 

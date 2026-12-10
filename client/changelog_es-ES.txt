@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- El número de mensajes no leídos puede ir en una fila propia justo encima del primer mensaje no leído (predeterminado) o leerse junto con ese mensaje. Se elige con "Mostrar el número de mensajes no leídos en una fila aparte" en Configuración > Interfaz > Chats, igual para WhatsApp y Telegram. Alt+3 lleva a esa fila o a ese mensaje. Las indicaciones de fijado y destacado se leen en el mensaje correspondiente.
+- El número de mensajes no leídos puede ir en una fila propia justo encima del primer mensaje no leído o leerse junto con ese mensaje. Se elige con "Mostrar el número de mensajes no leídos en una fila aparte" en Configuración > Interfaz > Chats, igual para WhatsApp y Telegram. Alt+3 lleva a esa fila o a ese mensaje. Las indicaciones de fijado y destacado se leen en el mensaje correspondiente.
 
 - Neonize, diagnóstico: cuando WhatsApp falla muchas veces seguidas al descifrar mensajes de la cuenta (errores de MAC, de sesión o de clave), WinZapp lo avisa una vez, como máximo cada seis horas, y sugiere exportar los registros en Configuración, Avanzadas, para enviarlos al desarrollador. El aviso solo informa; no se borra ninguna sesión ni clave.
 

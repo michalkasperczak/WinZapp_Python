@@ -1190,7 +1190,7 @@ DEFAULT_SETTINGS = {
         "page_jump_size": 15,
         "focus_on_open": "message_field",
         "message_list_open_position": "unread_or_last",
-        "unread_count_separate_row": True,
+        "unread_count_separate_row": False,
         "remove_bookmarks_after_use": False,
         "remove_temp_bookmarks_after_use": False,
         "voice_record_focus": "send",

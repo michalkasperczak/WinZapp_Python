@@ -394,7 +394,8 @@
 </ul>
 
 <h3>Sohbet açma</h3>
-<p>Enter seçili sohbeti açar. Odağın nereye gideceği Ayarlar &gt; Arayüz &gt; Sohbetler içinde belirlenir: mesaj alanı ya da mesaj listesinde ilk okunmamış mesaj veya son mesaj. Esc veya Ctrl+W sohbeti kapatır. Listenin hangi mesaja konumlanacağını aynı sayfadaki "Mesaj listesinde otomatik odaklanan konum" seçer: "Ilk okunmamış mesaj veya son mesaj" yeni mesajlara, hiç yoksa sohbetin sonuna gider; "Kaldığınız yerden devam edin (son odaklanılan mesaj)" başka bir sohbete geçtikten ve yeni mesajlar geldikten sonra bile bulunduğunuz mesaja döner; "Sohbetin ortasında kaldığınız yer veya sona ulaştıysanız ilk okunmamış mesaj" sohbetin ortasında okumayı bıraktığınızda yerinizi korur, sohbetin sonuna ulaşmışsanız yeni mesajlar geldiğinde ilk okunmamış mesaja gider.</p>
+<p>Enter seçili sohbeti açar. Odağın nereye gideceği Ayarlar &gt; Arayüz &gt; Sohbetler içinde belirlenir: mesaj alanı ya da mesaj listesinde okunmamış mesajlar veya son mesaj. Esc veya Ctrl+W sohbeti kapatır. Listenin hangi mesaja konumlanacağını aynı sayfadaki "Mesaj listesinde otomatik odaklanan konum" seçer: "Okunmamış mesajlar veya son mesaj" yeni mesajlara, hiç yoksa sohbetin sonuna gider; "Kaldığınız yerden devam edin (son odaklanılan mesaj)" başka bir sohbete geçtikten ve yeni mesajlar geldikten sonra bile bulunduğunuz mesaja döner; "Sohbetin ortasında kaldığınız yer veya sona ulaştıysanız okunmamış mesajlar" sohbetin ortasında okumayı bıraktığınızda yerinizi korur, sohbetin sonuna ulaşmışsanız yeni mesajlar geldiğinde ilk okunmamış mesaja gider.</p>
+<p>Aynı sayfadaki "Okunmamış mesaj sayısını ayrı bir satırda göster" seçeneği varsayılan olarak kapalıdır. Açıldığında sayıyı ilk okunmamış mesajın hemen üstünde ayrı bir satıra koyar; kapatıldığında sayı ilk okunmamış mesajla birlikte okunur. WhatsApp ve Telegram'da aynı şekilde çalışır.</p>
 
 <h3>Sohbet bağlam menüsü</h3>
 <p>Uygulamalar tuşuyla ya da Shift+F10 ile açın. Öğeler sohbete göre değişir:</p>
@@ -607,7 +608,7 @@
 
 <h3>Çevrimdışı çeviri ve çeviri hizmetleri</h3>
 <p>İleti çevirisi: çevrimiçi yapay zekâ sağlayıcılarınıza ek olarak, çeviri ayarlarındaki "Sağlayıcı" şunları sunar: "Bu bilgisayardaki çevrimdışı model" (SMaLL-100, M2M-100, mBART-50, NLLB-200 ve MADLAD-400'ün çeşitli boyutlarında on iki model; "Modeli indir" ile indirilir, işlemcide veya ekran kartında çalışır; metin bilgisayardan çıkmaz, bu yüzden onay sorusu ve günlük sınır yoktur), LibreTranslate, DeepL, Google Cloud Translation, Microsoft Translator (kaynak bölgesiyle) ve Google Translate çeviri hizmetleri, ayrıca yerel sağlayıcılar olarak Ollama ve LM Studio. Çevrimdışı modelde kaynak dil algılanır ya da seçilir.</p>
-<p>Alt+3 ilk okunmamış mesaja gider. WinZapp okunmamış mesaj sayısını mesaj metniyle birlikte okur. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.</p>
+<p>Seçenek açıkken Alt+3, ilk okunmamış mesajın hemen üstündeki okunmamış mesaj sayısı satırına gider ve onu okur. Ayarlar &gt; Arayüz &gt; Sohbetler içinde "Okunmamış mesaj sayısını ayrı bir satırda göster" seçeneğini kapatırsanız WinZapp sayıyı ilk okunmamış mesajla birlikte okur ve Alt+3 o mesaja gider. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.</p>
 
   </section>
 
@@ -1075,6 +1076,7 @@
 <h3>Günlükler</h3>
 <p>WinZapp (<code>log.log</code>) ve yerel sunucunun (<code>wppconnect.log</code>) günlükleri telefon numaralarını, WhatsApp kimliklerini ve kişi adlarını maskeler; böylece bir sorunu bildirirken kişilerinizi açığa çıkarmadan gönderilebilirler. WinZapp klasörünün içinde <code>data\accounts\&lt;hesap kimliği&gt;\logs</code> altındadırlar. <code>log.log</code> her başlangıçta değiştirilir. Yeniden eşleştirme istenmesi veya oturum kaybı sorunlarında <code>shutdown_audit.log</code> dosyasını da gönderin.</p>
 <p>Gelişmiş bölümünde "Bu hesabın günlüklerini dışa aktar..." düğmesi, geçerli hesabın ve Neonize köprüsünün günlüklerini içeren bir .zip dosyasını arka planda kaydeder ve bittiğinde duyurur.</p>
+<p>WhatsApp, Neonize motorunda hesabın mesajlarının şifresini art arda çok kez çözemezse (MAC, oturum veya anahtar hataları), WinZapp bunu en fazla altı saatte bir olmak üzere bir kez bildirir ve günlükleri Gelişmiş bölümünden dışa aktarıp geliştiriciye göndermenizi önerir. Bildirim yalnızca bilgi verir; hiçbir şey silinmez.</p>
 <p>Sorunları bildirin ve özellik isteyin: deponun Issues sayfası (<code>github.com/gabrielhhaber/WinZapp_Python/issues</code>). Yardım &gt; Program hakkında hata formunun istediği sürümü gösterir.</p>
 
   </section>
@@ -1167,9 +1169,9 @@
 <p>WhatsApp, Telegram veya ortak listedeki bir sohbette Ctrl+V, panodaki metni mesaj alanına taslak olarak yapıştırır. Hesap başka bir penceredeyse önce o hesaba geçin.</p>
 <p>Telegram’da Enter fotoğrafı önizler, Boşluk sesi oynatır veya duraklatır. En son etkin olan konular listenin sonundadır. Alt+2 en güncel konudaki son mesajı açar. Bot sohbetinde yazma alanı kısayolu bu oturumda yazdığınız son konuya döner. İzin varsa Yeni konu seçeneğini seçin ve konunun adını onaylayın.</p>
 <p>Adres içeren bir mesajı seçip mesaj listesinin altındaki bağlantıya gitmek için Tab tuşuna basın. Enter adresi açar. Birden fazla adres varsa Tab bağlantı listesine gider ve ok tuşları adresi seçer. Shift+Tab mesaja döner. Ortak listeden açılan sohbetlerde de çalışır. Tek bir bağlantıya geçtiğinizde NVDA adresi ve bağlantı rolünü okur.</p>
-<p>Bir bot mesajında Tab, varsa Bot komutları ve düğmeleri düğmesine gider. Enter seçenekleri açar. Metin komutları ve hazır yanıtlar taslak olarak eklenir. Kendi eylemi olan düğmeler seçildiğinde o eylemi gerçekleştirir.</p>
+<p>Bir bot mesajında Tab, varsa Bot komutları ve düğmeleri listesine gider. Enter seçilen öğeyi çalıştırır; bot düğmelerini değiştirdiğinde liste yenilerini gösterir ve bunu söyler. Metin komutları ve hazır yanıtlar taslak olarak eklenir. Kendi eylemi olan düğmeler seçildiğinde o eylemi gerçekleştirir. Bot üzerinden arama yapan düğmeler, botun adını ve aramayı mesaj alanına yazar. Mesajın başına @, bot adı ve bir boşluk yazmak da aynı işi görür. Botun sonuçlarına Aşağı Ok ile geçin, birini Enter ile gönderin veya listeyi Escape ile kapatın. WinZapp'ın henüz desteklemediği düğmeler de listede yer alır ve seçildiğinde bunu söyler.</p>
 <p>Telegram’da Ctrl+P yetkiniz varsa mesajı sabitler veya sabitlemeyi kaldırır, Ctrl+Shift+O Kaydedilen Mesajlar’a iletir. Ctrl+Sağ Ok iki hizmette de beğeni tepkisini ekler veya kaldırır. Grupta @ yazıp Aşağı Ok ile önerilere geçin, Enter ile seçin veya Escape ile dönün. Eklenen her bahsetme için mesaj alanının altında "Bahsetmeyi kaldır" düğmesi bulunur. Dosyayı göndermeden önce açıklama ekleyebilirsiniz. İsimsiz dosyalara mesaj tarihi ve dosya numarası verilir. Sohbet menüsünden otomatik çeviriyi açabilirsiniz. Shift+Enter tek bir mesajı Telegram ile çevirir. Mesaj menüsünden yapay zekâ ayarlarında seçili hizmeti de kullanabilirsiniz.</p>
-<p>Alt+3 ilk okunmamış mesaja gider. WinZapp okunmamış mesaj sayısını mesaj metniyle birlikte okur. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.</p>
+<p>Seçenek açıkken Alt+3, ilk okunmamış mesajın hemen üstündeki okunmamış mesaj sayısı satırına gider ve onu okur. Ayarlar &gt; Arayüz &gt; Sohbetler içinde "Okunmamış mesaj sayısını ayrı bir satırda göster" seçeneğini kapatırsanız WinZapp sayıyı ilk okunmamış mesajla birlikte okur ve Alt+3 o mesaja gider. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.</p>
 
   </section>
 
@@ -1620,6 +1622,7 @@
 <p>Arapça artık Ayarlar > Genel > Dil bölümünde ve Windows yükleyicisi ile kaldırma programında kullanılabilir.</p>
 <p class="lead">Özellik getiren her yeni alpha kılavuza eklenir. Bu liste kılavuzun hangi alpha'ya kadar tam olduğunu ve her turda neyin eklendiğini gösterir.</p>
 <table class="field-table">
+  <tr><td class="field-name">Henüz yayınlanmadı</td><td>WhatsApp, Neonize motorunda hesabın mesajlarının şifresini art arda çok kez çözemezse (MAC, oturum veya anahtar hataları), WinZapp bunu en fazla altı saatte bir olmak üzere bir kez bildirir ve günlükleri Gelişmiş bölümünden dışa aktarıp geliştiriciye göndermenizi önerir. Bildirim yalnızca bilgi verir; hiçbir şey silinmez.</td></tr>
   <tr><th>Alpha</th><th>Kılavuza girenler</th></tr>
   <tr><td class="field-name">3.0.1.0</td><td>Sesli mesajlar ve ses dosyaları süreyi doğrudan gösterir. Telegram’da ses dinleme kısayolları WhatsApp ile aynıdır.</td></tr>
   <tr><td class="field-name">3.0.1.0</td><td>Telegram mesajları ve sohbet önizlemeleri, gruba kimin katıldığını veya gruptan kimin ayrıldığını ve hangi kişinin Telegram’a katıldığını gösterir. Bu bilgiler ortak sohbet listesinde de görünür.</td></tr>

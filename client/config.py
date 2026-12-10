@@ -6,6 +6,7 @@ Values can be overridden by placing a .env file next to WinZapp.exe
 """
 
 import os
+import sys
 from app_paths import _outer_exe_dir
 
 # ── Load .env file ────────────────────────────────────────────────────────────
@@ -35,12 +36,22 @@ _load_dotenv()
 # Override WINZAPP_GITHUB_REPO in .env to point at a fork.
 
 GITHUB_REPO = os.environ.get("WINZAPP_GITHUB_REPO", "gabrielhhaber/WinZapp_Python")
+TELEGRAM_RELEASE_REPO = "michalkasperczak/WinZapp_Python"
+
+# The bundled Telegram build can only take app releases from its own fork.
+# WPPConnect approval continues to use the configured upstream repository.
+_bundle = getattr(sys, "_MEIPASS", None)
+APP_UPDATE_REPO = (
+    TELEGRAM_RELEASE_REPO
+    if _bundle and os.path.isfile(os.path.join(_bundle, "telegram", "application.json"))
+    else GITHUB_REPO
+)
 
 # The releases LISTING (despite the historical name). Newest-first, paginated —
 # it returns 30 entries unless per_page says otherwise, and it includes
 # prereleases and drafts.
 GITHUB_API_LATEST_RELEASE = (
-    f"https://api.github.com/repos/{GITHUB_REPO}/releases"
+    f"https://api.github.com/repos/{APP_UPDATE_REPO}/releases"
 )
 
 # The single latest STABLE release. GitHub defines this endpoint as the newest

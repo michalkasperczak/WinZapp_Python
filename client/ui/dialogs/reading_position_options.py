@@ -6,6 +6,7 @@ themselves after the first use (core/bookmark_settings.py)."""
 import wx
 
 from core import reading_position
+from core.unread_types import unread_count_separate_row
 
 _POSITION_KEYS = ("ui_message_list_open_position_unread_or_last",
                   "ui_message_list_open_position_last_focused",
@@ -49,7 +50,7 @@ class ReadingPositionOptionsMixin:
         if mode not in reading_position.MODES:
             mode = reading_position.DEFAULT
         self._open_position_radio.SetSelection(reading_position.MODES.index(mode))
-        self._unread_count_separate_row_cb.SetValue(ui.get("unread_count_separate_row", True))
+        self._unread_count_separate_row_cb.SetValue(unread_count_separate_row(self.main_window.settings))
 
     def _load_bookmark_removal_options(self):
         ui = self.main_window.settings.get("user_interface", {})

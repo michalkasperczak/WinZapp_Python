@@ -9533,10 +9533,10 @@ msgid ""
 " or voice notes may not reach every device. If it continues, export the logs"
 " in Settings, Advanced, and send them to the developer."
 msgstr ""
-"WhatsApp continuă să nu poată decripta mesajele de pe acest cont, așa"
-" că unele mesaje sau mesaje vocale pot să nu ajungă la toate"
-" dispozitivele. Dacă se întâmplă în continuare, exportă jurnalele din"
-" Setări, Avansate, și trimite-le dezvoltatorului."
+"WhatsApp continuă să nu poată decripta mesajele de pe acest cont, așa că "
+"unele mesaje sau mesaje vocale pot să nu ajungă la toate dispozitivele. Dacă"
+" se întâmplă în continuare, exportă jurnalele din Setări, Avansate, și "
+"trimite-le dezvoltatorului."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -13130,7 +13130,7 @@ msgctxt "remove_member_failed"
 msgid "Could not remove {name} from the group: {error}"
 msgstr "Nu s-a putut elimina {name} din grup: {error}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
 #: client/ui/conversation_panel/mentions.py
 #, python-brace-format
 msgctxt "remove_mention"
@@ -18851,7 +18851,9 @@ msgctxt "telegram_message_bot_tab_help"
 msgid ""
 "Press Tab from the message list to reach the Bot commands and buttons list, "
 "then Enter on one."
-msgstr "În lista de mesaje, apasă Tab pentru lista Comenzile și butoanele botului, apoi Enter pe cel ales."
+msgstr ""
+"În lista de mesaje, apasă Tab pentru lista Comenzile și butoanele botului, "
+"apoi Enter pe cel ales."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_message_deleted"

@@ -12992,7 +12992,7 @@ msgctxt "remove_member_failed"
 msgid "Could not remove {name} from the group: {error}"
 msgstr "Could not remove {name} from the group: {error}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
 #: client/ui/conversation_panel/mentions.py
 #, python-brace-format
 msgctxt "remove_mention"

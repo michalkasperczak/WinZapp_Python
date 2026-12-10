@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Il numero di messaggi non letti può avere una riga a sé subito sopra il primo messaggio non letto (impostazione predefinita) o essere letto insieme a quel messaggio. Si sceglie con "Mostra il numero di messaggi non letti in una riga extra" in Impostazioni > Interfaccia > Chat, allo stesso modo per WhatsApp e Telegram. Alt+3 porta a quella riga o a quel messaggio. I contrassegni di messaggio fissato e con stella si leggono nel messaggio corrispondente.
+- Il numero di messaggi non letti può avere una riga a sé subito sopra il primo messaggio non letto o essere letto insieme a quel messaggio. Si sceglie con "Mostra il numero di messaggi non letti in una riga extra" in Impostazioni > Interfaccia > Chat, allo stesso modo per WhatsApp e Telegram. Alt+3 porta a quella riga o a quel messaggio. I contrassegni di messaggio fissato e con stella si leggono nel messaggio corrispondente.
 
 - Neonize, diagnostica: quando WhatsApp non riesce molte volte di seguito a decifrare i messaggi dell'account (errori di MAC, di sessione o di chiave), WinZapp lo segnala una volta, al massimo ogni sei ore, e suggerisce di esportare il registro in Impostazioni, Avanzata, per inviarlo allo sviluppatore. L'avviso informa soltanto; nessuna sessione o chiave viene eliminata.
 

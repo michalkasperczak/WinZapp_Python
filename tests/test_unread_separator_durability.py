@@ -23,11 +23,24 @@ mensagem nova o apaga e recomeça em 1.
 ``ConversationsPanel`` é um wx.Panel e não pode ser instanciado sem um wx.App,
 então os métodos são exercidos como funções contra um stub que carrega só os
 atributos que eles tocam — mesmo padrão de tests/test_message_bookmarks.py.
+
+Every test runs in both modes of Settings > Interface > Chats: the count as a
+row of its own (the default) and attached to the first unread message.
 """
 
 import pytest
 
 from ui.conversations import ConversationsPanel
+
+
+def _settings(separate):
+    return {"user_interface": {"unread_count_separate_row": separate}}
+
+
+@pytest.fixture(autouse=True, params=[True, False], ids=["separate_row", "attached"])
+def separate(request, monkeypatch):
+    monkeypatch.setattr(_Stub, "separate", request.param)
+    return request.param
 
 
 class _FakeList:
@@ -69,7 +82,10 @@ class _FakeList:
 class _Stub:
     """Mínimo de ConversationsPanel para a manutenção do separador."""
 
+    separate = True
+
     def __init__(self):
+        self.main_window = type("_MW", (), {"settings": _settings(self.separate)})()
         self.messages_list = _FakeList()
         self._sorted_messages = []
         self._unread_sep_idx = -1
@@ -85,13 +101,20 @@ class _Stub:
     _update_unread_separator_for_incoming = (
         ConversationsPanel._update_unread_separator_for_incoming
     )
+    _update_unread_row_for_incoming = ConversationsPanel._update_unread_row_for_incoming
+    _anchor_below_unread_separator = ConversationsPanel._anchor_below_unread_separator
     _place_unread_separator_for_rebuild = (
         ConversationsPanel._place_unread_separator_for_rebuild
     )
+    _place_unread_row_for_rebuild = ConversationsPanel._place_unread_row_for_rebuild
 
     def _render_message_line(self, msg):
+        if self._is_separator(msg):
+            return "--- %d nao lida(s) ---" % msg.get("count", 0)
         mid = msg["key"]["id"]
-        return f"{self._first_unread_count} unread, {mid}" if mid == self._first_unread_msg_id else mid
+        if mid == self._first_unread_msg_id and not self.separate:
+            return f"{self._first_unread_count} unread, {mid}"
+        return mid
 
 
 def _msg(msg_id, from_me=False, msg_type="conversation"):
@@ -127,6 +150,9 @@ def _rebuild(panel):
 
 
 def _separator(panel):
+    if panel.separate:
+        return next(({"count": m["count"]} for m in panel._sorted_messages
+                     if panel._is_separator(m)), None)
     if panel._unread_sep_idx < 0:
         return None
     row = panel._sorted_messages[panel._unread_sep_idx]
@@ -151,7 +177,7 @@ class TestLiveSeparatorSurvivesRebuild:
         assert sep is not None, "o rebuild apagou o separador ao vivo"
         assert sep["count"] == 1
         assert panel._unread_sep_idx == 2
-        assert panel._sorted_messages[2]["key"]["id"] == "new1"
+        assert panel._sorted_messages[2 + panel.separate]["key"]["id"] == "new1"
 
     def test_two_live_messages_count_two_and_survive_the_rebuild(self):
         """Sintoma 2: contagem tem de acompanhar as mensagens abaixo dela."""
@@ -172,7 +198,7 @@ class TestLiveSeparatorSurvivesRebuild:
         assert sep["count"] == 2
         below = [
             m["key"]["id"]
-            for m in panel._sorted_messages[panel._unread_sep_idx:]
+            for m in panel._sorted_messages[panel._unread_sep_idx + panel.separate:]
         ]
         assert below == ["new1", "new2"]
 
@@ -245,10 +271,11 @@ class TestFocusPassingTheSeparator:
         assert panel._first_unread_count == 1
         assert panel._sep_anchors_read_position is False
         assert panel._unread_sep_marked_read is False
-        # Uma única linha de separador, imediatamente acima de new3.
-        assert not any(panel._is_separator(m) for m in panel._sorted_messages)
+        # Uma única linha de separador, imediatamente acima de new3, ou
+        # nenhuma quando a contagem vai na própria mensagem.
+        assert sum(1 for m in panel._sorted_messages if panel._is_separator(m)) == panel.separate
         assert panel._sorted_messages[-1]["key"]["id"] == "new3"
-        assert panel._unread_sep_idx == len(panel._sorted_messages) - 1
+        assert panel._unread_sep_idx == len(panel._sorted_messages) - 1 - panel.separate
 
         _rebuild(panel)
         assert _separator(panel)["count"] == 1
@@ -359,6 +386,7 @@ class _FocusStub(_Stub):
     def __init__(self):
         super().__init__()
         self.main_window = _FocusMainWindow()
+        self.main_window.settings = _settings(self.separate)
         self.conversation = {"remoteJid": "551199@s.whatsapp.net"}
         self.selected_messages = set()
         self.selection_sound = None
@@ -437,12 +465,14 @@ class TestSendingDismissesTheSeparator:
     class _SendStub(_Stub):
         _register_virtual_msg = ConversationsPanel._register_virtual_msg
         _dismiss_unread_separator = ConversationsPanel._dismiss_unread_separator
+        _dismiss_unread_row = ConversationsPanel._dismiss_unread_row
 
         def __init__(self):
             super().__init__()
             # get_chat devolvendo None faz _register_virtual_msg() retornar
             # logo depois da parte que interessa aqui (largar o separador).
-            self.main_window = type("_MW", (), {"get_chat": lambda self, jid: None})()
+            self.main_window = type("_MW", (), {"get_chat": lambda self, jid: None,
+                                                "settings": _settings(self.separate)})()
 
     def test_sending_clears_a_visible_separator(self):
         panel = self._SendStub()
@@ -511,8 +541,13 @@ class TestAnchorIsRecomputedOnEveryIncrement:
         _rebuild(panel)
         sep = _separator(panel)
         assert sep is not None, "o rebuild descartou a marcação que a tela mostrava"
-        assert sep["count"] == 1
-        assert panel.messages_list.rows == ["old1", "1 unread, new2"]
+        if panel.separate:
+            # The row was still on screen and kept counting.
+            assert sep["count"] == 2
+            assert panel.messages_list.rows == ["old1", "--- 2 nao lida(s) ---", "new2"]
+        else:
+            assert sep["count"] == 1
+            assert panel.messages_list.rows == ["old1", "1 unread, new2"]
 
 
 def test_removing_the_first_unread_reassigns_the_label_to_the_next_message():
@@ -522,6 +557,11 @@ def test_removing_the_first_unread_reassigns_the_label_to_the_next_message():
     _deliver(panel, _msg("unread-a"))
     _deliver(panel, _msg("own", from_me=True))
     _deliver(panel, _msg("unread-b"))
+    if panel.separate:
+        # A separator row keeps its count and place, as before the label mode.
+        assert panel.messages_list.rows == ["read", "--- 2 nao lida(s) ---", "unread-a", "own", "unread-b"]
+        assert not ConversationsPanel._update_unread_before_deleting(panel, [2])
+        return
     assert panel.messages_list.rows == ["read", "2 unread, unread-a", "own", "unread-b"]
 
     assert ConversationsPanel._update_unread_before_deleting(panel, [1])

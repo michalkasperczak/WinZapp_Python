@@ -22887,8 +22887,8 @@ msgstr "Câmp &de mesaj (implicit)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "Pr&imul mesaj necitit sau ultimul mesaj"
+msgid "Unread &messages or last message"
+msgstr "Mesaje nec&itite sau ultimul mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23034,15 +23034,15 @@ msgstr "Continuă de unde ai rămas (ultimul mesaj focalizat)"
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
 "Locul unde ai rămas la mijlocul conversației sau, dacă ai ajuns la final, "
-"primul mesaj necitit"
+"mesajele necitite"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "Primul mesaj necitit sau ultimul mesaj"
+msgid "Unread messages or last message"
+msgstr "Mesaje necitite sau ultimul mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23232,6 +23232,12 @@ msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr ""
 "Afișați &stările într-un player separat (deschide o nouă casetă de dialog)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "Afișează numărul de mesaje necitite pe un r&ând separat"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

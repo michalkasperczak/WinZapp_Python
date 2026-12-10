@@ -53,6 +53,11 @@ SCENARIOS = {
         set=lambda d, t: d._open_position_radio.SetSelection(1),
         shows=lambda d, t: d._open_position_radio.GetSelection() == 1,
     ),
+    "unread_count_separate_row": dict(
+        saves={("user_interface", "unread_count_separate_row"): False},
+        set=lambda d, t: d._unread_count_separate_row_cb.SetValue(False),
+        shows=lambda d, t: d._unread_count_separate_row_cb.GetValue() is False,
+    ),
     "remove_bookmarks_after_use": dict(
         saves={("user_interface", "remove_bookmarks_after_use"): True},
         set=lambda d, t: d._remove_bookmarks_after_use_cb.SetValue(True),

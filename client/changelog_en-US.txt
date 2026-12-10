@@ -1,8 +1,9 @@
 V3.0.1.0
 
+- The unread count can have a row of its own just above the first unread message (the default) or be read with that message. Choose with "Show the unread count as an extra row" in Settings > Interface > Chats, for WhatsApp and Telegram alike. Alt+3 goes to that row or to that message. Pin and star labels are read with the message they describe.
+
 - Neonize, diagnostics: when WhatsApp fails many times in a row to decrypt messages on the account (MAC, session or key errors), WinZapp says so once, at most every six hours, and suggests exporting the logs in Settings, Advanced, to send to the developer. The notice only informs; no session or key is deleted.
 
-- Alt+3 focuses the first unread message and announces its text with the unread count. Pin and star labels are read with the message they describe.
 
 - On a Telegram message, Ctrl+P pins or unpins it where permitted, and Ctrl+Shift+O forwards it to Saved Messages. Ctrl+Right Arrow toggles a thumbs-up in both services. Telegram group mentions appear after @. Press Down to enter the suggestions, Enter to insert, or Escape to return. Each mention you insert gets a "Remove mention" button below the message field. You can add a caption before sending a file. Downloaded files without an original name include the message date and a file number. Telegram chat menus let you toggle automatic translation. Shift+Enter translates one message through Telegram. The message menu can also use the provider configured in AI settings.
 

@@ -7,6 +7,7 @@ from dataclasses import replace
 import wx
 
 from core.listed_chats import channels_listed
+from core.unread_types import unread_count_separate_row
 
 from .panel_mentions import mention_entities
 from .list_rows import focus_row, focused_index, sync_rows
@@ -169,6 +170,12 @@ class TelegramChatsMixin:
             self.main_window.output(self.i18n.t("no_unread_in_conv"), interrupt=True)
             return
         index = self._unread_row
+        if unread_count_separate_row(getattr(self.main_window, "settings", None)):
+            # timeline_rows() made it a row of its own: like WhatsApp, focus
+            # it and always read it.
+            self._focus_message_row(index)
+            self.main_window.output(self._message_rows[index].label, interrupt=True)
+            return
         already_focused = self.messages_list.HasFocus() and focused_index(self.messages_list) == index
         self._focus_message_row(index)
         if already_focused:

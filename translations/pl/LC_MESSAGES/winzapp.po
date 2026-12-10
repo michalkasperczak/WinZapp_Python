@@ -23075,8 +23075,8 @@ msgstr "Pole wiadomości (&domyślnie)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "Pierwsza nieprzeczytana &lub ostatnia wiadomość"
+msgid "Unread &messages or last message"
+msgstr "Początek nieprzeczytanych &lub ostatnia wiadomość"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23221,15 +23221,15 @@ msgstr ""
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
-"Miejsce przerwania w środku czatu, a po dotarciu do końca pierwsza "
-"nieprzeczytana wiadomość"
+"Miejsce przerwania w środku czatu, a po dotarciu do końca początek "
+"nieprzeczytanych"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "Pierwsza nieprzeczytana lub ostatnia wiadomość"
+msgid "Unread messages or last message"
+msgstr "Początek nieprzeczytanych lub ostatnia wiadomość"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23417,6 +23417,12 @@ msgstr "Og&łaszaj „Oznaczono gwiazdką” na początku wiadomości, przed nad
 msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr "Pokaż &statusy w osobnym odtwarzaczu (otwiera nowe okno dialogowe)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "Pokazuj licznik nieprzeczytanyc&h jako osobny wiersz"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

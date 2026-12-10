@@ -1,8 +1,9 @@
 V3.0.1.0
 
+- Okunmamış mesaj sayısı ilk okunmamış mesajın hemen üstünde ayrı bir satırda gösterilebilir (varsayılan) veya o mesajla birlikte okunabilir. Bu, Ayarlar > Arayüz > Sohbetler içindeki "Okunmamış mesaj sayısını ayrı bir satırda göster" seçeneğiyle belirlenir; WhatsApp ve Telegram için aynıdır. Alt+3 bu satıra veya bu mesaja gider. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.
+
 - Neonize, tanılama: WhatsApp hesaptaki mesajların şifresini art arda çok kez çözemediğinde (MAC, oturum veya anahtar hataları), WinZapp bunu en fazla altı saatte bir olmak üzere bir kez bildirir ve günlükleri Ayarlar, Gelişmiş bölümünden dışa aktarıp geliştiriciye göndermenizi önerir. Bildirim yalnızca bilgi verir; hiçbir oturum veya anahtar silinmez.
 
-- Alt+3 ilk okunmamış mesaja gider. WinZapp okunmamış mesaj sayısını mesaj metniyle birlikte okur. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.
 
 - Telegram’da Ctrl+P yetkiniz varsa mesajı sabitler veya sabitlemeyi kaldırır, Ctrl+Shift+O Kaydedilen Mesajlar’a iletir. Ctrl+Sağ Ok iki hizmette de beğeni tepkisini ekler veya kaldırır. Grupta @ yazıp Aşağı Ok ile önerilere geçin, Enter ile seçin veya Escape ile dönün. Eklenen her bahsetme için mesaj alanının altında "Bahsetmeyi kaldır" düğmesi bulunur. Dosyayı göndermeden önce açıklama ekleyebilirsiniz. İsimsiz dosyalara mesaj tarihi ve dosya numarası verilir. Sohbet menüsünden otomatik çeviriyi açabilirsiniz. Shift+Enter tek bir mesajı Telegram ile çevirir. Mesaj menüsünden yapay zekâ ayarlarında seçili hizmeti de kullanabilirsiniz.
 

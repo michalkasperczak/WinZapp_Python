@@ -72,8 +72,31 @@ def test_message_rows_use_existing_voice_reactions_and_delivery_labels():
     assert message_label(panel, chat, message).startswith("Wiadomość głosowa")
 
 
-def test_unread_label_and_pin_belong_to_real_messages():
+ATTACHED = {"user_interface": {"unread_count_separate_row": False}}
+
+
+def test_unread_count_is_a_row_of_its_own_by_default():
     _, panel, chat = window_and_panel()
+    previous = MessagePreview(chat.key, 9, "wcześniejsza", 0, False, "messageText", True)
+    notice = MessagePreview(chat.key, 10, "", 0, False, "messagePinMessage", False)
+    unread = MessagePreview(chat.key, 11, "nowa", 0, False, "messageText", True, is_pinned=True)
+    rows, first = timeline_rows(panel, chat, [previous, notice, unread], 9, 2)
+    assert first == 1
+    assert len(rows) == 3
+    assert rows[1].label == "Nieprzeczytana wiadomość"
+    assert rows[1].message is None
+    assert rows[0].message is previous and rows[2].message is unread
+    assert rows[2].key == (chat.key, unread.message_id)
+    assert rows[2].label.startswith("message_pinned, ")
+    assert rows[2].label.endswith("nowa")
+    unpinned, _ = timeline_rows(panel, chat, [previous, notice, replace(unread, is_pinned=False)], None, 0)
+    assert "message_pinned" not in unpinned[1].label
+    assert unpinned[1].key == rows[2].key
+
+
+def test_unread_label_and_pin_belong_to_real_messages():
+    window, panel, chat = window_and_panel()
+    window.settings = ATTACHED
     previous = MessagePreview(chat.key, 9, "wcześniejsza", 0, False, "messageText", True)
     notice = MessagePreview(chat.key, 10, "", 0, False, "messagePinMessage", False)
     unread = MessagePreview(chat.key, 11, "nowa", 0, False, "messageText", True, is_pinned=True)
@@ -157,8 +180,23 @@ def test_open_detail_keeps_the_chats_control_visible():
     calls.Show.assert_called_once_with(False)
 
 
+def test_alt_three_focuses_and_reads_the_separator_like_whatsapp():
+    window, panel, _ = window_and_panel()
+    panel._require_open_chat = lambda: True
+    panel._history_ready = True
+    panel._history_loading = panel._history_dirty = False
+    panel._unread_row = 1
+    panel._message_rows = [Row(1, "stara"), Row(2, "Nieprzeczytana wiadomość"), Row(3, "nowa")]
+    panel.messages_list = Mock()
+    panel._focus_message_row = Mock()
+    TelegramChatsMixin._focus_unread_messages(panel)
+    panel._focus_message_row.assert_called_once_with(1)
+    window.output.assert_called_once_with("Nieprzeczytana wiadomość", interrupt=True)
+
+
 def test_alt_three_focuses_the_first_unread_message_and_repeats_only_at_the_target():
     window, panel, _ = window_and_panel()
+    window.settings = ATTACHED
     panel._require_open_chat = lambda: True
     panel._history_ready = True
     panel._history_loading = panel._history_dirty = False

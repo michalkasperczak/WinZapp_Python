@@ -1140,7 +1140,7 @@ class MessageListMixin:
             self.messages_list.EnsureVisible(last)
             self.messages_list.SetFocus()
 
-    # ── Alt+3: jump to the first unread message ────────────────────────────
+    # ── Alt+3: jump to the unread separator or the first unread message ────
 
     def _on_accel_jump_unread(self, event):
         i18n = self.main_window.i18n
@@ -1150,6 +1150,15 @@ class MessageListMixin:
             self.main_window.output(i18n.t("no_unread_in_conv"), interrupt=True)
             return
         index = self._unread_sep_idx
+        rows = self._sorted_messages
+        if index < len(rows) and self._is_separator(rows[index]):
+            # A separator row of its own: focus it and always read it.
+            self.messages_list.Focus(index)
+            self.messages_list.Select(index, True)
+            self.messages_list.EnsureVisible(index)
+            self.messages_list.SetFocus()
+            self.main_window.output(self.messages_list.GetItemText(index), interrupt=True)
+            return
         already_focused = self.messages_list.HasFocus() and self.messages_list.GetFocusedItem() == index
         if self.messages_list.GetFocusedItem() != index:
             self.messages_list.Focus(index)

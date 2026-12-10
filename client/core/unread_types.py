@@ -88,6 +88,21 @@ def unread_count_label(count, translate):
     return translate("unread_sep_plural").format(count=count)
 
 
+#: Settings > Interface > Chats, for WhatsApp and Telegram alike. On (default):
+#: the count is its own row just above the first unread message. Off: the
+#: count starts that message's own row.
+SEPARATE_ROW_SECTION = "user_interface"
+SEPARATE_ROW_SETTING = "unread_count_separate_row"
+
+
+def unread_count_separate_row(settings) -> bool:
+    """Whether the unread count gets a row of its own in the messages list."""
+    section = settings.get(SEPARATE_ROW_SECTION) if isinstance(settings, dict) else None
+    if not isinstance(section, dict):
+        return True
+    return bool(section.get(SEPARATE_ROW_SETTING, True))
+
+
 def first_unread_index(displayable, unread_count: int) -> int:
     """Index of the first unread message in *displayable* (oldest first), as
     WhatsApp Web's divider finds it: the *unread_count*-th message from the

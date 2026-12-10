@@ -18,9 +18,21 @@ tests/test_unread_separator_durability.py.
 ConversationsPanel is a wx.Panel and cannot be instantiated without a running
 wx.App, so on_incoming_message() is exercised against a small stub carrying
 fake list-widget methods — same approach as tests/test_message_bookmarks.py.
+
+Every test runs with the unread count as a row of its own (the default) and
+attached to the first unread message (Settings > Interface > Chats).
 """
 
+import pytest
+
 from ui.conversations import ConversationsPanel
+
+
+@pytest.fixture(autouse=True, params=[True, False], ids=["separate_row", "attached"])
+def separate(request, monkeypatch):
+    monkeypatch.setattr(_FakeMainWindow, "settings",
+                        {"user_interface": {"unread_count_separate_row": request.param}}, raising=False)
+    return request.param
 
 
 class _FakeMessagesList:
@@ -72,6 +84,8 @@ class _Stub:
     _update_unread_separator_for_incoming = (
         ConversationsPanel._update_unread_separator_for_incoming
     )
+    _update_unread_row_for_incoming = ConversationsPanel._update_unread_row_for_incoming
+    _anchor_below_unread_separator = ConversationsPanel._anchor_below_unread_separator
 
     def __init__(self):
         self.main_window = _FakeMainWindow()
@@ -88,15 +102,23 @@ class _Stub:
         self._reaction_map = {}
         self._render_separator = lambda count: f"__sep__{count}"
         self._render_message_line = (
-            lambda msg, *a, **kw: f"{self._first_unread_count} unread, {msg['key']['id']}"
-            if msg["key"]["id"] == self._first_unread_msg_id
+            lambda msg, *a, **kw: self._render_separator(msg.get("count", 1))
+            if self._is_separator(msg)
+            else f"{self._first_unread_count} unread, {msg['key']['id']}"
+            if msg["key"]["id"] == self._first_unread_msg_id and not self.separate
             else msg["key"]["id"]
         )
+
+    @property
+    def separate(self):
+        return self.main_window.settings["user_interface"]["unread_count_separate_row"]
 
 
 def _sep(stub):
     assert stub._unread_sep_idx >= 0
     row = stub._sorted_messages[stub._unread_sep_idx]
+    if stub.separate:
+        return row
     assert row["key"]["id"] == stub._first_unread_msg_id
     return {"count": stub._first_unread_count}
 
@@ -128,7 +150,7 @@ class TestSeparatorNotReusedAfterBeingRead:
         sep = _sep(stub)
         assert sep["count"] == 1, "must reset to 1, not accumulate to 2"
         # The old separator row is gone; only the new one remains in the list.
-        assert not any(stub._is_separator(m) for m in stub._sorted_messages)
+        assert sum(1 for m in stub._sorted_messages if stub._is_separator(m)) == stub.separate
 
     def test_marking_read_re_arms_for_the_very_next_message_too(self):
         """The re-arm (_unread_sep_marked_read reset to False) happens inside
@@ -262,5 +284,6 @@ class TestSystemEventsThroughTheRealPath:
         # Consequência aceita e documentada em _counts_toward_unread_separator():
         # o separador diz 1 com DUAS linhas abaixo dele, porque a segunda é um
         # evento de sistema que o badge do preview também não contou.
-        assert stub._sorted_messages[stub._unread_sep_idx:][0]["key"]["id"] == "m1"
-        assert len(stub._sorted_messages) - stub._unread_sep_idx == 2
+        below = stub._sorted_messages[stub._unread_sep_idx + stub.separate:]
+        assert below[0]["key"]["id"] == "m1"
+        assert len(below) == 2

@@ -593,6 +593,7 @@ class TelegramChatsMixin:
         self._show_pane("chats")
 
     def _close_current_chat(self):
+        getattr(self, "_telegram_temporary_bookmarks", {}).clear()
         self._dismiss_telegram_mentions()
         self._dismiss_inline_bot()
         self._bot_menu_followup = None

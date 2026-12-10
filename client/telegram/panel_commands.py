@@ -15,6 +15,7 @@ from .panel_action_catalog import Action, TelegramActionCatalogMixin
 from .panel_message_actions import copy_allowed, message_identity
 from .panel_operations import accepts
 from .panel_quick_chats import TelegramQuickChatsMixin
+from .panel_bookmarks import TelegramBookmarksMixin
 
 
 MESSAGE_ROW_BUTTONS = ("bot_buttons", "open_attachment", "speed")
@@ -37,7 +38,7 @@ def telegram_chord(event):
     return mod, key
 
 
-class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin):
+class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramActionCatalogMixin):
     def _bind_message_accelerators(self):
         entries = []
         for action in self._actions("messages"):
@@ -88,7 +89,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             return self._chat_actions(view)
         navigation = self._navigation_actions(view)
         if view == "chats":
-            return (*self._chat_actions(), *navigation)
+            chats = self._chat_actions()
+            return (*chats, *(action for action in navigation if action.label != "quick_chat_assign_shortcut"))
         if view == "calls":
             return (*self._call_actions(), *navigation)
         selected = self._selected_message()
@@ -121,6 +123,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                      (key,), list_only=True, args=(direction,))
               for key, label, direction in UNREAD_MESSAGE_SHORTCUTS),
             *self._selected_message_actions(selected, properties),
+            *self._telegram_bookmark_actions(selected),
             # Native, so that where one cannot attach the shortcut does not reach Switch account.
             Action("attach", "add_attachment", "_on_attach", can_document,
                    ("messages.ID_CTRL_SHIFT_A",), button=True, context=False, native=True),
@@ -199,6 +202,11 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                 return
 
     def _action_label(self, action: Action) -> str:
+        if action.submenu == "quick_chats_menu":
+            digit, chat = action.args
+            if chat is not None:
+                return self._telegram_quick_chat_assignment_label(digit, chat.key.account_id)
+            return self.i18n.t(action.label).format(digit=digit)
         label = self.i18n.t(action.label).replace("&", "")
         if action.label.startswith("shortcut_") and ": " in label:
             return label.split(": ", 1)[1]
@@ -485,7 +493,10 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                         menu.AppendSubMenu(submenu, self.i18n.t(action.submenu))
                         submenus[action.submenu] = submenu
                     container = submenus[action.submenu]
-                item = container.Append(wx.ID_ANY, self._action_label_with_shortcut(action))
+                label = self._action_label_with_shortcut(action)
+                if action.submenu == "quick_chats_menu":
+                    label = label.replace("&", "&&")
+                item = container.Append(wx.ID_ANY, label)
                 container.Bind(wx.EVT_MENU, lambda event, name=action.name: selection.append(name), item)
             control.PopupMenu(menu)
         finally:

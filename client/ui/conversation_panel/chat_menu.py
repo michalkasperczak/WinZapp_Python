@@ -7,6 +7,7 @@ ConversationsPanel.__init__/init_UI is available here.
 
 from ui.shortcut_bindings import popup_item_label, refresh_popup_shortcuts
 from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
+from main_window.quick_chats import whatsapp_quick_chat_choices
 from ui.unread_navigation import append_unread_actions
 import pyperclip
 import threading
@@ -58,11 +59,10 @@ class ChatMenuMixin:
             menu.Bind(wx.EVT_MENU, lambda event: wx.CallAfter(paste), item)
 
         # Menu and keyboard use the same account-local assignment command.
-        if not mw.is_chat_locked(jid):
+        if choices := whatsapp_quick_chat_choices(mw, chat):
             quick_menu = wx.Menu()
-            for digit in range(10):
-                item = quick_menu.Append(wx.ID_ANY,
-                    i18n.t("quick_chat_assign_menu").format(digit=digit))
+            for digit, label in choices:
+                item = quick_menu.Append(wx.ID_ANY, label.replace("&", "&&"))
                 quick_menu.Bind(wx.EVT_MENU,
                     lambda e, d=digit, c=chat: mw._assign_quick_chat(d, c), item)
             menu.AppendSubMenu(quick_menu, i18n.t("quick_chats_menu"))

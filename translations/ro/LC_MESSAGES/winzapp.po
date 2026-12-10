@@ -12810,9 +12810,7 @@ msgctxt "quick_audio_output_title"
 msgid "Playback device"
 msgstr "Dispozitiv de redare"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_quick_chats.py
-#: client/ui/conversation_panel/chat_menu.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/core/quick_chats.py
 #, python-brace-format
 msgctxt "quick_chat_assign_menu"
 msgid "Assign this chat to number {digit}"
@@ -12829,6 +12827,12 @@ msgstr "Atribuie chatul focalizat unui număr de acces rapid"
 msgctxt "quick_chat_assigned"
 msgid "Quick chat {digit} assigned to {name}."
 msgstr "Chatul rapid {digit} a fost atribuit pentru {name}."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/quick_chats.py
+#, python-brace-format
+msgctxt "quick_chat_choose_provider"
+msgid "Open quick chat {digit}"
+msgstr "Deschide chatul rapid {digit}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/quick_chats.py
 #: client/telegram/panel_quick_chats.py
@@ -12856,6 +12860,23 @@ msgctxt "quick_chat_protected"
 msgid "Protected chats cannot be assigned to quick numbers."
 msgstr "Chaturile protejate nu pot fi atribuite numerelor de acces rapid."
 
+#: translations/en-US/LC_MESSAGES/winzapp.po client/core/quick_chats.py
+#, python-brace-format
+msgctxt "quick_chat_slot_current"
+msgid "Currently assigned to {name}"
+msgstr "Atribuit în prezent chatului {name}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/core/quick_chats.py
+msgctxt "quick_chat_slot_free"
+msgid "Free number"
+msgstr "Număr liber"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/core/quick_chats.py
+#: client/main_window/quick_chats.py
+msgctxt "quick_chat_slot_unavailable"
+msgid "Assigned chat unavailable"
+msgstr "Chatul atribuit nu este disponibil"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/quick_chats.py
 #: client/telegram/panel_quick_chats.py
 #, python-brace-format
@@ -12864,7 +12885,6 @@ msgid "Quick chat {digit} is unavailable."
 msgstr "Chatul rapid {digit} nu este disponibil."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_quick_chats.py
 #: client/ui/conversation_panel/chat_menu.py
 msgctxt "quick_chats_menu"
 msgid "Quick chats"
@@ -18250,6 +18270,11 @@ msgstr ""
 msgctxt "telegram_back"
 msgid "Back to Telegram chats"
 msgstr "Înapoi la chat-urile Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bookmarks_menu"
+msgid "Message bookmarks"
+msgstr "Marcaje pentru mesaje"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py client/telegram/panel_inline_bots.py

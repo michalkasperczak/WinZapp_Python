@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import wx
 
+from core.quick_chats import QUICK_CHAT_DIGITS, quick_chat_assignment_label
+
 from .models import ChatKey
-from .panel_action_catalog import Action
-from .panel_dialogs import Choice, choose
-
-
-_DIGITS = (*range(1, 10), 0)
+from .panel_action_catalog import Action, quick_chat_assignment_actions
 
 
 def telegram_quick_slots(settings):
@@ -28,6 +26,10 @@ def quick_chat_key(settings, account_id, digit):
         return None
 
 
+def telegram_quick_chat_name(chat):
+    return f"{chat.title}, {chat.topic_name}" if chat.topic_name else chat.title
+
+
 class TelegramQuickChatsMixin:
     def _telegram_quick_chat_actions(self, view):
         ready = getattr(self._service, "authorization_state", None) == "authorizationStateReady"
@@ -40,10 +42,8 @@ class TelegramQuickChatsMixin:
         return (
             *(Action(f"quick_chat_open_{digit}", "quick_chat_open_shortcut", "_open_telegram_quick_chat",
                      str(digit) in assigned, (f"main.quick_chat_open[{digit}]",), context=False, args=(digit,))
-              for digit in _DIGITS),
-            *(Action(f"quick_chat_assign_{digit}", "quick_chat_assign_shortcut", "_assign_telegram_quick_chat",
-                     bool(has_chat), (f"main.quick_chat_assign[{digit}]",), context=False, args=(digit,))
-              for digit in _DIGITS),
+              for digit in QUICK_CHAT_DIGITS),
+            *quick_chat_assignment_actions(has_chat, enabled=bool(has_chat)),
         )
 
     def _assign_telegram_quick_chat(self, digit, chat=None):
@@ -65,7 +65,7 @@ class TelegramQuickChatsMixin:
         settings["quick_chats"]["telegram"] = slots
         slots[str(digit)] = {"chat_id": chat.key.chat_id, "topic_id": chat.key.topic_id}
         self.main_window.save_settings()
-        name = f"{chat.title}, {chat.topic_name}" if chat.topic_name else chat.title
+        name = telegram_quick_chat_name(chat)
         self.main_window.output(self.i18n.t("quick_chat_assigned").format(digit=digit, name=name), interrupt=True)
 
     def _open_telegram_quick_chat(self, digit):
@@ -110,18 +110,10 @@ class TelegramQuickChatsMixin:
 
         self._after_operation(service.chat_action(parent, "getChat"), open_result, valid=valid, fallback=unavailable)
 
-    def _choose_telegram_quick_chat_slot(self, view="chats"):
-        chat = self._chat_in_view(view) if view == "shared_chats" else self._selected_chat()
-        if chat is None:
-            return
-        actions = {action.args[0]: action for action in self._telegram_quick_chat_actions("chats")
-                   if action.name.startswith("quick_chat_assign_")}
-        choices = []
-        for digit, action in actions.items():
-            name = self.i18n.t("quick_chat_assign_menu").format(digit=digit)
-            shortcut = self._action_shortcut_names(action)
-            choices.append(Choice(digit, f"{name} ({', '.join(shortcut)})" if shortcut else name))
-        title = self.i18n.t("quick_chats_menu")
-        selected = choose(self, title, title, choices)
-        if selected and self._selection_is(view, chat.key):
-            self._assign_telegram_quick_chat(selected[0], chat)
+    def _telegram_quick_chat_assignment_label(self, digit, account_id):
+        slots = telegram_quick_slots(self.main_window.settings)
+        key = quick_chat_key(self.main_window.settings, account_id, digit)
+        lookup = getattr(self._service, "chat", None)
+        assigned = lookup(key) if key is not None and lookup else None
+        name = telegram_quick_chat_name(assigned) if assigned is not None else None
+        return quick_chat_assignment_label(self.i18n, digit, occupied=str(digit) in slots, name=name)

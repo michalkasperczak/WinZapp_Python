@@ -281,6 +281,8 @@ class CombinedChatsPanel(wx.Panel):
                        lambda chat, index: chat.unread > 0 or chat.marked_unread)
 
     def chat_action_help_lines(self):
+        from main_window.quick_chats import whatsapp_quick_chat_choices
+
         lines = unread_help_lines(self.window, UNREAD_CHAT_SHORTCUTS)
         if (row := self.selected()) is not None:
             if self.sources.can_paste_text(row):
@@ -291,6 +293,7 @@ class CombinedChatsPanel(wx.Panel):
                     label, _ = self.sources.whatsapp._chat_pin_action(chat["remoteJid"])
                     lines.append(chat_command_label(self.window, label, PIN_CHAT_SHORTCUT))
                     lines.append(chat_command_label(self.window, "delete_chat", DELETE_CHAT_SHORTCUT))
+                    lines.extend(label for _, label in whatsapp_quick_chat_choices(self.window, chat))
             elif (chat := self.sources.telegram_chat(row.key)) is not None:
                 telegram = self.sources.telegram
                 lines.extend(telegram._action_label_with_shortcut(action)

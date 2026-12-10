@@ -189,7 +189,7 @@ def test_telegram_filter_digits_share_actions_with_help_and_stay_on_chat_list():
         action_name = f"filter_{name}"
         assert panel._find_action_for_key("chats", chord, in_chat_list=True) == action_name
         assert panel._find_action_for_key("chats", chord) is None
-        assert panel._find_action_for_key("messages", chord, in_message_list=True) is None
+        assert panel._find_action_for_key("messages", chord, in_message_list=True) == f"ID_TEMP_BOOKMARK[{digit}]"
         action = next(action for action in panel._actions("chats") if action.name == action_name)
         assert panel._action_label_with_shortcut(action) in help_lines
         assert not conflicts(bindings[action.keys[0]], chord, {}, SHORTCUTS, panel.i18n.t)
@@ -219,6 +219,30 @@ def test_new_chat_and_quick_slots_use_existing_key_catalog_and_help():
     panel._assign_telegram_quick_chat.assert_called_once_with(0)
     assert panel.run_navigation_shortcut("main.quick_chat_open[1]")
     panel._open_telegram_quick_chat.assert_called_once_with(1)
+
+
+def test_quick_chat_submenu_and_help_show_the_same_slot_for_native_and_shared_lists():
+    panel = Panel()
+    panel._assign_telegram_quick_chat = Mock()
+    panel._chat_in_view = lambda view: panel._selected_chat()
+    panel._service.chat = Mock(return_value=SimpleNamespace(title="Hubert & Co.", topic_name="News"))
+    panel.main_window.settings["quick_chats"] = {"4": "whatsapp", "telegram": {"4": {"chat_id": 10}}}
+    panel.i18n.t = lambda key: {
+        "quick_chat_assign_menu": "Assign to {digit}",
+        "quick_chat_slot_current": "Assigned to {name}",
+        "quick_chat_slot_free": "Free number",
+        "shortcut_key_control": "Ctrl", "shortcut_key_alt": "Alt", "shortcut_key_shift": "Shift",
+    }.get(key, key)
+    native = [action for action in panel._actions("chats") if action.submenu == "quick_chats_menu"]
+    shared = [action for action in panel._actions("shared_chats") if action.submenu == "quick_chats_menu"]
+    assert native == shared and len(shared) == 10
+    name = panel._action_label_with_shortcut(shared[3])
+    assert name == "Assign to 4. Assigned to Hubert & Co., News (Ctrl+Alt+Shift+F4)"
+    assert name in panel.telegram_help_lines("chats")
+    panel._run_action("shared_chats", shared[3].name)
+    panel._assign_telegram_quick_chat.assert_called_once_with(4, panel._selected_chat())
+    panel._service.authorization_state = "authorizationStateWaitCode"
+    assert not any(action.enabled for action in panel._actions("chats") if action.submenu == "quick_chats_menu")
 
 
 def test_composer_follows_winzapp_send_and_newline_bindings():

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Os chats de acesso rápido mostram as atribuições atuais e oferecem a escolha do serviço na lista compartilhada. O Telegram oferece marcadores de mensagens permanentes e temporários.
+
 - Mostrar canais na lista de conversas, em Configurações > Interface > Conversas, inclui os canais seguidos do Telegram na lista comum e em Todas as conversas. Enter abre as publicações do canal. Alt+9 abre a lista de canais. A opção vem ativada nos novos perfis. Os perfis existentes mantêm a opção salva.
 
 - Nas listas de conversas e mensagens, Ctrl+Seta para a esquerda ou direita vai ao item não lido anterior ou seguinte. Ctrl+J alterna a reação de polegar para cima numa mensagem. Em Configurações > Acessibilidade > Conteúdo falado, um som curto pode marcar o início das mensagens não lidas. Alt+3 continua a ler a contagem quando solicitado.

@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Quick chats show current assignments and offer a choice of service in the combined list. Telegram supports permanent and temporary message bookmarks.
+
 - Show channels in the chat list, under Settings > Interface > Chats, includes followed Telegram channels in its regular chat list and in All conversations. Enter opens the channel posts. Alt+9 opens the Channels list. This option is on by default for new profiles. Existing profiles keep their saved choice.
 
 - On chat and message lists, Ctrl+Left and Ctrl+Right move to the previous or next unread item. Ctrl+J toggles the thumbs-up on a message. Under Settings > Accessibility > Spoken content, a short sound can mark the start of unread messages. Alt+3 still reads the unread count on request.

@@ -76,9 +76,17 @@ class TelegramTimelineNavigationMixin:
                      if row.message and row.message.message_id == message_id), None)
 
     def _go_to_message_id(self, origin, message_id, when_focused):
+        def origin_visible():
+            return (self.messages_list.HasFocus()
+                    and self._selection_is("messages", origin.key, origin.message_id))
+
+        self._focus_history_message(origin.key, message_id, when_focused, origin_visible,
+                                    lambda: self._set_status("goto_quoted_error"))
+
+    def _focus_history_message(self, key, message_id, when_focused, valid, failed):
         service = self._service
         if service is None or message_id in self._removed_message_ids:
-            self._set_status("goto_quoted_error")
+            failed()
             return
 
         def focus_target():
@@ -93,34 +101,33 @@ class TelegramTimelineNavigationMixin:
             return
         generation = self._history_generation
 
-        def origin_visible():
-            return (self._history_is_current(origin.key, generation) and self.messages_list.HasFocus()
-                    and self._selection_is("messages", origin.key, origin.message_id))
+        def still_current():
+            return self._history_is_current(key, generation) and valid()
 
         def received(item):
-            if item.get("id") != message_id or item.get("chat_id") != origin.key.chat_id:
-                self._set_status("goto_quoted_error")
+            if item.get("id") != message_id or item.get("chat_id") != key.chat_id:
+                failed()
                 return
-            target = message_from_td(item, self.account_id, fallback_topic=origin.key.topic_id)
-            if target.key != origin.key:
-                self._set_status("goto_quoted_error")
+            target = message_from_td(item, self.account_id, fallback_topic=key.topic_id)
+            if target.key != key:
+                failed()
                 return
 
             def show_context(response):
-                nearby = [message_from_td(raw, self.account_id, fallback_topic=origin.key.topic_id)
+                nearby = [message_from_td(raw, self.account_id, fallback_topic=key.topic_id)
                           for raw in response.get("messages") or ()
-                          if raw and raw.get("chat_id") == origin.key.chat_id and raw.get("id")]
+                          if raw and raw.get("chat_id") == key.chat_id and raw.get("id")]
                 if message_id in self._removed_message_ids:
-                    self._set_status("goto_quoted_error")
+                    failed()
                     return
-                self._switch_history_window([*(row for row in nearby if row.key == origin.key), target])
+                self._switch_history_window([*(row for row in nearby if row.key == key), target])
                 focus_target()
 
-            history = service.history(origin.key, before_message_id=message_id, offset=-15, limit=40)
-            self._after_operation(history, show_context, valid=origin_visible, fallback=lambda: show_context({}))
+            history = service.history(key, before_message_id=message_id, offset=-15, limit=40)
+            self._after_operation(history, show_context, valid=still_current, fallback=lambda: show_context({}))
 
-        request = service.message_action(origin.key, message_id, "getMessage")
-        self._after_operation(request, received, failed="goto_quoted_error", valid=origin_visible)
+        request = service.message_action(key, message_id, "getMessage")
+        self._after_operation(request, received, fallback=failed, valid=still_current)
 
     def _go_to_quoted_message(self):
         selected = self._selected_message()

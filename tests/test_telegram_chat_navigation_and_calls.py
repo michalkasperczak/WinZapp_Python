@@ -93,6 +93,7 @@ def test_frame_quick_chat_routing_uses_only_visible_session():
     window._quick_chat_under_focus.assert_not_called()
     visible.run_navigation_shortcut.reset_mock()
     visible.IsShownOnScreen.return_value = False
+    window._open_whatsapp_quick_chat = lambda digit: QuickChatsMixin._open_whatsapp_quick_chat(window, digit)
     QuickChatsMixin._open_quick_chat(window, 1)
     QuickChatsMixin._assign_quick_chat(window, 1)
     window.get_chat.assert_called_once_with("wa-jid")

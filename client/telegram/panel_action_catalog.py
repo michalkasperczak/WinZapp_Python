@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from core.quick_chats import QUICK_CHAT_DIGITS, quick_chat_assignment_id
 from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
 
 from .panel_auto_translation import automatic_translation_label
@@ -20,7 +21,7 @@ from .presentation import posted_by_channel
 
 
 SHARED_CHAT_ACTIONS = frozenset((
-    "quick_chats", "profile", "group_members", "chat_media", "add_contact", "copy_title",
+    "profile", "group_members", "chat_media", "add_contact", "copy_title",
     "copy_mention", "copy_phone", "copy_link", "share_link", "share_contact", "chat_pin",
     "chat_read", "chat_archive", "chat_clear", "chat_delete", "add_member", "group_membership", "auto_translation",
 ))
@@ -42,6 +43,15 @@ class Action:
     native: bool = False
     chat_list_only: bool = False
     navigation_row: bool = False
+
+
+def quick_chat_assignment_actions(chat, *, enabled, menu=False):
+    return tuple(Action(
+        f"quick_chat_assign_{digit}", "quick_chat_assign_menu" if menu else "quick_chat_assign_shortcut",
+        "_assign_telegram_quick_chat", enabled, (quick_chat_assignment_id(digit),),
+        context=menu, args=(digit, chat) if menu else (digit,),
+        submenu="quick_chats_menu" if menu else "",
+    ) for digit in QUICK_CHAT_DIGITS)
 
 
 def profile_copy_actions(profile, *, view="chats"):
@@ -125,8 +135,7 @@ class TelegramActionCatalogMixin:
             Action("search_public", "telegram_search_public", "_on_search_public", ready),
             Action("chat_filters", "conv_filter_label", "_choose_chat_filter", ready, ("chats.ID_FILTER_FOCUS",)),
             *self._filter_actions(ready),
-            Action("quick_chats", "quick_chats_menu", "_choose_telegram_quick_chat_slot", bool(chat and ready),
-                   args=(view,)),
+            *quick_chat_assignment_actions(chat, enabled=bool(chat and ready), menu=True),
             Action("profile", profile_title(chat), "_on_profile",
                    bool(profile), ("chats.ID_CONV_DATA_LIST",), args=(view,)),
             Action("group_members", "telegram_group_members", "_on_group_members", members, args=(view,)),
@@ -157,7 +166,8 @@ class TelegramActionCatalogMixin:
             Action("join_group", "group_join_title", "_on_join_group", ready),
         )
         if view == "shared_chats":
-            return tuple(action for action in actions if action.name in SHARED_CHAT_ACTIONS)
+            return tuple(action for action in actions
+                         if action.name in SHARED_CHAT_ACTIONS or action.submenu == "quick_chats_menu")
         return actions
 
     def _selected_message_actions(self, selected, properties):

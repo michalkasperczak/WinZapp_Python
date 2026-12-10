@@ -391,6 +391,22 @@ class WindowChromeMixin:
         """
         try:
             from ui.shortcut_bindings import matches
+            from main_window.telegram_bookmark_routing import telegram_bookmark_target
+            provider, telegram, combined = telegram_bookmark_target(self)
+            if provider != "whatsapp":
+                for digit in range(10):
+                    if matches(self, event, f'messages.ID_BOOKMARK[{digit}]'):
+                        if telegram is not None and telegram._telegram_bookmark_ready(digit):
+                            if combined is not None:
+                                from main_window.content_panels import TELEGRAM_COMMAND
+                                if not combined.can_show() or TELEGRAM_COMMAND.execute(self) is not telegram:
+                                    return
+                            telegram._telegram_bookmark_command(digit)
+                        else:
+                            event.Skip()
+                        return
+                event.Skip()
+                return
             panel = getattr(self, 'conversations_panel', None)
             for digit in range(10):
                 if (panel is not None and digit in getattr(panel, '_msg_bookmarks', {})
@@ -506,9 +522,15 @@ class WindowChromeMixin:
                 if binding_for(quick, overrides, translate) == chord:
                     self._open_quick_chat(0)
                 return
-            panel = self._bookmark_hotkey_panel()
-            if panel is not None:
-                panel._on_bookmark_remove(0)
+            from main_window.telegram_bookmark_routing import telegram_bookmark_target
+            provider, telegram, combined = telegram_bookmark_target(self)
+            if provider == "telegram" and combined is None and telegram._command_view(wx.Window.FindFocus()) == "messages":
+                telegram._telegram_bookmark_command(0, remove=True)
+                return
+            if provider == "whatsapp" and combined is None:
+                panel = self._bookmark_hotkey_panel()
+                if panel is not None:
+                    panel._on_bookmark_remove(0)
         except Exception:
             logging.exception("[bookmarks] Ctrl+Shift+0 hotkey handler failed")
 

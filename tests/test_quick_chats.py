@@ -8,7 +8,7 @@ import wx
 from core.quick_chats import slots_from_settings
 from core.keyboard_shortcuts import binding_for
 from core.shortcut_catalog import SHORTCUTS
-from main_window.quick_chats import QuickChatsMixin
+from main_window.quick_chats import QuickChatsMixin, whatsapp_quick_chat_choices
 from main_window.window_chrome import WindowChromeMixin
 from main_window.win32_helpers import BOOKMARK_ZERO_HOTKEY_ID
 from telegram.models import ChatKey
@@ -50,6 +50,10 @@ class App(QuickChatsMixin, WindowChromeMixin):
             "quick_chat_no_focus": "Focus a chat",
             "quick_chat_protected": "Protected chat",
             "quick_chat_assigned": "Slot {digit}: {name}",
+            "quick_chat_assign_menu": "Assign this chat to number {digit}",
+            "quick_chat_slot_current": "Assigned to {name}",
+            "quick_chat_slot_free": "Free number",
+            "quick_chat_slot_unavailable": "Assigned chat unavailable",
             "quick_chat_empty": "Empty {digit}",
             "quick_chat_unavailable": "Unavailable {digit}",
         }.get(key, key))
@@ -198,40 +202,56 @@ def test_quick_keys_leave_bookmark_removal_defaults_intact():
         assert binding_for(by_id[f"messages.ID_TEMP_BOOKMARK_REMOVE[{digit}]"], {}, lambda key: key) == (7, ord(str(digit)))
 
 
-def test_shared_function_keys_use_the_selected_service_and_account(monkeypatch):
+def test_whatsapp_menu_labels_match_slot_state_and_do_not_name_protected_chats():
+    app = App()
+    chat = app.chats["person@s.whatsapp.net"]
+    chat["name"] = "Pat & Co."
+    app.settings["quick_chats"] = {"4": chat["remoteJid"], "5": "missing@s.whatsapp.net"}
+    labels = dict(whatsapp_quick_chat_choices(app, chat))
+    assert list(labels) == [*range(1, 10), 0]
+    assert labels[4] == "Assign this chat to number 4. Assigned to Pat & Co. (Ctrl+Alt+Shift+F4)"
+    assert "Assigned chat unavailable" in labels[5] and "whatsapp.net" not in labels[5]
+    assert "Free number" in labels[0]
+    target = {"remoteJid": "another@s.whatsapp.net"}
+    app.is_chat_locked = lambda jid: jid == chat["remoteJid"]
+    assert whatsapp_quick_chat_choices(app, chat) == ()
+    assert "Assigned chat unavailable" in dict(whatsapp_quick_chat_choices(app, target))[4]
+
+
+def test_shared_function_key_lists_both_providers_in_the_current_account(monkeypatch):
     app = App()
     app.account_id = "private"
-    app.settings["quick_chats"]["1"] = "person@s.whatsapp.net"
-    selected = SimpleNamespace(key=ChatKey("telegram", "private", 42))
-    telegram = SimpleNamespace(_open_telegram_quick_chat=Mock())
-    combined = SimpleNamespace(
+    selected = SimpleNamespace(key=ChatKey("whatsapp", "outside", "person@s.whatsapp.net"))
+    service = SimpleNamespace(account_id="private", authorization_state="authorizationStateReady",
+                              chat=Mock(return_value=SimpleNamespace(title="Hubert", topic_name="Topic")))
+    telegram = SimpleNamespace(_service=service, _open_telegram_quick_chat=Mock())
+    app.combined_chats_panel = SimpleNamespace(
         IsShownOnScreen=lambda: True, selected=lambda: selected, can_show=lambda: True,
-        sources=SimpleNamespace(telegram=telegram, telegram_chat=lambda key: object()),
+        sources=SimpleNamespace(telegram=telegram),
     )
-    app.combined_chats_panel = combined
     panel_command = SimpleNamespace(execute=Mock(return_value=telegram))
     monkeypatch.setattr("main_window.content_panels.TELEGRAM_COMMAND", panel_command)
+    picker = Mock(side_effect=[None, 1, 0])
+    monkeypatch.setattr("main_window.quick_chats._choose_combined_quick_chat", picker)
     open_slot = Event(wx.MOD_CONTROL | wx.MOD_SHIFT, wx.WXK_F1)
     app._on_quick_chat_char(open_slot)
     assert app.spoken == ["Empty 1"]
-    panel_command.execute.assert_not_called()
-    assert app.opened == []
+    picker.assert_not_called()
 
-    app.settings["quick_chats"]["telegram"] = {"1": {"chat_id": 88, "topic_id": None}}
+    app.settings["quick_chats"] = {"1": "person@s.whatsapp.net", "telegram": {"1": {"chat_id": 88}}}
+    app._on_quick_chat_char(open_slot)
+    picker.assert_called_once_with(app, 1, ["1. WhatsApp, Pat", "1. Telegram, Hubert, Topic"])
+    assert app.opened == []
+    panel_command.execute.assert_not_called()
     app._on_quick_chat_char(open_slot)
     panel_command.execute.assert_called_once_with(app)
     telegram._open_telegram_quick_chat.assert_called_once_with(1)
-    assert app.opened == []
-
-    selected.key = ChatKey("whatsapp", "private", "other@s.whatsapp.net")
+    service.chat.assert_called_with(ChatKey("telegram", "private", 88))
     app._on_quick_chat_char(open_slot)
     assert app.opened == [("person@s.whatsapp.net", "main")]
-    selected.key = ChatKey("whatsapp", "outside", "other@s.whatsapp.net")
-    app._on_quick_chat_char(open_slot)
-    assert app.spoken[-1] == "Unavailable 1" and len(app.opened) == 1
     numeric = Event(wx.MOD_CONTROL | wx.MOD_SHIFT, ord("1"))
     app._on_quick_chat_char(numeric)
-    assert numeric.skipped and len(app.opened) == 1
+    assert numeric.skipped
 
 
 def test_zero_key_is_held_only_while_active_and_opens_slot():

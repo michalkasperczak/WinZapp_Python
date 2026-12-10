@@ -44,6 +44,7 @@ from telegram.panel_inline_bots import TelegramInlineBotsMixin
 from telegram.panel_mentions import TelegramMentionsMixin
 from telegram.panel_auto_translation import TelegramAutoTranslationMixin
 from telegram.panel_voice import TelegramVoiceMixin
+from telegram.message_sound import play_message_sound
 from telegram.service import TelegramEvent, TelegramService
 from telegram.session import TelegramSession, tdlib_parameters
 from telegram.tdjson import TdJsonTransport
@@ -442,7 +443,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._handle_chat_action(event.data or {})
         elif event.kind == "message_notification":
             try:
-                self.main_window.play_background_notification_sound("")
+                play_message_sound(self, event.data)
             except Exception:
                 logging.debug("Telegram could not play the message notification sound", exc_info=True)
         elif event.kind == "presence" and self._active_chat_filter() == "online":

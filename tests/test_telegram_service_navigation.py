@@ -125,7 +125,7 @@ def test_alt1_stays_in_telegram_even_for_a_chat_opened_from_the_shared_list():
     ("updateActiveNotifications", "notificationTypeNewMessage", "-1", False, False),
 ])
 def test_tdlib_message_notification_plays_one_sound_even_when_telegram_is_hidden(
-        update_kind, notification_kind, sound_id, silent, plays):
+        monkeypatch, update_kind, notification_kind, sound_id, silent, plays):
     service, transport, events = make_service()
     service.process({"@type": "updateAuthorizationState", "authorization_state": {
         "@type": "authorizationStateReady"}})
@@ -134,19 +134,33 @@ def test_tdlib_message_notification_plays_one_sound_even_when_telegram_is_hidden
     events.clear()
 
     notification = {"is_silent": silent, "type": {"@type": notification_kind}}
-    service.process({"@type": update_kind, "notification_sound_id": sound_id,
+    service.process({"@type": update_kind, "chat_id": 5, "notification_sound_id": sound_id,
                      "added_notifications": [notification, notification]})
 
+    monkeypatch.setattr("telegram.message_sound.is_quiet_hours_active", lambda: False)
     sound = Mock()
+    window = SimpleNamespace(settings={}, IsShown=lambda: True, IsIconized=lambda: False, IsActive=lambda: False,
+                             telegram_message_background_sound=sound)
     panel = SimpleNamespace(IsBeingDeleted=lambda: False, IsShownOnScreen=lambda: False,
-                            _connection_generation=1,
-                            main_window=SimpleNamespace(play_background_notification_sound=sound))
-    assert events == ([TelegramEvent("message_notification", None)] if plays else [])
+                            _connection_generation=1, main_window=window)
+    assert events == ([TelegramEvent("message_notification", {"chat_id": 5, "topic_id": None})] if plays else [])
     for event in events:
         TelegramPanel._on_event_ui(panel, 1, event)
-    assert sound.call_count == int(plays)
-    if plays:
-        sound.assert_called_with("")
+    assert sound.play.call_count == int(plays)
+
+
+def test_a_message_notification_names_the_forum_topic_of_the_latest_message():
+    service, _transport, events = make_service()
+    service.process({"@type": "updateAuthorizationState", "authorization_state": {
+        "@type": "authorizationStateReady"}})
+    events.clear()
+
+    def notification(topic):
+        message = {"topic_id": {"@type": "messageTopicForum", "forum_topic_id": topic}}
+        return {"is_silent": False, "type": {"@type": "notificationTypeNewMessage", "message": message}}
+    service.process({"@type": "updateNotificationGroup", "chat_id": 5, "notification_sound_id": "-1",
+                     "added_notifications": [notification(3), notification(4)]})
+    assert events == [TelegramEvent("message_notification", {"chat_id": 5, "topic_id": 4})]
 
 
 def test_startup_reconnects_only_when_there_is_a_saved_telegram_session(tmp_path, monkeypatch):

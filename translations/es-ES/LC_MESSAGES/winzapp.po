@@ -15458,6 +15458,24 @@ msgctxt "sound_event_synchronizing"
 msgid "Synchronization started"
 msgstr "Sincronización iniciada"
 
+#. Settings > Event sounds: a new Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "sound_event_telegram_message_background"
+msgid "Telegram message while the program is in the background"
+msgstr "Mensaje de Telegram con el programa en segundo plano"
+
+#. Settings > Event sounds: a new Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "sound_event_telegram_message_current"
+msgid "Telegram message in the current chat"
+msgstr "Mensaje de Telegram en el chat actual"
+
+#. Settings > Event sounds: a new Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "sound_event_telegram_message_foreground"
+msgid "Telegram message in another chat (app in foreground)"
+msgstr "Mensaje de Telegram en otro chat (app en primer plano)"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "sound_event_typing"
 msgid "Typing"

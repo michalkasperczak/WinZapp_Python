@@ -7025,7 +7025,7 @@ msgstr "Detener vista &previa del sonido"
 #: client/ui/dialogs/contact_list_picker.py
 #: client/ui/dialogs/conversation_data_dialog.py
 #: client/ui/dialogs/new_conversation.py client/ui/navigation.py
-#: client/ui/telegram_panel.py
+#: client/ui/telegram_panel.py client/ui/unread_navigation.py
 msgctxt "conversations"
 msgid "Chats"
 msgstr "Chats"
@@ -10415,7 +10415,7 @@ msgstr "mensaje de voz"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/ai_media_demo.py
 #: client/ui/chat_lock.py client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
-#: client/ui/telegram_panel.py
+#: client/ui/telegram_panel.py client/ui/unread_navigation.py
 msgctxt "messages"
 msgid "&Messages"
 msgstr "&Mensajes"
@@ -11048,6 +11048,16 @@ msgid "New poll"
 msgstr "Nueva encuesta"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "next_unread_chat"
+msgid "Next unread chat"
+msgstr "Chat no leído siguiente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "next_unread_message"
+msgid "Next unread message"
+msgstr "Mensaje no leído siguiente"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "no_QRcode_received"
 msgid "Could not connect to {app_name}. No QR code was received."
@@ -11131,6 +11141,11 @@ msgstr "No se encontraron resultados."
 msgctxt "no_unread_in_conv"
 msgid "There are no unread messages in this chat."
 msgstr "No hay mensajes no leídos en este chat."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/unread_navigation.py
+msgctxt "no_unread_in_direction"
+msgid "No more unread items in this direction."
+msgstr "No hay más elementos sin leer en esta dirección."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "no_updates_in_channel"
@@ -12441,6 +12456,16 @@ msgstr "Reproducir &vista previa del sonido"
 msgctxt "preview_sound_stop"
 msgid "Stop sound preview"
 msgstr "Detener vista previa del sonido"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "previous_unread_chat"
+msgid "Previous unread chat"
+msgstr "Chat no leído anterior"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "previous_unread_message"
+msgid "Previous unread message"
+msgstr "Mensaje no leído anterior"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -15482,6 +15507,11 @@ msgid "Typing"
 msgstr "Escritura"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "sound_event_unread_boundary"
+msgid "Start of unread messages"
+msgstr "Inicio de los mensajes no leídos"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "sound_event_voicemsg_discard"
 msgid "Discard voice recording"
 msgstr "Descartar grabación de audio"
@@ -15692,6 +15722,12 @@ msgid "&Automatically speak messages in other chats while the program is open"
 msgstr ""
 "&Hablar mensajes automáticamente en otros chats mientras el programa está "
 "abierto"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/settings_dialog.py
+msgctxt "speech_unread_boundary_tone"
+msgid "Play a short sound at the start of unread messages"
+msgstr "Reproducir un sonido corto al inicio de los mensajes no leídos"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

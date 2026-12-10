@@ -7007,7 +7007,7 @@ msgstr "Op&riți previzualizarea sunetului"
 #: client/ui/dialogs/contact_list_picker.py
 #: client/ui/dialogs/conversation_data_dialog.py
 #: client/ui/dialogs/new_conversation.py client/ui/navigation.py
-#: client/ui/telegram_panel.py
+#: client/ui/telegram_panel.py client/ui/unread_navigation.py
 msgctxt "conversations"
 msgid "Chats"
 msgstr "Conversații"
@@ -10402,7 +10402,7 @@ msgstr "mesaj vocal"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/ai_media_demo.py
 #: client/ui/chat_lock.py client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
-#: client/ui/telegram_panel.py
+#: client/ui/telegram_panel.py client/ui/unread_navigation.py
 msgctxt "messages"
 msgid "&Messages"
 msgstr "&Mesaje"
@@ -11036,6 +11036,16 @@ msgid "New poll"
 msgstr "Sondaj nou"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "next_unread_chat"
+msgid "Next unread chat"
+msgstr "Conversația necitită următoare"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "next_unread_message"
+msgid "Next unread message"
+msgstr "Mesajul necitit următor"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "no_QRcode_received"
 msgid "Could not connect to {app_name}. No QR code was received."
@@ -11118,6 +11128,11 @@ msgstr "Nu s-au găsit rezultate."
 msgctxt "no_unread_in_conv"
 msgid "There are no unread messages in this chat."
 msgstr "Nu există mesaje necitite în această conversație."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/unread_navigation.py
+msgctxt "no_unread_in_direction"
+msgid "No more unread items in this direction."
+msgstr "Nu mai sunt elemente necitite în această direcție."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "no_updates_in_channel"
@@ -12421,6 +12436,16 @@ msgstr "&Redați previzualizarea sunetului"
 msgctxt "preview_sound_stop"
 msgid "Stop sound preview"
 msgstr "Opriți previzualizarea sunetului"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "previous_unread_chat"
+msgid "Previous unread chat"
+msgstr "Conversația necitită anterioară"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "previous_unread_message"
+msgid "Previous unread message"
+msgstr "Mesajul necitit anterior"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -15475,6 +15500,11 @@ msgid "Typing"
 msgstr "Tastare"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "sound_event_unread_boundary"
+msgid "Start of unread messages"
+msgstr "Începutul mesajelor necitite"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "sound_event_voicemsg_discard"
 msgid "Discard voice recording"
 msgstr "Renunțați la înregistrarea vocală"
@@ -15684,6 +15714,12 @@ msgid "&Automatically speak messages in other chats while the program is open"
 msgstr ""
 "&Rostiți automat mesajele în alte conversații în timp ce programul este "
 "deschis"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/settings_dialog.py
+msgctxt "speech_unread_boundary_tone"
+msgid "Play a short sound at the start of unread messages"
+msgstr "Redă un sunet scurt la începutul mesajelor necitite"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

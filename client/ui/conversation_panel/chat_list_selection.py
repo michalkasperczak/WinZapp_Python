@@ -23,8 +23,10 @@ and the three ``user_interface`` settings that steer them.
 
 from ui.shortcut_bindings import command_key_event
 import wx
+from core.utils import effective_unread_count
 from ui.dialogs.clear_chat_confirm import confirm_clear_chat
 from ui.dialogs.delete_chat_confirm import confirm_delete_chat
+from ui.unread_navigation import move_to_unread
 
 
 def is_inside(window, ancestor) -> bool:
@@ -253,6 +255,10 @@ class ChatListSelectionMixin:
         return base
 
     # ── Keys ─────────────────────────────────────────────────────────────────
+
+    def _jump_unread_chat(self, direction):
+        move_to_unread(self.main_window, self.conversations_list, self.chats_list, direction,
+                       lambda chat, index: bool(effective_unread_count(chat)))
 
     def _handle_chat_selection_key(self, event) -> bool:
         """The selection keys of a chat list. Returns True when the key was

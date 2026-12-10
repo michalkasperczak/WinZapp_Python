@@ -22,6 +22,9 @@ from core.call_log import (
 )
 from app_paths import data_path
 from core.transcription import stored as stored_transcription
+from core.shortcut_catalog import UNREAD_MESSAGE_SHORTCUTS
+from core.unread_types import counts_as_unread, unread_boundary_tone
+from ui.unread_navigation import move_to_unread, play_unread_boundary, show_unread_help, unread_direction
 
 
 def enter_transcribes_voice(panel) -> bool:
@@ -452,6 +455,8 @@ class MessageListMixin:
         if getattr(self, "_suppress_selection_side_effects", False):
             return
         idx = event.GetIndex()
+        if not getattr(self, "_populating_messages", False):
+            play_unread_boundary(self, idx, self._unread_sep_idx, getattr(self, "_first_unread_msg_id", None))
 
         if 0 <= idx < len(self._sorted_messages):
             msg = self._sorted_messages[idx]
@@ -852,6 +857,16 @@ class MessageListMixin:
         if not handle_translation_shortcut(self, event):
             event.Skip()
 
+    def _unread_message_list_focused(self, event):
+        event.Skip()
+        play_unread_boundary(self, self.messages_list.GetFocusedItem(),
+                             self._unread_sep_idx, self._first_unread_msg_id)
+
+    def _jump_unread_message(self, direction):
+        start = self._unread_sep_idx
+        move_to_unread(self.main_window, self.messages_list, self._sorted_messages, direction,
+                       lambda row, index: 0 <= start <= index and counts_as_unread(row))
+
     def _on_messages_list_key_down(self, event):
         """Ctrl+Space toggles the focused row's membership in
         self.selected_messages (the mass actions act on that set). Plain Space
@@ -870,9 +885,14 @@ class MessageListMixin:
         Trigger loading older messages on Arrow Up / Page Up when at the top (index 0)."""
         if handle_translation_shortcut(self, event):
             return
+        if show_unread_help(self.main_window, event, UNREAD_MESSAGE_SHORTCUTS, messages=True):
+            return
         idx = self.messages_list.GetFocusedItem()
         if matches(self, event, "message_list.like") and 0 <= idx < len(self._sorted_messages):
             self._like_message(self._sorted_messages[idx])
+            return
+        if direction := unread_direction(self, event, UNREAD_MESSAGE_SHORTCUTS):
+            self._jump_unread_message(direction)
             return
         event = command_key_event(self, 'message_list', event)
         key = event.GetKeyCode()
@@ -1167,7 +1187,9 @@ class MessageListMixin:
         self.messages_list.EnsureVisible(index)
         if not self.messages_list.HasFocus():
             self.messages_list.SetFocus()
-        if already_focused:
+        if unread_boundary_tone(getattr(self.main_window, "settings", None)):
+            self.main_window.output(self._render_separator(max(1, self._first_unread_count)), interrupt=False)
+        elif already_focused:
             self.main_window.output(self.messages_list.GetItemText(index), interrupt=True)
         # mark_conversation_as_read is triggered by _on_message_focused which
         # fires when Focus() is called above — no need to call it here again.

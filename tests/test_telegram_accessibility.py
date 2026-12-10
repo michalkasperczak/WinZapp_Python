@@ -113,6 +113,17 @@ def test_unread_label_and_pin_belong_to_real_messages():
     assert unpinned[1].key == rows[1].key
 
 
+def test_tone_mode_uses_the_message_row_even_with_the_separate_separator_preference():
+    window, panel, chat = window_and_panel()
+    window.settings = {**SEPARATE, "speech_content": {"unread_boundary_tone": True}}
+    prior = MessagePreview(chat.key, 9, "wcześniejsza", 0, False, "messageText", True)
+    unread = MessagePreview(chat.key, 11, "nowa", 0, False, "messageText", True)
+    rows, first = timeline_rows(panel, chat, [prior, unread], 9, 1)
+    assert first == 1 and len(rows) == 2
+    assert rows[1].message is unread
+    assert rows[1].label.endswith("nowa") and "Nieprzeczytana" not in rows[1].label
+
+
 def test_global_navigation_routes_to_visible_telegram_and_leaves_whatsapp_fallback():
     telegram = Mock()
     telegram.IsShownOnScreen.return_value = True

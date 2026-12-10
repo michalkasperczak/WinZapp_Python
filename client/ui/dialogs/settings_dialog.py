@@ -846,6 +846,9 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._speech_page, label=i18n.t("speech_announce_pinned_label")
         )
         speech_sizer.Add(self._announce_pinned_check, 0, wx.ALL, 8)
+        self._unread_boundary_tone_check = wx.CheckBox(
+            self._speech_page, label=i18n.t("speech_unread_boundary_tone"))
+        speech_sizer.Add(self._unread_boundary_tone_check, 0, wx.ALL, 8)
 
         self._announce_group_multiple_check = wx.CheckBox(
             self._speech_page, label=i18n.t("speech_announce_group_multiple_label")
@@ -2982,6 +2985,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._announce_typing_check.SetValue(speech.get("announce_typing", True))
             self._announce_recording_check.SetValue(speech.get("announce_recording", True))
             self._announce_pinned_check.SetValue(speech.get("announce_pinned_messages", True))
+            self._unread_boundary_tone_check.SetValue(speech.get("unread_boundary_tone", False))
             self._announce_group_multiple_check.SetValue(
                 speech.get("announce_group_multiple_activity", True)
             )
@@ -4539,6 +4543,10 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._typing_feedback.apply(self.main_window.settings)
         if ready(self, "speech"):
             # Spoken content: typing/recording announcements
+            previous_unread_tone = self.main_window.settings.get("speech_content", {}).get("unread_boundary_tone", False)
+            unread_tone = self._unread_boundary_tone_check.GetValue()
+            unread_row_changed |= previous_unread_tone != unread_tone
+            self.main_window.settings.setdefault("speech_content", {})["unread_boundary_tone"] = unread_tone
             self.main_window.settings.setdefault("speech_content", {})[
                 "announce_typing"
             ] = self._announce_typing_check.GetValue()
@@ -5286,6 +5294,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             self._announce_typing_check.SetLabel(i18n.t("speech_announce_typing_label"))
             self._announce_recording_check.SetLabel(i18n.t("speech_announce_recording_label"))
             self._announce_pinned_check.SetLabel(i18n.t("speech_announce_pinned_label"))
+            self._unread_boundary_tone_check.SetLabel(i18n.t("speech_unread_boundary_tone"))
             self._announce_group_multiple_check.SetLabel(
                 i18n.t("speech_announce_group_multiple_label")
             )

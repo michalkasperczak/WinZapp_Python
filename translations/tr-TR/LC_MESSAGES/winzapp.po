@@ -6978,7 +6978,7 @@ msgstr "Ses öni&zlemesini durdur"
 #: client/ui/dialogs/contact_list_picker.py
 #: client/ui/dialogs/conversation_data_dialog.py
 #: client/ui/dialogs/new_conversation.py client/ui/navigation.py
-#: client/ui/telegram_panel.py
+#: client/ui/telegram_panel.py client/ui/unread_navigation.py
 msgctxt "conversations"
 msgid "Chats"
 msgstr "Sohbetler"
@@ -10328,7 +10328,7 @@ msgstr "sesli mesaj"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/ai_media_demo.py
 #: client/ui/chat_lock.py client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
-#: client/ui/telegram_panel.py
+#: client/ui/telegram_panel.py client/ui/unread_navigation.py
 msgctxt "messages"
 msgid "&Messages"
 msgstr "&Mesajlar"
@@ -10953,6 +10953,16 @@ msgid "New poll"
 msgstr "Yeni anket"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "next_unread_chat"
+msgid "Next unread chat"
+msgstr "Sonraki okunmamış sohbet"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "next_unread_message"
+msgid "Next unread message"
+msgstr "Sonraki okunmamış mesaj"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "no_QRcode_received"
 msgid "Could not connect to {app_name}. No QR code was received."
@@ -11034,6 +11044,11 @@ msgstr "Sonuç bulunamadı."
 msgctxt "no_unread_in_conv"
 msgid "There are no unread messages in this chat."
 msgstr "Bu sohbette okunmamış mesaj yok."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/unread_navigation.py
+msgctxt "no_unread_in_direction"
+msgid "No more unread items in this direction."
+msgstr "Bu yönde başka okunmamış öğe yok."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "no_updates_in_channel"
@@ -12329,6 +12344,16 @@ msgstr "S&es önizlemesini çal"
 msgctxt "preview_sound_stop"
 msgid "Stop sound preview"
 msgstr "Ses önizlemesini durdur"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "previous_unread_chat"
+msgid "Previous unread chat"
+msgstr "Önceki okunmamış sohbet"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "previous_unread_message"
+msgid "Previous unread message"
+msgstr "Önceki okunmamış mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -15336,6 +15361,11 @@ msgid "Typing"
 msgstr "Yazıyor"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "sound_event_unread_boundary"
+msgid "Start of unread messages"
+msgstr "Okunmamış mesajların başlangıcı"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "sound_event_voicemsg_discard"
 msgid "Discard voice recording"
 msgstr "Ses kaydını silme"
@@ -15538,6 +15568,12 @@ msgctxt "speech_speak_other_conv_label"
 msgid "&Automatically speak messages in other chats while the program is open"
 msgstr ""
 "&Program açıkken diğer sohbetlerdeki mesajları otomatik olarak seslendir"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/settings_dialog.py
+msgctxt "speech_unread_boundary_tone"
+msgid "Play a short sound at the start of unread messages"
+msgstr "Okunmamış mesajların başında kısa bir ses çal"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

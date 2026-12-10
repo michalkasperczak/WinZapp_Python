@@ -6,6 +6,8 @@ ConversationsPanel.__init__/init_UI is available here.
 """
 
 from ui.shortcut_bindings import popup_item_label, refresh_popup_shortcuts
+from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
+from ui.unread_navigation import append_unread_actions
 import pyperclip
 import threading
 import wx
@@ -32,7 +34,7 @@ class ChatMenuMixin:
             return
         self._show_chat_context_menu(chat)
 
-    def _show_chat_context_menu(self, chat, *, popup=None, on_open=None, on_paste=None):
+    def _show_chat_context_menu(self, chat, *, popup=None, on_open=None, on_paste=None, unread_jump=None):
         jid      = chat.get("remoteJid", "")
         is_group = jid.endswith("@g.us")
         is_self  = self.main_window._is_self_jid(jid)
@@ -198,6 +200,8 @@ class ChatMenuMixin:
             menu.Bind(wx.EVT_MENU, self.on_context_menu_close, close_item)
 
         self._append_translation_chat_item(menu, jid)
+        if jump := unread_jump or getattr(self, "_jump_unread_chat", None):
+            append_unread_actions(menu, mw, UNREAD_CHAT_SHORTCUTS, jump)
         refresh_popup_shortcuts(self, 'chats', menu)
         try:
             if popup is not None:

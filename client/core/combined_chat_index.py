@@ -58,11 +58,12 @@ class CombinedChatIndex:
         entries = [(row.key.provider, row.key.chat_id, row.title, row.timestamp, row.unread) for row in rows]
         # Keep the original entry layout readable by older account windows.
         pins = [(row.key.provider, row.key.chat_id, row.pin_rank) for row in rows if row.pin_rank is not None]
-        snapshot = (entries, pins)
+        marked = [(row.key.provider, row.key.chat_id) for row in rows if row.marked_unread]
+        snapshot = (entries, pins, marked)
         if self._published == snapshot:
             return
         path = self._path(self.account_id, "combined-chats.dpapi")
-        self._write(path, {"account_id": self.account_id, "entries": entries, "pins": pins})
+        self._write(path, {"account_id": self.account_id, "entries": entries, "pins": pins, "marked": marked})
         self._published = snapshot
 
     def invalidate(self):
@@ -97,6 +98,14 @@ class CombinedChatIndex:
         if not isinstance(entries, list):
             return
         pins = self._read_pin_ranks(account_id, data.get("pins"))
+        marked = set()
+        if isinstance(data.get("marked"), list):
+            for entry in data["marked"]:
+                try:
+                    provider, chat_id = entry
+                    marked.add(ChatKey(provider, account_id, chat_id))
+                except (TypeError, ValueError):
+                    continue
         for entry in entries:
             try:
                 provider, chat_id, title, timestamp, unread = entry
@@ -104,7 +113,7 @@ class CombinedChatIndex:
                 if not title.strip() or type(timestamp) is not int or type(unread) is not int:
                     continue
                 yield CombinedChat(key, title, labels[provider], timestamp, unread,
-                                   cached=True, pin_rank=pins.get(key))
+                                   cached=True, pin_rank=pins.get(key), marked_unread=key in marked)
             except (TypeError, ValueError, AttributeError):
                 continue
 

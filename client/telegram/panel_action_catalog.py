@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
+
 from .panel_auto_translation import automatic_translation_label
 from .panel_bot_buttons import available_bot_buttons
 from .panel_chat_filters import available_filters
@@ -118,6 +120,8 @@ class TelegramActionCatalogMixin:
             Action("new_chat", "new_conversation", "_on_new_telegram_chat", ready and not self._voice_pending(),
                    ("chats.ID_CTRL_N",)),
             Action("search_chats", "search_conversations", "_focus_chat_search", ready, ("chats.ID_CTRL_F",)),
+            *(Action(key, label, "_jump_unread_chat", ready, (key,), chat_list_only=True,
+                     args=(direction,)) for key, label, direction in UNREAD_CHAT_SHORTCUTS),
             Action("search_public", "telegram_search_public", "_on_search_public", ready),
             Action("chat_filters", "conv_filter_label", "_choose_chat_filter", ready, ("chats.ID_FILTER_FOCUS",)),
             *self._filter_actions(ready),

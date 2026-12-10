@@ -1,11 +1,13 @@
 V3.0.1.0
 
+- În listele de conversații și mesaje, Ctrl+Săgeată stânga sau dreapta trece la elementul necitit anterior sau următor. Ctrl+J adaugă sau elimină reacția de apreciere la un mesaj. În Setări > Accesibilitate > Conținut rostit, un sunet scurt poate marca începutul mesajelor necitite. Alt+3 citește în continuare numărul la cerere.
+
 - Numărul de mesaje necitite poate avea un rând propriu chiar deasupra primului mesaj necitit sau poate fi citit împreună cu acel mesaj. Alegerea se face din "Afișează numărul de mesaje necitite pe un rând separat", în Setări > Interfață > Conversații, la fel pentru WhatsApp și Telegram. Alt+3 trece la acel rând sau la acel mesaj. Starea de mesaj fixat sau marcat cu stea se citește împreună cu mesajul.
 
 - Neonize, diagnosticare: când WhatsApp nu reușește de multe ori la rând să decripteze mesajele contului (erori de MAC, de sesiune sau de cheie), WinZapp anunță o dată, cel mult la fiecare șase ore, și sugerează exportul jurnalelor din Setări, Avansate, pentru a fi trimise dezvoltatorului. Anunțul doar informează; nicio sesiune sau cheie nu este ștearsă.
 
 
-- În Telegram, Ctrl+P fixează sau anulează fixarea mesajului dacă ai permisiune, iar Ctrl+Shift+O îl redirecționează către Mesaje salvate. Ctrl+săgeată dreapta adaugă sau elimină reacția de apreciere în ambele servicii. Scrie @ într-un grup și folosește săgeata jos pentru sugestii, Enter pentru alegere sau Escape pentru întoarcere. Fiecare mențiune inserată are sub câmpul de mesaj un buton „Eliminați mențiunea”. Poți adăuga o descriere înainte de trimiterea fișierului. Fișierele fără nume primesc data mesajului și un număr. Meniul conversației activează traducerea automată. Shift+Enter traduce un mesaj prin Telegram, iar meniul mesajului permite și folosirea serviciului configurat pentru traducere în setările IA.
+- În Telegram, Ctrl+P fixează sau anulează fixarea mesajului dacă ai permisiune, iar Ctrl+Shift+O îl redirecționează către Mesaje salvate. Ctrl+J adaugă sau elimină reacția de apreciere în ambele servicii. Scrie @ într-un grup și folosește săgeata jos pentru sugestii, Enter pentru alegere sau Escape pentru întoarcere. Fiecare mențiune inserată are sub câmpul de mesaj un buton „Eliminați mențiunea”. Poți adăuga o descriere înainte de trimiterea fișierului. Fișierele fără nume primesc data mesajului și un număr. Meniul conversației activează traducerea automată. Shift+Enter traduce un mesaj prin Telegram, iar meniul mesajului permite și folosirea serviciului configurat pentru traducere în setările IA.
 
 - Mesajele vocale și audio afișează direct durata. Comenzile pentru ascultarea audio în Telegram sunt aceleași ca în WhatsApp.
 

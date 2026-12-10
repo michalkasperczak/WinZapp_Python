@@ -88,7 +88,7 @@ def test_authentication_and_chat_updates():
     assert [c.title for c in service.chats()] == ["Ania"]
     service.process({"@type": "updateChatPosition", "chat_id": 9,
                      "position": {"list": {"@type": "chatListMain"}, "order": "18", "is_pinned": True}})
-    assert service.combined_chat_entries() == [(9, "Ania", 0, 0, 18)]
+    assert service.combined_chat_entries() == [(9, "Ania", 0, 0, 18, False)]
     service.process({"@type": "updateChatPosition", "chat_id": 9,
                      "position": {"list": {"@type": "chatListMain"}, "order": "0"}})
     assert service.chats() == []

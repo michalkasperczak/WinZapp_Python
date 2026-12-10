@@ -17,6 +17,15 @@ TELEGRAM_CHAT_FILTERS = (
     ("bots", "telegram_filter_bots", ""),
 )
 
+UNREAD_CHAT_SHORTCUTS = (
+    ("chats.previous_unread", "previous_unread_chat", -1),
+    ("chats.next_unread", "next_unread_chat", 1),
+)
+UNREAD_MESSAGE_SHORTCUTS = (
+    ("message_list.previous_unread", "previous_unread_message", -1),
+    ("message_list.next_unread", "next_unread_message", 1),
+)
+
 SHORTCUTS = (
     Shortcut('navigation.activate', 'navigation', 'activate', 'open', 0, 32, 0),
     Shortcut('main.ID_ALT_1', 'main', 'ID_ALT_1', 'shortcut_alt1_label', 1, 49, 0),
@@ -275,7 +284,11 @@ SHORTCUTS = (
     Shortcut('main.sync_media', 'main', 'sync_media', 'menu_sync_media', 7, 66, 0),
     Shortcut('main.offline', 'main', 'offline', 'tray_offline_mode', 7, 79, 0),
     Shortcut('main.lock_vault', 'main', 'lock_vault', 'shortcut_ctrl_shift_k_vault_label', 6, 75, 0),
-    Shortcut('message_list.like', 'message_list', 'like', 'reaction_thumbs_up', 2, 316, 0),
+    *(Shortcut(command_id, scope, command_id.split('.', 1)[1], label, 2,
+               314 if direction < 0 else 316, 0)
+      for scope, commands in (('chats', UNREAD_CHAT_SHORTCUTS), ('message_list', UNREAD_MESSAGE_SHORTCUTS))
+      for command_id, label, direction in commands),
+    Shortcut('message_list.like', 'message_list', 'like', 'reaction_thumbs_up', 2, 74, 0),
     Shortcut('message_list.translate', 'message_list', 'translate', 'translation_message', 4, 13, 0),
     Shortcut('message_list.show_folder', 'message_list', 'show_folder', 'show_in_folder', 2, 13, 0),
     Shortcut('message_list.paste', 'message_list', 'paste', 'shortcut_paste', 2, 86, 0),

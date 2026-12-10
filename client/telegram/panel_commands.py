@@ -6,7 +6,7 @@ import wx
 
 from core.keyboard_shortcuts import SECTION, binding_for
 from core.reaction_shortcuts import THUMBS_UP
-from core.shortcut_catalog import SHORTCUTS
+from core.shortcut_catalog import SHORTCUTS, UNREAD_MESSAGE_SHORTCUTS
 from ui.shortcut_bindings import event_chord, make_shortcut_table
 from ui.shortcut_names import shortcut_name
 
@@ -117,6 +117,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                    ("messages.ID_CTRL_SHIFT_R",), button=True),
             Action("like", "reaction_thumbs_up", "_on_react", can_react,
                    ("message_list.like",), list_only=True, args=(None, THUMBS_UP)),
+            *(Action(key, label, "_jump_unread_message", self._current_chat is not None,
+                     (key,), list_only=True, args=(direction,))
+              for key, label, direction in UNREAD_MESSAGE_SHORTCUTS),
             *self._selected_message_actions(selected, properties),
             # Native, so that where one cannot attach the shortcut does not reach Switch account.
             Action("attach", "add_attachment", "_on_attach", can_document,

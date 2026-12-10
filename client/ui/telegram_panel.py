@@ -283,7 +283,9 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
 
     def _on_messages_focus(self, event):
         event.Skip()
-        self._view_focused_message(focused_index(self.messages_list))
+        index = focused_index(self.messages_list)
+        self._play_unread_cue(index)
+        self._view_focused_message(index)
 
     def _set_message_rows(self, rows):
         listbox = self._message_list_mode == "listbox"

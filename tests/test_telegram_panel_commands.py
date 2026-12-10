@@ -241,9 +241,9 @@ def test_message_pin_and_like_apply_only_on_the_message_list():
     panel._toggle_message_pin = Mock()
     panel._on_react = Mock()
     assert panel._find_action_for_key("messages", (2, ord("P")), in_message_list=True) == "message_pin"
-    assert panel._find_action_for_key("messages", (2, wx.WXK_RIGHT), in_message_list=True) == "like"
+    assert panel._find_action_for_key("messages", (2, ord("J")), in_message_list=True) == "like"
     assert panel._find_action_for_key("messages", (2, ord("P")), in_composer=True) is None
-    assert panel._find_action_for_key("messages", (2, wx.WXK_RIGHT), in_composer=True) is None
+    assert panel._find_action_for_key("messages", (2, ord("J")), in_composer=True) is None
     panel._run_action("messages", "message_pin")
     panel._run_action("messages", "like")
     panel._toggle_message_pin.assert_called_once_with()
@@ -251,6 +251,22 @@ def test_message_pin_and_like_apply_only_on_the_message_list():
     actions = {action.name: action for action in panel._actions("messages")}
     assert panel._action_shortcut_names(actions["like"])
     assert panel._action_shortcut_names(actions["message_pin"])
+
+
+def test_unread_navigation_uses_the_same_command_for_keys_and_help():
+    panel = Panel()
+    panel._jump_unread_message = Mock()
+    panel._jump_unread_chat = Mock()
+    for view, active_list, key, handler in (
+            ("messages", "in_message_list", "message_list.next_unread", panel._jump_unread_message),
+            ("chats", "in_chat_list", "chats.next_unread", panel._jump_unread_chat)):
+        chord = (wx.ACCEL_CTRL, wx.WXK_RIGHT)
+        assert panel._find_action_for_key(view, chord, **{active_list: True}) == key
+        assert panel._find_action_for_key(view, chord, in_composer=True) is None
+        action = next(item for item in panel._actions(view) if item.name == key)
+        assert panel._action_label_with_shortcut(action) in panel.telegram_help_lines(view)
+        panel._run_action(view, key)
+        handler.assert_called_once_with(1)
 
 
 @pytest.mark.parametrize("name, enabled, voice_state, text, field_enabled, shown", [

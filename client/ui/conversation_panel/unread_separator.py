@@ -16,7 +16,7 @@ import logging
 
 import wx
 
-from core.unread_types import counts_as_unread, unread_count_label, unread_count_separate_row
+from core.unread_types import counts_as_unread, show_unread_separator_row, unread_count_label
 from core.utils import first_unread_index
 
 
@@ -35,7 +35,7 @@ def _is_unread_row(message):
 
 
 def _separate_row(panel) -> bool:
-    return unread_count_separate_row(getattr(getattr(panel, "main_window", None), "settings", None))
+    return show_unread_separator_row(getattr(getattr(panel, "main_window", None), "settings", None))
 
 
 class UnreadSeparatorMixin:

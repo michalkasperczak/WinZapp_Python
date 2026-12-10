@@ -7,7 +7,7 @@ from dataclasses import replace
 import wx
 
 from core.listed_chats import channels_listed
-from core.unread_types import unread_count_separate_row
+from core.unread_types import show_unread_separator_row, unread_boundary_tone, unread_count_label
 
 from .panel_mentions import mention_entities
 from .list_rows import focus_row, focused_index, sync_rows
@@ -17,9 +17,10 @@ from .panel_chat_actions import EMPTY_LISTS, chats_in_list
 from .panel_message_actions import copy_allowed
 from .panel_operations import accepts
 from .panel_search import filter_chats
-from .presentation import Row, chat_label, message_label, timeline_rows
+from .presentation import Row, chat_label, message_label, timeline_rows, timeline_unread
 from ui.clipboard_text import read_clipboard_text
 from ui.conversation_panel.typing_row import typing_row_enabled
+from ui.unread_navigation import move_to_unread, play_unread_boundary
 
 
 class TelegramChatsMixin:
@@ -170,7 +171,8 @@ class TelegramChatsMixin:
             self.main_window.output(self.i18n.t("no_unread_in_conv"), interrupt=True)
             return
         index = self._unread_row
-        if unread_count_separate_row(getattr(self.main_window, "settings", None)):
+        settings = getattr(self.main_window, "settings", None)
+        if show_unread_separator_row(settings):
             # timeline_rows() made it a row of its own: like WhatsApp, focus
             # it and always read it.
             self._focus_message_row(index)
@@ -178,8 +180,39 @@ class TelegramChatsMixin:
             return
         already_focused = self.messages_list.HasFocus() and focused_index(self.messages_list) == index
         self._focus_message_row(index)
-        if already_focused:
+        if unread_boundary_tone(settings):
+            _, _, count = timeline_unread(self._messages, self._unread_after, self._unread_hint)
+            if count:
+                self.main_window.output(unread_count_label(count, self.i18n.t), interrupt=False)
+        elif already_focused:
             self.main_window.output(self._message_rows[index].label, interrupt=True)
+
+    def _jump_unread_message(self, direction, *, from_start=False):
+        if not self._require_open_chat():
+            return
+        if not self._history_at_latest and direction > 0:
+            self._pending_message_jump = lambda: self._jump_unread_message(direction, from_start=True)
+            self._return_to_recent_history()
+            return
+        if not self._history_ready or self._history_loading or self._history_dirty:
+            self._pending_message_jump = lambda: self._jump_unread_message(direction, from_start=from_start)
+            if self._history_dirty and not self._history_loading:
+                self._schedule_history_refresh()
+            return
+        after = self._unread_after
+        move_to_unread(self.main_window, self.messages_list, self._message_rows, direction,
+                       lambda row, index: after is not None and row.message is not None
+                       and not row.message.is_outgoing and row.message.message_id > after,
+                       from_start=from_start)
+
+    def _jump_unread_chat(self, direction):
+        move_to_unread(self.main_window, self.chats_list, self._chats, direction,
+                       lambda chat, index: bool(chat.unread_count or chat.is_marked_as_unread))
+
+    def _play_unread_cue(self, index):
+        rows = self._message_rows
+        identity = rows[index].key if 0 <= index < len(rows) else None
+        play_unread_boundary(self, index, self._unread_row, identity)
 
     def _chat_label(self, chat):
         activity = self._activity_text(chat, include_topics=True)
@@ -350,6 +383,7 @@ class TelegramChatsMixin:
     def _on_message_focused(self, event):
         if self._changing_message_rows:
             return
+        self._play_unread_cue(event.GetIndex())
         self._view_focused_message(event.GetIndex())
         self._update_message_actions()
         if event.GetIndex() == 0 and self.messages_list.HasFocus():

@@ -39,7 +39,7 @@ def test_shared_telegram_entries_use_identical_visibility_without_parsing_previe
     assert set(old) == {1, 2}
     monkeypatch.setattr(service, "_chat_preview", Mock(side_effect=AssertionError("full preview parsed")))
     assert {chat_id: (title, last, unread)
-            for chat_id, title, last, unread, _ in service.combined_chat_entries()} == old
+            for chat_id, title, last, unread, _, _marked in service.combined_chat_entries()} == old
 
 
 def make_directory():

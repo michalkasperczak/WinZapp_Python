@@ -3,9 +3,10 @@
 import wx
 
 from core.keyboard_shortcuts import SECTION, binding_for
-from core.shortcut_catalog import SHORTCUTS
+from core.shortcut_catalog import SHORTCUTS, UNREAD_CHAT_SHORTCUTS
 from telegram.panel_action_catalog import Action
 from ui.shortcut_bindings import event_chord, matches, popup_item_label
+from ui.unread_navigation import append_unread_actions
 
 
 _CHAT_SHORTCUTS = tuple(shortcut for shortcut in SHORTCUTS if shortcut.scope in ("chats", "telegram_list"))
@@ -44,11 +45,13 @@ def show_combined_chat_menu(combined, row):
     if key.provider == "whatsapp" and (chat := sources.editable_whatsapp_chat(row)) is not None:
         paste = (lambda: combined.paste_selected(row)) if sources.can_paste_text(row) else None
         sources.whatsapp._show_chat_context_menu(chat, popup=combined.list, on_open=lambda: combined.open(row),
-                                                 on_paste=paste)
+                                                 on_paste=paste, unread_jump=combined._jump_unread_chat)
         return
     if key.provider == "telegram" and (chat := sources.telegram_chat(key)) is not None:
         telegram = sources.telegram
         actions = telegram_menu_actions(telegram, chat)
+        actions.extend(Action(command, label, "", keys=(command,), args=(direction,))
+                       for command, label, direction in UNREAD_CHAT_SHORTCUTS)
         if sources.can_paste_text(row):
             actions.insert(1, Action("paste_chat_text", "paste_text_in_chat", "", keys=("chats.paste_text",)))
         selection = telegram._popup_actions(combined.list, actions)
@@ -61,6 +64,9 @@ def show_combined_chat_menu(combined, row):
                 combined.open(row, navigation="main.ID_ALT_2")
             elif selection[0] == "compose":
                 combined.open(row, navigation="messages.ID_ALT_FOCUS_FIELD")
+            elif (direction := next((step for command, _, step in UNREAD_CHAT_SHORTCUTS
+                                    if command == selection[0]), 0)):
+                combined._jump_unread_chat(direction)
             else:
                 telegram._run_action("shared_chats", selection[0])
         return
@@ -68,6 +74,7 @@ def show_combined_chat_menu(combined, row):
     try:
         item = menu.Append(wx.ID_ANY, combined.i18n.t("telegram_open_chat"))
         menu.Bind(wx.EVT_MENU, lambda event: wx.CallAfter(combined.open, row), item)
+        append_unread_actions(menu, combined.window, UNREAD_CHAT_SHORTCUTS, combined._jump_unread_chat)
         if key.account_id != combined.window.account_id:
             options = menu.Append(wx.ID_ANY, combined.i18n.t("combined_chats_remote_menu"))
 

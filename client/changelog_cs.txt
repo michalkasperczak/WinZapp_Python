@@ -1,11 +1,13 @@
 V3.0.1.0
 
+- V seznamech chatů a zpráv přejde Ctrl+šipka vlevo nebo vpravo na předchozí nebo další nepřečtenou položku. Ctrl+J přidá nebo odebere reakci palcem nahoru u zprávy. V Nastavení > Přístupnost > Předčítaný obsah lze začátek nepřečtených zpráv označit krátkým zvukem. Alt+3 na požádání přečte počet.
+
 - Počet nepřečtených zpráv může mít vlastní řádek hned nad první nepřečtenou zprávou, nebo se číst spolu s ní. Určuje to volba "Zobrazovat počet nepřečtených zpráv na samostatném řádku" v Nastavení > Rozhraní > Chaty, stejně pro WhatsApp i Telegram. Alt+3 přejde na tento řádek, nebo na tuto zprávu. Připnutí a hvězdička se čtou u příslušné zprávy.
 
 - Neonize, diagnostika: když WhatsApp opakovaně za sebou selže při dešifrování zpráv účtu (chyby MAC, relace nebo klíče), WinZapp to jednou oznámí, nejvýše každých šest hodin, a doporučí exportovat protokoly v Nastavení, Pokročilé, a poslat je vývojáři. Oznámení pouze informuje; žádná relace ani klíč se nemaže.
 
 
-- V Telegramu Ctrl+P připíná a odepíná zprávu podle oprávnění. Ctrl+Shift+O ji přepošle do Uložených zpráv. Ctrl+šipka vpravo přidá nebo odebere palec nahoru v obou službách. Po @ ve skupině přejděte šipkou dolů na návrhy a použijte Enter nebo Escape. Každá vložená zmínka má pod polem zprávy tlačítko „Odebrat zmínku“. K příloze lze přidat popisek. Návrh názvu souboru bez původního názvu obsahuje datum zprávy a číslo souboru. Nabídka chatu zapíná automatický překlad Telegramu. Shift+Enter přeloží jednu zprávu, nabídka zprávy umožňuje také použít službu z nastavení AI.
+- V Telegramu Ctrl+P připíná a odepíná zprávu podle oprávnění. Ctrl+Shift+O ji přepošle do Uložených zpráv. Ctrl+J přidá nebo odebere palec nahoru v obou službách. Po @ ve skupině přejděte šipkou dolů na návrhy a použijte Enter nebo Escape. Každá vložená zmínka má pod polem zprávy tlačítko „Odebrat zmínku“. K příloze lze přidat popisek. Návrh názvu souboru bez původního názvu obsahuje datum zprávy a číslo souboru. Nabídka chatu zapíná automatický překlad Telegramu. Shift+Enter přeloží jednu zprávu, nabídka zprávy umožňuje také použít službu z nastavení AI.
 
 - Hlasové a zvukové zprávy uvádějí přímo svou délku. Telegram používá pro přehrávání zvuku stejné klávesy jako WhatsApp.
 

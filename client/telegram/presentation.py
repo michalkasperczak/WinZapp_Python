@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from core.chat_row_text import name_with_unread, unread_position
 from core.locale_format import preview_time_text
-from core.unread_types import unread_count_label, unread_count_separate_row
+from core.unread_types import show_unread_separator_row, unread_boundary_tone, unread_count_label
 from ui.conversation_panel.formatting import FormattingMixin
 from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 
@@ -176,30 +176,32 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     return row
 
 
-def timeline_rows(panel, chat, messages, unread_after, unread_hint):
+def timeline_unread(messages, unread_after, unread_hint):
     visible = [message for message in messages if message.kind != "messagePinMessage"]
+    if unread_after is None:
+        return visible, None, 0
+    unread = [index for index, message in enumerate(visible)
+              if not message.is_outgoing and message.message_id > unread_after]
+    if not unread:
+        return visible, None, 0
+    hidden = sum(not item.is_outgoing and item.message_id > unread_after
+                 for item in messages if item.kind == "messagePinMessage")
+    return visible, unread[0], max(unread_hint - hidden, len(unread))
+
+
+def timeline_rows(panel, chat, messages, unread_after, unread_hint):
+    visible, first, count = timeline_unread(messages, unread_after, unread_hint)
     by_id = {message.message_id: message for message in messages}
-    first = None
-    prefix = ""
-    if unread_after is not None:
-        unread = [index for index, message in enumerate(visible)
-                  if not message.is_outgoing and message.message_id > unread_after]
-        if unread:
-            hidden_unread = sum(not message.is_outgoing and message.message_id > unread_after
-                                for message in messages if message.kind == "messagePinMessage")
-            first = unread[0]
-            prefix = unread_count_label(max(unread_hint - hidden_unread, len(unread)), panel.i18n.t)
-    # Settings > Interface > Chats, as in WhatsApp: the count is its own row
-    # (the default) or starts the first unread message's row. With one row per
-    # message before it, first is the index of either row.
-    separate = unread_count_separate_row(getattr(panel.main_window, "settings", None))
+    settings = getattr(panel.main_window, "settings", None)
+    separate = show_unread_separator_row(settings)
+    prefix = unread_count_label(count, panel.i18n.t) if count and not unread_boundary_tone(settings) else ""
     rows = []
     for index, message in enumerate(visible):
         quote = by_id.get(message.reply_to_message_id)
         label = message_label(panel, chat, message, quote)
         if index == first and separate:
             rows.append(Row(("unread", chat.key), prefix))
-        elif index == first:
+        elif index == first and prefix:
             label = f"{prefix}, {label}"
         rows.append(Row((message.key, message.message_id), label, message))
     return rows, first

@@ -7,6 +7,8 @@ ConversationsPanel.__init__/init_UI is available here.
 
 from ui.shortcut_bindings import set_shortcut_label
 from ui.shortcut_bindings import popup_item_label, refresh_popup_shortcuts
+from core.shortcut_catalog import UNREAD_MESSAGE_SHORTCUTS
+from ui.unread_navigation import append_unread_actions
 import logging
 import os
 import pyperclip
@@ -93,7 +95,6 @@ class MessageMenuMixin:
         is_call = is_call_log(msg)
 
         menu = wx.Menu()
-
         if is_call and is_returnable_missed_call(
                 msg, str((self.conversation or {}).get("remoteJid") or "")):
             return_item = menu.Append(
@@ -592,6 +593,8 @@ class MessageMenuMixin:
             del_item,
         )
 
+        if leave is None and (jump := getattr(self, "_jump_unread_message", None)):
+            append_unread_actions(menu, self.main_window, UNREAD_MESSAGE_SHORTCUTS, jump)
         refresh_popup_shortcuts(self, 'messages', menu)
         return menu
 

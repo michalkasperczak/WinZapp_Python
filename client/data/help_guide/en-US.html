@@ -381,6 +381,7 @@
 
   <section id="chats" class="wiki-section" aria-labelledby="h-chats">
     <h2 id="h-chats">💬 3. Chat list</h2>
+<p>On chat and message lists, Ctrl+Left and Ctrl+Right move to the previous or next unread item. Ctrl+J toggles the thumbs-up on a message. Under Settings &gt; Accessibility &gt; Spoken content, a short sound can mark the start of unread messages. Alt+3 still reads the unread count on request.</p>
 <p class="lead">The chat list (Alt+1) shows the names of people and groups, never internal codes. Each row reads the name, the last message and the state (unread, pinned, muted...).</p>
 <p>Changes made on the phone or on another device reach WinZapp as soon as WhatsApp reports them, with WPPConnect and Neonize: muting, archiving and pinning chats, adding chats to lists or removing them, the disappearing-messages timer, contacts saved, renamed or removed, public profile names, profile pictures and blocked contacts. A chat deleted on another device is removed from WinZapp too, unless it has messages newer than the deletion; if it is open, WinZapp closes it and says why.</p>
 <p>With Neonize, a chat is marked as read only when you open it or mark it as read, and it shows as read on the phone and on WhatsApp Web too.</p>
@@ -467,6 +468,7 @@
 
   <section id="inside-a-chat" class="wiki-section" aria-labelledby="h-inside-a-chat">
     <h2 id="h-inside-a-chat">📨 4. Inside a chat</h2>
+<p>On chat and message lists, Ctrl+Left and Ctrl+Right move to the previous or next unread item. Ctrl+J toggles the thumbs-up on a message. Under Settings &gt; Accessibility &gt; Spoken content, a short sound can mark the start of unread messages. Alt+3 still reads the unread count on request.</p>
 <p class="lead">When you open a chat you get the message list and the message field. Each message is a row that the screen reader reads with sender, content and state.</p>
 
 <h3>Send messages</h3>
@@ -1136,6 +1138,7 @@
 
   <section id="telegram" class="wiki-section" aria-labelledby="h-telegram">
     <h2 id="h-telegram">📨 19. Telegram</h2>
+<p>On chat and message lists, Ctrl+Left and Ctrl+Right move to the previous or next unread item. Ctrl+J toggles the thumbs-up on a message. Under Settings &gt; Accessibility &gt; Spoken content, a short sound can mark the start of unread messages. Alt+3 still reads the unread count on request.</p>
 <h3>Telegram chats</h3>
 <p>Voice and audio messages show their length directly. Telegram uses the same keys as WhatsApp for listening to audio. Enter or Space starts or pauses the selected recording. Ctrl+Alt+Shift+P pauses or resumes the active audio. On the message list, Shift+Left/Right seeks 5 seconds, Shift+Page Up/Page Down seeks 1 minute, and Shift+Home/End jumps to the start/end. Alt+, slows down and Alt+. speeds up.</p>
 <p>Open Telegram from the Accounts menu. Use F1 for the panel&#x27;s keyboard help.</p>
@@ -1170,7 +1173,7 @@
 <p>In Telegram, Enter previews a photo. Space plays or pauses audio. Topics are shown with recent activity at the bottom. Alt+2 opens the latest message in the most active topic. The existing message-editor shortcut on a bot’s chat row resumes the last topic you wrote in during this session. Choose New topic and confirm a name to create one when permitted.</p>
 <p>Select a message with an address and press Tab to reach the link below the message list. Press Enter to open it. For several addresses, Tab reaches the links list and the arrow keys select an address. Shift+Tab returns to the message. This also works for a chat opened from All conversations. NVDA announces the address and link role when you move to a single link.</p>
 <p>In a bot’s message list, Tab reaches the Bot commands and buttons list when the message offers them. Enter runs the selected one, and when the bot replaces its buttons the list follows and says so. Text commands and replies go into the editor as drafts. Telegram buttons with a built-in action run it when selected. Buttons that search with the bot put its name and the search into the editor, as does typing @, a bot’s name and a space at the start of a message. Press Down to reach the bot’s results, Enter to send one, or Escape to close them. Buttons WinZapp cannot use yet are listed too and say so when selected.</p>
-<p>On a Telegram message, Ctrl+P pins or unpins it where permitted, and Ctrl+Shift+O forwards it to Saved Messages. Ctrl+Right Arrow toggles a thumbs-up in both services. Telegram group mentions appear after @. Press Down to enter the suggestions, Enter to insert, or Escape to return. Each mention you insert gets a "Remove mention" button below the message field. You can add a caption before sending a file. Downloaded files without an original name include the message date and a file number. Telegram chat menus let you toggle automatic translation. Shift+Enter translates one message through Telegram. The message menu can also use the provider configured in AI settings.</p>
+<p>On a Telegram message, Ctrl+P pins or unpins it where permitted, and Ctrl+Shift+O forwards it to Saved Messages. Ctrl+J toggles a thumbs-up in both services. Telegram group mentions appear after @. Press Down to enter the suggestions, Enter to insert, or Escape to return. Each mention you insert gets a "Remove mention" button below the message field. You can add a caption before sending a file. Downloaded files without an original name include the message date and a file number. Telegram chat menus let you toggle automatic translation. Shift+Enter translates one message through Telegram. The message menu can also use the provider configured in AI settings.</p>
 <p>With this option on, Alt+3 focuses the row with the unread count, just above the first unread message, and reads it. If "Show the unread count as an extra row" is off in Settings &gt; Interface &gt; Chats, WinZapp reads the count with the first unread message instead, and Alt+3 focuses that message. Pin and star labels are read with the message they describe.</p>
 
   </section>
@@ -1260,6 +1263,8 @@
 <tr><td class="field-name">Ctrl+Alt+Shift+A</td><td>Archive selected chats</td></tr>
 <tr><td class="field-name">Ctrl+Alt+Shift+R</td><td>Mark the selected chats as read</td></tr>
 <tr><td class="field-name">Ctrl+Alt+Shift+U</td><td>Mark the selected chats as unread</td></tr>
+<tr><td class="field-name">Ctrl+Left Arrow</td><td>Previous unread chat</td></tr>
+<tr><td class="field-name">Ctrl+Right Arrow</td><td>Next unread chat</td></tr>
 </table>
 <h3>Chat selection</h3>
 <table class="field-table">
@@ -1388,7 +1393,9 @@
 <h3>Message list</h3>
 <table class="field-table">
 <tr><th>Shortcut</th><th>Action</th></tr>
-<tr><td class="field-name">Ctrl+Right Arrow</td><td>Toggle thumbs-up reaction</td></tr>
+<tr><td class="field-name">Ctrl+Left Arrow</td><td>Previous unread message</td></tr>
+<tr><td class="field-name">Ctrl+Right Arrow</td><td>Next unread message</td></tr>
+<tr><td class="field-name">Ctrl+J</td><td>Toggle thumbs-up reaction</td></tr>
 <tr><td class="field-name">Shift+Enter</td><td>Translate message</td></tr>
 <tr><td class="field-name">Ctrl+Enter</td><td>Show in folder</td></tr>
 <tr><td class="field-name">Ctrl+V</td><td>Paste into the message editor from the message list</td></tr>
@@ -1622,6 +1629,7 @@
 <p>Arabic is now available in Settings > General > Language, with Arabic text in the Windows installer and uninstaller.</p>
 <p class="lead">Every new alpha that brings features is added to the guide. This list shows up to which alpha the guide is complete and what was added in each round.</p>
 <table class="field-table">
+  <tr><td class="field-name">3.0.1.0</td><td>On chat and message lists, Ctrl+Left and Ctrl+Right move to the previous or next unread item. Ctrl+J toggles the thumbs-up on a message. Under Settings &gt; Accessibility &gt; Spoken content, a short sound can mark the start of unread messages. Alt+3 still reads the unread count on request.</td></tr>
   <tr><td class="field-name">Not yet released</td><td>If WhatsApp fails many times in a row to decrypt the account's messages in the Neonize engine (MAC, session or key errors), WinZapp says so once, at most every six hours, and suggests exporting the logs in Advanced to send to the developer. The notice only informs; nothing is deleted.</td></tr>
   <tr><th>Alpha</th><th>What went into the guide</th></tr>
   <tr><td class="field-name">3.0.1.0</td><td>Voice and audio messages show their length directly. Telegram uses the same keys as WhatsApp for listening to audio.</td></tr>

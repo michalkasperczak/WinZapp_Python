@@ -102,6 +102,15 @@ def unread_count_separate_row(settings) -> bool:
     return section.get(SEPARATE_ROW_SETTING) is True
 
 
+def unread_boundary_tone(settings) -> bool:
+    speech = settings.get("speech_content") if isinstance(settings, dict) else None
+    return isinstance(speech, dict) and speech.get("unread_boundary_tone") is True
+
+
+def show_unread_separator_row(settings) -> bool:
+    return unread_count_separate_row(settings) and not unread_boundary_tone(settings)
+
+
 def first_unread_index(displayable, unread_count: int) -> int:
     """Index of the first unread message in *displayable* (oldest first), as
     WhatsApp Web's divider finds it: the *unread_count*-th message from the

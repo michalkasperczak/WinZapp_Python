@@ -25,7 +25,7 @@ from core.commerce import (
     message_label as commerce_message_label,
 )
 from core.quote_recovery import RECOVERED_FROM_QUOTE
-from core.unread_types import unread_count_separate_row
+from core.unread_types import unread_boundary_tone, unread_count_separate_row
 from core.profile_names import freshest_profile_name
 from core.message_sender_labels import (
     hide_unnamed_sender_numbers_enabled, message_sender_label, quoted_sender_label,
@@ -1352,8 +1352,9 @@ class MessageRenderingMixin:
 
         line = " ".join(pieces)
         # The unread count starts this row only when it has no row of its own.
+        settings = getattr(self.main_window, "settings", None)
         if (msg_id and msg_id == getattr(self, "_first_unread_msg_id", None)
-                and not unread_count_separate_row(getattr(self.main_window, "settings", None))):
+                and not unread_boundary_tone(settings) and not unread_count_separate_row(settings)):
             count = max(1, self._first_unread_count)
             line = f"{self._render_separator(count)}, {line}"
         is_selected = bool(msg_id) and msg_id in getattr(self, "selected_messages", ())

@@ -9,6 +9,8 @@ from ui.clipboard_text import read_clipboard_text
 from ui.shortcut_bindings import command_key_event, matches
 import wx
 from ui.conversation_panel.chat_list_selection import ChatListSelectionMixin
+from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
+from ui.unread_navigation import show_unread_help, unread_direction
 
 
 class ChatSelectionMixin(ChatListSelectionMixin):
@@ -26,6 +28,11 @@ class ChatSelectionMixin(ChatListSelectionMixin):
             index = self.conversations_list.GetFocusedItem()
             if 0 <= index < len(self.chats_list):
                 self._paste_chat_clipboard(self.chats_list[index])
+            return
+        if show_unread_help(self.main_window, event, UNREAD_CHAT_SHORTCUTS):
+            return
+        if direction := unread_direction(self, event, UNREAD_CHAT_SHORTCUTS):
+            self._jump_unread_chat(direction)
             return
         event = command_key_event(self, 'chats', event)
         event = command_key_event(self, 'chat_selection', event)

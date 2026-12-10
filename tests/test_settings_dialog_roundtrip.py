@@ -58,6 +58,11 @@ SCENARIOS = {
         set=lambda d, t: d._unread_count_separate_row_cb.SetValue(False),
         shows=lambda d, t: d._unread_count_separate_row_cb.GetValue() is False,
     ),
+    "unread_boundary_tone": dict(
+        saves={("speech_content", "unread_boundary_tone"): True},
+        set=lambda d, t: d._unread_boundary_tone_check.SetValue(True),
+        shows=lambda d, t: d._unread_boundary_tone_check.GetValue() is True,
+    ),
     "remove_bookmarks_after_use": dict(
         saves={("user_interface", "remove_bookmarks_after_use"): True},
         set=lambda d, t: d._remove_bookmarks_after_use_cb.SetValue(True),

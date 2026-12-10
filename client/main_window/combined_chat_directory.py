@@ -80,8 +80,8 @@ class CombinedChatDirectory:
             ranks = {entry[0]: rank for rank, entry in enumerate(pinned)}
             self._telegram_rows = tuple(CombinedChat(ChatKey("telegram", service.account_id, chat_id),
                                                     title.strip() or unnamed, session, last, unread,
-                                                    pin_rank=ranks.get(chat_id))
-                                        for chat_id, title, last, unread, _ in entries)
+                                                    pin_rank=ranks.get(chat_id), marked_unread=marked)
+                                        for chat_id, title, last, unread, _, marked in entries)
             self._telegram_state = state
         return self._telegram_rows
 

@@ -197,6 +197,7 @@
         "typing_sound_silence_capture": true,
         "announce_recording": true,
         "announce_pinned_messages": true,
+        "unread_boundary_tone": false,
         "announce_group_multiple_activity": true,
         "announce_conversations_update_start": true,
         "announce_conversations_update_complete": true,

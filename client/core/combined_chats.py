@@ -24,6 +24,7 @@ class CombinedChat:
     unread: int = 0
     cached: bool = False
     pin_rank: int | None = None
+    marked_unread: bool = False
 
     @property
     def account_service(self):
@@ -42,6 +43,8 @@ class CombinedChat:
             labels.append(translate("pinned_suffix"))
         if self.unread:
             labels.append(translate("telegram_unread_count").format(count=self.unread))
+        elif self.marked_unread:
+            labels.append(translate("telegram_marked_unread").rstrip("."))
         if self.cached:
             labels.append(translate("combined_chats_cached"))
         if preview:

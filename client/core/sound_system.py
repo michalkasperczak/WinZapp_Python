@@ -610,6 +610,7 @@ SOUND_EVENTS: list[tuple[str, str]] = [
     ("telegram_message_current", "telegram_message_current.ogg"),
     ("telegram_message_foreground", "telegram_message_foreground.ogg"),
     ("telegram_message_background", "telegram_message_background.ogg"),
+    ("unread_boundary", "unread_boundary.ogg"),
     ("reaction_received", "reaction_received.ogg"),
     ("call_incoming", "call_incoming.ogg"),
     ("call_ended", "call_ended.ogg"),

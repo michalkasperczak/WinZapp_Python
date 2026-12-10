@@ -5,6 +5,7 @@ from time import monotonic
 import wx
 
 from core.combined_chats import filter_ordered_chats, order_chats, prefix_target
+from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
 from main_window.combined_chat_menus import (
     DELETE_CHAT_SHORTCUT, PIN_CHAT_SHORTCUT, chat_command_label, run_combined_list_shortcut,
     show_combined_chat_menu, telegram_menu_actions,
@@ -14,6 +15,7 @@ from main_window.content_panels import COMBINED_CHATS_COMMAND
 from telegram.list_rows import focus_row, focused_index
 from ui.combined_chat_list import CombinedChatList
 from ui.shortcut_bindings import event_chord, matches, popup_item_label
+from ui.unread_navigation import move_to_unread, unread_direction, unread_help_lines
 
 
 LIVE_REFRESH_MS = 150
@@ -267,13 +269,19 @@ class CombinedChatsPanel(wx.Panel):
         elif event_chord(event) == (0, wx.WXK_ESCAPE) and (self.search.HasFocus() or self.search.GetValue()):
             self.search.ChangeValue("")
             self.restore_focus()
+        elif self.list.HasFocus() and (direction := unread_direction(self.window, event, UNREAD_CHAT_SHORTCUTS)):
+            self._jump_unread_chat(direction)
         elif run_combined_list_shortcut(self, event):
             return
         else:
             event.Skip()
 
+    def _jump_unread_chat(self, direction):
+        move_to_unread(self.window, self.list, self._chats, direction,
+                       lambda chat, index: chat.unread > 0 or chat.marked_unread)
+
     def chat_action_help_lines(self):
-        lines = []
+        lines = unread_help_lines(self.window, UNREAD_CHAT_SHORTCUTS)
         if (row := self.selected()) is not None:
             if self.sources.can_paste_text(row):
                 paste = popup_item_label(self.window, self.i18n.t("paste_text_in_chat"), "chats.paste_text")

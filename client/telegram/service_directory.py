@@ -98,7 +98,8 @@ class TelegramDirectoryMixin:
                     entries.append((raw["id"], self._display_title(raw),
                                     int((raw.get("last_message") or {}).get("date") or 0),
                                     max(0, int(raw.get("unread_count") or 0)),
-                                    int(position["order"]) if position.get("is_pinned") else None))
+                                    int(position["order"]) if position.get("is_pinned") else None,
+                                    bool(raw.get("is_marked_as_unread"))))
             return entries
 
     def combined_chat_preview(self, key: ChatKey, known_revision):

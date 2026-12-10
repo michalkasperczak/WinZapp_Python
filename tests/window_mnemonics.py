@@ -116,7 +116,11 @@ def _screens(unit, keys):
         elif name and not name[0].isupper() and _key(call) is None and name not in (
                 "t", "format", "output", "speak_output", "SetLabel", "SetName", "SetTitle",
                 "SetToolTip", "MessageBox", "replace", "split_mnemonic", "SetValue", "SetHint",
-                "info", "warning", "error", "debug", "append", "get", "setdefault"):
+                "info", "warning", "error", "debug", "append", "get", "setdefault",
+                # Telegram's prompt helpers: the keys are the caption and prompt
+                # of a stock wx.TextEntryDialog / choice dialog, each its own
+                # modal window, and both strip "&" before showing them
+                "_text_answer", "_pick_group_contacts"):
             # a helper that builds a labelled control (button("k"), add_labelled(...))
             if not any(_slots(a, keys) for a in args):
                 continue

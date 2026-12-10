@@ -43,6 +43,16 @@ class TestMenuParity:
         return inspect.getsource(fn)
 
     @staticmethod
+    def _normal_menu_source():
+        """The normal list's menu is built in _show_chat_context_menu since the
+        Telegram preview moved it out of on_conversations_context_menu (which
+        now only picks the selected row and delegates), so that the combined
+        list can open the same menu. Read the method that builds the items."""
+        # the pin/unpin label comes from _chat_pin_action(), which the menu calls
+        return (inspect.getsource(ConversationsPanel._show_chat_context_menu)
+                + inspect.getsource(ConversationsPanel._chat_pin_action))
+
+    @staticmethod
     def _has_key(src: str, key: str) -> bool:
         """True if the bare i18n key string literal appears in *src*, quoted
         either way — block/unblock go through a
@@ -53,7 +63,7 @@ class TestMenuParity:
         return f"'{key}'" in src or f'"{key}"' in src
 
     def test_every_i18n_key_in_the_normal_menu_is_also_in_the_archived_one(self):
-        normal_src = self._source(ConversationsPanel.on_conversations_context_menu)
+        normal_src = self._normal_menu_source()
         archived_src = self._source(ArchivedConversationsPanel.on_context_menu)
         expected_keys = [
             "group_data", "conversation_data",
@@ -84,7 +94,7 @@ class TestMenuParity:
         whatever conversation actually was open (on_context_menu_close() has
         no idea which jid the menu was opened on). The item must only be
         built when the row's own jid matches self.conversation."""
-        normal_src = self._source(ConversationsPanel.on_conversations_context_menu)
+        normal_src = self._normal_menu_source()
         close_call = normal_src.index("i18n.t('close_conversation')")
         preceding = normal_src[:close_call]
         # The nearest un-closed "if" before the close_conversation Append()
@@ -107,7 +117,7 @@ class TestMenuParity:
     def test_same_keyboard_shortcut_hints_shown_for_shared_items(self):
         """The \\t hint shown in each menu item must match what the
         accelerator table actually does — a hint that lies is worse than none."""
-        normal_src = self._source(ConversationsPanel.on_conversations_context_menu)
+        normal_src = self._normal_menu_source()
         archived_src = self._source(ArchivedConversationsPanel.on_context_menu)
         shared_hints = [
             "Ctrl+Shift+D", "Ctrl+Shift+M", "Alt+Shift+S",

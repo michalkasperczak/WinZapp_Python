@@ -17988,10 +17988,23 @@ msgid "Back to Telegram chats"
 msgstr "Back to Telegram chats"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py client/telegram/panel_inline_bots.py
+msgctxt "telegram_bot_button_unsupported"
+msgid "WinZapp does not support this button yet"
+msgstr "WinZapp does not support this button yet"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py
 msgctxt "telegram_bot_buttons"
 msgid "Bot buttons"
 msgstr "Bot buttons"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bot_buttons.py
+#, python-brace-format
+msgctxt "telegram_bot_buttons_changed"
+msgid "New bot buttons: {count}"
+msgstr "New bot buttons: {count}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
 msgctxt "telegram_bot_commands"
@@ -18443,6 +18456,38 @@ msgstr ""
 " Bots only for bot chats."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_bot_failed"
+msgid "The bot did not answer"
+msgstr "The bot did not answer"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_no_results"
+msgid "The bot found no results"
+msgstr "The bot found no results"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_query_ready"
+msgid "Type your query after {bot}. Results appear below the message field."
+msgstr "Type your query after {bot}. Results appear below the message field."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+#, python-brace-format
+msgctxt "telegram_inline_results_available"
+msgid "Bot results: {count}"
+msgstr "Bot results: {count}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_inline_bots.py
+msgctxt "telegram_inline_results_label"
+msgid "Bot results"
+msgstr "Bot results"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_join_group_confirm"
 msgid "Join the group {name}?"
@@ -18569,9 +18614,11 @@ msgstr "Bot commands and buttons"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_message_bot_tab_help"
 msgid ""
-"Press Tab from the message list, then Enter on Bot commands and buttons."
+"Press Tab from the message list to reach the Bot commands and buttons list, "
+"then Enter on one."
 msgstr ""
-"Press Tab from the message list, then Enter on Bot commands and buttons."
+"Press Tab from the message list to reach the Bot commands and buttons list, "
+"then Enter on one."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_message_deleted"

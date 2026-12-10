@@ -18,6 +18,8 @@ from .panel_quick_chats import TelegramQuickChatsMixin
 
 
 MESSAGE_ROW_BUTTONS = ("bot_buttons", "open_attachment", "speed")
+_LIST_KEYS = (wx.WXK_UP, wx.WXK_DOWN, wx.WXK_LEFT, wx.WXK_RIGHT, wx.WXK_HOME, wx.WXK_END,
+              wx.WXK_PAGEUP, wx.WXK_PAGEDOWN)
 
 _WINZAPP_BINDINGS = {}
 for _shortcut in SHORTCUTS:
@@ -249,8 +251,27 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             else:
                 event.Skip()
             return
+        if focus is getattr(self, "_bot_button_list", None):
+            if chord == (0, wx.WXK_RETURN):
+                self._pick_listed_bot_button()
+                return
+            if chord[0] in (0, 4) and (32 <= chord[1] < 256 or chord[1] in _LIST_KEYS):
+                # Letters and arrows move in the list rather than to the message field.
+                event.Skip()
+                return
+        if focus is getattr(self, "_inline_bot_list", None):
+            if chord == (0, wx.WXK_RETURN):
+                self._pick_inline_result()
+            elif chord == (0, wx.WXK_ESCAPE):
+                self._dismiss_inline_bot(focus=True)
+            else:
+                event.Skip()
+            return
         if focus is self.composer and chord == (0, wx.WXK_ESCAPE) and self._telegram_mentions.IsShown():
             self._dismiss_telegram_mentions()
+            return
+        if focus is self.composer and chord == (0, wx.WXK_ESCAPE) and self._inline_bot_list.IsShown():
+            self._dismiss_inline_bot()
             return
         if chord == (2, wx.WXK_F1) or (chord == (0, wx.WXK_F1) and not hasattr(self.main_window, "on_f1")):
             self.show_telegram_help(view)
@@ -287,6 +308,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
             self._telegram_mentions.SetSelection(0)
             self._telegram_mentions.SetFocus()
             return
+        if chord == (0, wx.WXK_DOWN) and self._show_inline_results():
+            return
         name = self._find_action_for_key("messages", chord, in_composer=True)
         if name in ("send_text", "newline"):
             self._run_action("messages", name)
@@ -300,6 +323,10 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
         layout_changed = False
         for action in self._actions("messages"):
             button = self._action_buttons.get(action.name)
+            if action.name == "bot_buttons" and button is not None:
+                # A list of the message's buttons stands in for a button here.
+                layout_changed = self._refresh_bot_button_list(action.enabled) or layout_changed
+                continue
             if button is not None:
                 label = self._action_label(action)
                 if button.GetLabel() != label:
@@ -307,7 +334,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramActionCatalogMixin)
                 shown = None
                 if action.name == "speed":
                     shown = self._speed_button_visible()
-                elif action.name in ("open_attachment", "bot_buttons"):
+                elif action.name == "open_attachment":
                     shown = action.enabled
                 if shown is not None and button.IsShown() != shown:
                     if button.HasFocus() and not shown:

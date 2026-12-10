@@ -14,7 +14,7 @@ V3.0.1.0
 
 - Cada fila de la lista compartida termina con el nombre del servicio. Si hay varias cuentas, el nombre de la cuenta aparece justo antes.
 - Al volver a WhatsApp desde Telegram o desde la lista compartida, la navegación principal muestra las opciones de WhatsApp, como Canales, Comunidades y Estado. En un chat de WhatsApp abierto desde la lista compartida, Alt+1 y la primera opción de navegación vuelven a Todas las conversaciones.
-- Los enlaces de los mensajes de Telegram se abren con Tab e Intro, como en WhatsApp, también en los chats abiertos desde la lista compartida. NVDA anuncia la dirección y el rol de enlace al llegar a un enlace único.
+- Los enlaces de los mensajes de Telegram se abren con Tab e Intro, como en WhatsApp, también en los chats abiertos desde la lista compartida. NVDA anuncia la dirección y el rol de enlace al llegar a un enlace único. Bajo el campo de mensaje de Telegram, como en WhatsApp, Enviar mensaje aparece al escribir algo. Con el campo vacío, en su lugar está Grabar mensaje de voz. Los demás botones solo aparecen cuando se pueden usar, y los botones de grabación están justo al lado del campo. Grabar, adjuntar un archivo y volver no se repiten en el menú contextual del mensaje. Usa sus botones o atajos.
 
 - La navegación principal en la vista de Telegram muestra opciones de Telegram. El sonido de un mensaje nuevo de Telegram también funciona mientras usas WhatsApp.
 

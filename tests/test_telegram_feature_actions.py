@@ -286,13 +286,30 @@ def test_punctuation_and_native_speed_table_match_stock_winzapp(monkeypatch):
     panel.messages_pane = Mock()
     table = Mock(return_value="accelerator-table")
     monkeypatch.setattr(panel_commands, "make_shortcut_table", table)
-    ids = iter([15, 16])
+    ids = iter([14, 15, 16])
     monkeypatch.setattr(wx, "NewIdRef", lambda: next(ids))
     panel._bind_message_accelerators()
-    table.assert_called_once_with(panel, "messages", [(1, ord(","), 15), (1, ord("."), 16)], panel.messages_pane)
+    table.assert_called_once_with(panel, "messages", [(6, ord("A"), 14), (1, ord(","), 15), (1, ord("."), 16)],
+                                  panel.messages_pane)
     for raw, char in ((0xBC, ","), (0xBE, ".")):
         event = SimpleNamespace(AltDown=lambda: True, GetKeyCode=lambda: raw)
         assert panel_commands.telegram_chord(event) == (1, ord(char))
+
+
+@pytest.mark.parametrize("can_attach", [True, False])
+def test_ctrl_shift_a_stays_with_the_chat_where_one_cannot_attach(monkeypatch, can_attach):
+    from telegram import panel_commands
+
+    panel = Panel()
+    panel.messages_pane = Mock()
+    panel._on_attach = Mock()
+    monkeypatch.setattr(panel_commands, "make_shortcut_table", Mock())
+    panel._bind_message_accelerators()
+    handlers = {kwargs["id"]: handler for (_, handler), kwargs in panel.messages_pane.Bind.call_args_list}
+    panel._current_chat = replace(panel._current_chat, can_send_documents=can_attach)
+    # The pane's own table takes the key, so the window's Switch account (also Ctrl+Shift+A) never sees it.
+    handlers[int(panel.ID_CTRL_SHIFT_A)](None)
+    assert panel._on_attach.called == can_attach
 
 
 def test_transcribe_and_translate_uses_active_voice_capability_in_menu_and_help():

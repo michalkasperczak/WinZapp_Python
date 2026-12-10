@@ -14,7 +14,7 @@ V3.0.1.0
 
 - Ortak listedeki her satır hizmetin adıyla biter. Birden fazla hesap varsa hesap adı hemen önce gelir.
 - Telegram’dan veya ortak listeden WhatsApp’a döndüğünüzde ana gezinmede Kanallar, Topluluklar ve Durumlar dahil WhatsApp seçenekleri görünür. Ortak listeden açılan bir WhatsApp sohbetinde Alt+1 ve ilk gezinme öğesi Tüm sohbetler listesine döner.
-- Telegram mesajlarındaki bağlantılar, WhatsApp'taki gibi Tab ve Enter ile açılır. Bu, ortak listeden açılan sohbetlerde de çalışır. Tek bir bağlantıya geçtiğinizde NVDA adresi ve bağlantı rolünü okur.
+- Telegram mesajlarındaki bağlantılar, WhatsApp'taki gibi Tab ve Enter ile açılır. Bu, ortak listeden açılan sohbetlerde de çalışır. Tek bir bağlantıya geçtiğinizde NVDA adresi ve bağlantı rolünü okur. Telegram mesaj alanının altında, WhatsApp'taki gibi, Mesaj gönder düğmesi bir şey yazdığınızda görünür. Alan boşken onun yerinde Sesli mesaj kaydet bulunur. Diğer düğmeler yalnızca kullanılabildiklerinde görünür ve kayıt düğmeleri alanın hemen yanındadır. Kayıt, dosya ekleme ve geri dönme, mesajın bağlam menüsünde tekrarlanmaz. Bunların düğmelerini veya kısayollarını kullanın.
 
 - Telegram görünümünde ana gezinme Telegram seçeneklerini gösterir. Yeni Telegram mesajının sesi WhatsApp kullanırken de çalışır.
 

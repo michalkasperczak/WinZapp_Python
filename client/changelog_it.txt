@@ -14,7 +14,7 @@ V3.0.1.0
 
 - Ogni riga dell’elenco condiviso termina con il nome del servizio. Se ci sono più account, il nome dell’account lo precede.
 - Tornando a WhatsApp da Telegram o dall’elenco condiviso, nella navigazione principale compaiono le voci di WhatsApp, tra cui Canali, Community e Stato. In una chat di WhatsApp aperta dall’elenco condiviso, Alt+1 e la prima voce di navigazione riportano a Tutte le conversazioni.
-- I link nei messaggi di Telegram si aprono con Tab e Invio come in WhatsApp, anche nelle chat aperte dall'elenco condiviso. NVDA annuncia l’indirizzo e il ruolo del collegamento quando raggiungi un singolo link.
+- I link nei messaggi di Telegram si aprono con Tab e Invio come in WhatsApp, anche nelle chat aperte dall'elenco condiviso. NVDA annuncia l’indirizzo e il ruolo del collegamento quando raggiungi un singolo link. Sotto il campo del messaggio di Telegram, come in WhatsApp, Invia messaggio compare quando scrivi qualcosa. Con il campo vuoto, al suo posto c'è Registrazione messaggio vocale. Gli altri pulsanti compaiono solo quando si possono usare, e i pulsanti di registrazione sono subito accanto al campo. I comandi per registrare, aggiungere un allegato e tornare indietro non compaiono nel menu contestuale del messaggio. Usa i loro pulsanti o le scorciatoie.
 
 - La navigazione principale nella vista Telegram mostra le funzioni di Telegram. Il suono dei nuovi messaggi di Telegram funziona anche mentre usi WhatsApp.
 

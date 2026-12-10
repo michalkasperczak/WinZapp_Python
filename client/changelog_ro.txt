@@ -14,7 +14,7 @@ V3.0.1.0
 
 - Fiecare rând din lista comună se încheie cu numele serviciului. Dacă ai mai multe conturi, numele contului apare imediat înainte.
 - Când revii la WhatsApp din Telegram sau din lista comună, navigarea principală afișează opțiunile WhatsApp, inclusiv Canale, Comunități și Stare. Într-o conversație WhatsApp deschisă din lista comună, Alt+1 și primul element din navigare revin la Toate conversațiile.
-- Linkurile din mesajele Telegram se deschid cu Tab și Enter, ca în WhatsApp, inclusiv în conversațiile deschise din lista comună. Când ajungi la un singur link, NVDA anunță adresa și rolul său de link.
+- Linkurile din mesajele Telegram se deschid cu Tab și Enter, ca în WhatsApp, inclusiv în conversațiile deschise din lista comună. Când ajungi la un singur link, NVDA anunță adresa și rolul său de link. Sub câmpul de mesaj Telegram, ca în WhatsApp, Trimite mesaj apare după ce scrii ceva. Când câmpul este gol, în locul lui este Înregistrați mesajul vocal. Celelalte butoane apar doar când pot fi folosite, iar butoanele de înregistrare sunt chiar lângă câmp. Înregistrarea, adăugarea unui atașament și revenirea nu se repetă în meniul contextual al mesajului. Folosește butoanele sau comenzile lor rapide.
 
 - Navigarea principală din vizualizarea Telegram afișează opțiuni Telegram. Sunetul unui mesaj nou Telegram funcționează și când folosești WhatsApp.
 

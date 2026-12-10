@@ -14,7 +14,7 @@ V3.0.1.0
 
 - Cada linha da lista unificada termina com o nome do serviço. Quando há várias contas, o nome da conta vem logo antes.
 - Ao voltar do Telegram ou da lista unificada para o WhatsApp, a navegação principal mostra as opções do WhatsApp, como Canais, Comunidades e Status. Em uma conversa do WhatsApp aberta pela lista unificada, Alt+1 e o primeiro item da navegação voltam para Todas as conversas.
-- Os links das mensagens do Telegram usam Tab e Enter como no WhatsApp, inclusive nas conversas abertas em Todas as conversas. O NVDA anuncia o endereço e a função de link ao chegar a um único link.
+- Os links das mensagens do Telegram usam Tab e Enter como no WhatsApp, inclusive nas conversas abertas em Todas as conversas. O NVDA anuncia o endereço e a função de link ao chegar a um único link. Abaixo do campo de mensagem do Telegram, como no WhatsApp, Enviar mensagem aparece depois que você digita algo. Com o campo vazio, Gravar mensagem de voz fica no lugar dele. Os outros botões só aparecem quando podem ser usados, e os botões de gravação ficam logo ao lado do campo. Gravar, anexar um arquivo e voltar não se repetem no menu de contexto da mensagem. Use os botões ou os atalhos correspondentes.
 
 - A navegação principal na tela do Telegram mostra opções do Telegram. O som de nova mensagem do Telegram também funciona enquanto você usa o WhatsApp.
 

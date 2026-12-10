@@ -29,6 +29,12 @@ class TelegramVoiceMixin:
     def _voice_available(self):
         return self._voice_supported
 
+    def _voice_busy_status(self):
+        """What to say when something has to wait for the voice message."""
+        return {"paused": "recording_paused", "processing": "telegram_preparing_voice",
+                "ready": "telegram_voice_ready", "sending": "telegram_sending_message"}.get(
+                    self._voice_state, "recording_in_progress")
+
     def _voice_pending(self):
         return self._voice_state != "idle"
 
@@ -167,7 +173,11 @@ class TelegramVoiceMixin:
         if status:
             self._set_status(status, announce=announce and not self.recording_speech_is_muted())
         if focus and self.messages_pane.IsShownOnScreen():
-            self._action_buttons[focus].SetFocus()
+            button = self._action_buttons[focus]
+            if button.IsShown():
+                button.SetFocus()
+            else:  # Record is not there while the field holds text.
+                self._focus_after_hidden_button()
 
     def _clear_voice_clip(self):
         clip, self._voice_clip = self._voice_clip, None

@@ -52,10 +52,10 @@ class TelegramDirectoryMixin:
         kind = raw.get("type") or {}
         return is_channel_chat(kind, self._group(kind))
 
-    def _in_shared_list(self, kind):
-        """Channels have a list of their own, as in WhatsApp."""
+    def _in_shared_list(self, kind, show_channels):
+        """Use the same channel visibility as the account's normal chat list."""
         group = self._group(kind)
-        return self._listed_kind(kind, group) and not is_channel_chat(kind, group)
+        return self._listed_kind(kind, group) and (show_channels or not is_channel_chat(kind, group))
 
     def _display_title(self, raw):
         title = str(raw.get("title") or "").strip()
@@ -86,7 +86,7 @@ class TelegramDirectoryMixin:
                 return replace(preview, is_self=True)
         return preview
 
-    def combined_chat_entries(self):
+    def combined_chat_entries(self, *, show_channels=False):
         """List metadata for the shared view, without parsing message previews."""
         with self._lock:
             entries = []
@@ -94,7 +94,7 @@ class TelegramDirectoryMixin:
             for raw in self._chats.values():
                 kind = raw.get("type") or {}
                 position = self._position(raw, main_list)
-                if position is not None and self._in_shared_list(kind):
+                if position is not None and self._in_shared_list(kind, show_channels):
                     entries.append((raw["id"], self._display_title(raw),
                                     int((raw.get("last_message") or {}).get("date") or 0),
                                     max(0, int(raw.get("unread_count") or 0)),
@@ -102,14 +102,14 @@ class TelegramDirectoryMixin:
                                     bool(raw.get("is_marked_as_unread"))))
             return entries
 
-    def combined_chat_preview(self, key: ChatKey, known_revision):
+    def combined_chat_preview(self, key: ChatKey, known_revision, *, show_channels=False):
         self._check_account(key)
         with self._lock:
             raw = self._chats.get(key.chat_id)
             if raw is None or not self._has_position(raw, False):
                 return None, None
             kind = raw.get("type") or {}
-            if not self._in_shared_list(kind):
+            if not self._in_shared_list(kind, show_channels):
                 return None, None
             last = raw.get("last_message") or {}
             sender = last.get("sender_id") or {}

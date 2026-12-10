@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Volba Zobrazovat kanály v seznamu chatů v Nastavení > Rozhraní > Chaty zobrazí sledované kanály Telegramu v jeho běžném seznamu i ve společném seznamu. Enter otevře příspěvky kanálu, Alt+9 otevře seznam kanálů.
+
 - V seznamech chatů a zpráv přejde Ctrl+šipka vlevo nebo vpravo na předchozí nebo další nepřečtenou položku. Ctrl+J přidá nebo odebere reakci palcem nahoru u zprávy. V Nastavení > Přístupnost > Předčítaný obsah lze začátek nepřečtených zpráv označit krátkým zvukem. Alt+3 na požádání přečte počet.
 
 - Počet nepřečtených zpráv může mít vlastní řádek hned nad první nepřečtenou zprávou, nebo se číst spolu s ní. Určuje to volba "Zobrazovat počet nepřečtených zpráv na samostatném řádku" v Nastavení > Rozhraní > Chaty, stejně pro WhatsApp i Telegram. Alt+3 přejde na tento řádek, nebo na tuto zprávu. Připnutí a hvězdička se čtou u příslušné zprávy.

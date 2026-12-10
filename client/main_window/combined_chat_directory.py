@@ -6,6 +6,7 @@ import logging
 import wx
 
 from core.combined_chats import CombinedChat
+from core.listed_chats import channels_listed
 from telegram.models import ChatKey
 
 
@@ -71,7 +72,7 @@ class CombinedChatDirectory:
             self._telegram_state = None
             self._telegram_rows = ()
             return self._telegram_rows
-        entries = service.combined_chat_entries()
+        entries = service.combined_chat_entries(show_channels=channels_listed(getattr(self.window, "settings", None)))
         state = (service, session, language, entries)
         if self._telegram_state != state:
             unnamed = self.window.i18n.t("telegram_unnamed_chat")

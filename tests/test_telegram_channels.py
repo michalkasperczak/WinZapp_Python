@@ -9,6 +9,8 @@ import wx
 
 import telegram.panel_groups as panel_groups
 import telegram.panel_operations as panel_operations
+import main_window.combined_chats as combined_navigation
+from core.combined_chats import CombinedChat
 from telegram.models import ChatKey, ChatPreview
 from telegram.panel_chat_actions import TelegramChatActionsMixin, chats_in_list
 from telegram.panel_chat_filters import CHAT_FILTERS, available_filters
@@ -51,15 +53,22 @@ def service():
     return service
 
 
-def test_channels_are_listed_apart_from_chats_and_stay_out_of_the_shared_list(service):
+def test_channels_are_separate_and_can_appear_on_both_chat_lists(service):
     ids = lambda chats: [chat.key.chat_id for chat in chats]
     assert ids(chats_in_list(service, "chats")) == [GROUP]
     assert ids(chats_in_list(service, "channels")) == [CHANNEL]
     assert set(ids(chats_in_list(service, "chats", show_channels=True))) == {CHANNEL, GROUP}
     assert [entry[0] for entry in service.combined_chat_entries()] == [GROUP]
-    assert service.combined_chat_preview(ChatKey("telegram", "account", CHANNEL), None) == (None, None)
+    key = ChatKey("telegram", "account", CHANNEL)
+    assert service.combined_chat_preview(key, None) == (None, None)
+    assert {entry[0] for entry in service.combined_chat_entries(show_channels=True)} == {GROUP, CHANNEL}
+    revision, preview = service.combined_chat_preview(key, None, show_channels=True)
+    assert preview.key == key and preview.last_preview.text == "News"
+    assert service.combined_chat_preview(key, revision, show_channels=True) == (revision, None)
+    assert service.combined_chat_preview(key, revision) == (None, None)
     archived = add_supergroup(service, -1003, archived=True)
     assert chats_in_list(service, "archive") == [archived]
+    assert {entry[0] for entry in service.combined_chat_entries(show_channels=True)} == {GROUP, CHANNEL}
 
 
 def test_a_channel_is_not_a_group(service):
@@ -68,6 +77,27 @@ def test_a_channel_is_not_a_group(service):
     identity = service.chat_identity(channel.key)
     assert identity.is_channel and not identity.is_group
     assert profile_title(identity) == profile_title(channel) == "telegram_channel_info"
+
+
+def test_enter_from_the_shared_list_opens_a_channel_in_telegram(service, monkeypatch):
+    service.authorization_state = "authorizationStateReady"
+    key = ChatKey("telegram", "account", CHANNEL)
+    row = CombinedChat(key, "News")
+    telegram = Mock(_service=service)
+    window = SimpleNamespace(account_id="account", telegram_panel=telegram)
+    sources = combined_navigation.CombinedChatSources.__new__(combined_navigation.CombinedChatSources)
+    sources.window = window
+    side_panel = Mock()
+    monkeypatch.setattr(combined_navigation, "show_side_panel", side_panel)
+    combined = SimpleNamespace(opened_row=None)
+
+    assert sources.open(row, combined)
+    assert combined.opened_row == row
+    side_panel.assert_called_once_with(window, "telegram_panel")
+    selected = telegram._open_chat_preview.call_args.args[0]
+    assert selected.key == key and selected.is_channel
+    telegram._open_chat_preview.call_args.kwargs["after_open"]()
+    telegram._focus_opened_chat.assert_called_once_with()
 
 
 def test_direct_messages_of_a_channel_stay_hidden(service):

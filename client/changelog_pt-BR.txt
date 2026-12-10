@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Mostrar canais na lista de conversas, em Configurações > Interface > Conversas, inclui os canais seguidos do Telegram na lista comum e em Todas as conversas. Enter abre as publicações do canal. Alt+9 abre a lista de canais.
+
 - Nas listas de conversas e mensagens, Ctrl+Seta para a esquerda ou direita vai ao item não lido anterior ou seguinte. Ctrl+J alterna a reação de polegar para cima numa mensagem. Em Configurações > Acessibilidade > Conteúdo falado, um som curto pode marcar o início das mensagens não lidas. Alt+3 continua a ler a contagem quando solicitado.
 
 - A contagem de mensagens não lidas pode ficar em uma linha própria logo acima da primeira mensagem não lida ou ser lida junto com essa mensagem. Isso é escolhido em "Exibir a contagem de mensagens não lidas em uma linha separada", em Configurações > Interface > Conversas, igual para WhatsApp e Telegram. Alt+3 vai para essa linha ou para essa mensagem. Os indicadores de mensagem fixada e com estrela são lidos na própria mensagem.

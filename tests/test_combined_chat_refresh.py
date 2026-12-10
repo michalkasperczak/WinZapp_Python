@@ -77,6 +77,18 @@ def test_directory_reuses_unchanged_snapshots_and_tracks_unread_offline_lock_and
     assert directory.rows() == ()
 
 
+def test_shared_directory_follows_the_telegram_channel_setting():
+    window, directory = make_directory()
+    service = window.telegram_panel._service
+    service._supergroups[12] = {"is_channel": True}
+    service.add_chat(12, {"@type": "chatTypeSupergroup", "supergroup_id": 12, "is_channel": True})
+    assert {row.key.chat_id for row in directory.rows() if row.key.provider == "telegram"} == {1}
+    window.settings = {"user_interface": {"show_channels_in_chat_list": True}}
+    assert {row.key.chat_id for row in directory.rows() if row.key.provider == "telegram"} == {1, 12}
+    window.settings["user_interface"]["show_channels_in_chat_list"] = False
+    assert {row.key.chat_id for row in directory.rows() if row.key.provider == "telegram"} == {1}
+
+
 def test_multiple_accounts_use_their_own_names_for_both_services():
     window, directory = make_directory()
     accounts = [{"id": "test", "name": "  Prywatne ", "order": 1},

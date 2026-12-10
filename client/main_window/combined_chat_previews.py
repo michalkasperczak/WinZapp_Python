@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from core.listed_chats import channels_listed
 from telegram.presentation import chat_preview_label
 
 
@@ -79,7 +80,9 @@ class CombinedChatPreviews:
                 or service.authorization_state != "authorizationStateReady"):
             return ""
         last_service, known, text = self._telegram.get(key.chat_id, (None, None, ""))
-        revision, chat = service.combined_chat_preview(key, known if last_service is service else None)
+        revision, chat = service.combined_chat_preview(
+            key, known if last_service is service else None,
+            show_channels=channels_listed(self.window.settings))
         if revision is None:
             self._telegram.pop(key.chat_id, None)
             return ""

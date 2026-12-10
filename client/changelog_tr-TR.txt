@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Ayarlar > Arayüz > Sohbetler içindeki Kanalları sohbet listesinde göster seçeneği, takip edilen Telegram kanallarını normal sohbet listesinde ve Tüm sohbetler içinde gösterir. Enter kanal gönderilerini, Alt+9 kanal listesini açar.
+
 - Sohbet ve mesaj listelerinde Ctrl+Sol veya Sağ Ok önceki veya sonraki okunmamış öğeye gider. Ctrl+J bir mesaja beğeni ekler veya kaldırır. Ayarlar > Erişilebilirlik > Seslendirilen içerik bölümünde kısa bir ses okunmamış mesajların başlangıcını belirtebilir. Alt+3 istendiğinde sayıyı okumaya devam eder.
 
 - Okunmamış mesaj sayısı ilk okunmamış mesajın hemen üstünde ayrı bir satırda gösterilebilir veya o mesajla birlikte okunabilir. Bu, Ayarlar > Arayüz > Sohbetler içindeki "Okunmamış mesaj sayısını ayrı bir satırda göster" seçeneğiyle belirlenir; WhatsApp ve Telegram için aynıdır. Alt+3 bu satıra veya bu mesaja gider. Sabitleme ve yıldız bilgisi ilgili mesajla birlikte okunur.

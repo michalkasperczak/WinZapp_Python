@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Afișează canalele în lista conversațiilor, în Setări > Interfață > Conversații, include canalele Telegram urmărite în lista obișnuită și în Toate conversațiile. Enter deschide postările canalului. Alt+9 deschide lista canalelor.
+
 - În listele de conversații și mesaje, Ctrl+Săgeată stânga sau dreapta trece la elementul necitit anterior sau următor. Ctrl+J adaugă sau elimină reacția de apreciere la un mesaj. În Setări > Accesibilitate > Conținut rostit, un sunet scurt poate marca începutul mesajelor necitite. Alt+3 citește în continuare numărul la cerere.
 
 - Numărul de mesaje necitite poate avea un rând propriu chiar deasupra primului mesaj necitit sau poate fi citit împreună cu acel mesaj. Alegerea se face din "Afișează numărul de mesaje necitite pe un rând separat", în Setări > Interfață > Conversații, la fel pentru WhatsApp și Telegram. Alt+3 trece la acel rând sau la acel mesaj. Starea de mesaj fixat sau marcat cu stea se citește împreună cu mesajul.

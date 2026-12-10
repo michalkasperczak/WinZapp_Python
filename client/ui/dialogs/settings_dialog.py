@@ -4883,6 +4883,9 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             telegram = getattr(self.main_window, "telegram_panel", None)
             if telegram is not None:
                 telegram._schedule_chat_refresh()
+            combined = getattr(self.main_window, "combined_chats_panel", None)
+            if combined is not None:
+                combined.directory_changed()
         if unread_row_changed:
             # The open Telegram chat redraws at once, like WhatsApp's below.
             telegram = getattr(self.main_window, "telegram_panel", None)

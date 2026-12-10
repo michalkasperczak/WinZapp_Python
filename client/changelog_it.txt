@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- Mostra i canali nell’elenco delle chat, in Impostazioni > Interfaccia > Chat, mostra i canali Telegram seguiti nell’elenco normale e in Tutte le conversazioni. Invio apre i post del canale. Alt+9 apre l’elenco dei canali.
+
 - Negli elenchi di chat e messaggi, Ctrl+Freccia sinistra o destra passa all’elemento non letto precedente o successivo. Ctrl+J attiva o rimuove il pollice in su su un messaggio. In Impostazioni > Accessibilità > Contenuto vocale, un suono breve può indicare l’inizio dei messaggi non letti. Alt+3 legge ancora il conteggio su richiesta.
 
 - Il numero di messaggi non letti può avere una riga a sé subito sopra il primo messaggio non letto o essere letto insieme a quel messaggio. Si sceglie con "Mostra il numero di messaggi non letti in una riga extra" in Impostazioni > Interfaccia > Chat, allo stesso modo per WhatsApp e Telegram. Alt+3 porta a quella riga o a quel messaggio. I contrassegni di messaggio fissato e con stella si leggono nel messaggio corrispondente.

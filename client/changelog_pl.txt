@@ -1,5 +1,7 @@
 V3.0.1.0
 
+- W Ustawienia > Interfejs > Czaty opcja „Pokaż kanały na liście czatów” dodaje obserwowane kanały Telegrama do jego zwykłej listy oraz do Wszystkich rozmów. Enter otwiera wpisy kanału. Alt+9 otwiera listę samych kanałów.
+
 - Na listach czatów i wiadomości Ctrl+strzałka w lewo i w prawo przechodzą do poprzedniego lub następnego nieprzeczytanego elementu. Ctrl+J przełącza reakcję 👍 na wiadomości. W Ustawienia > Dostępność > Zawartość mówiona możesz włączyć krótki dźwięk na początku nieprzeczytanych wiadomości. Alt+3 nadal odczytuje licznik na żądanie.
 
 - Licznik nieprzeczytanych może mieć osobny wiersz tuż nad pierwszą nieprzeczytaną wiadomością albo być odczytywany razem z nią. Wybierasz to opcją „Pokazuj licznik nieprzeczytanych jako osobny wiersz” w Ustawienia > Interfejs > Czaty, tak samo dla WhatsAppa i Telegrama. Alt+3 przechodzi do tego wiersza albo do tej wiadomości. Przypięcie i gwiazdka są odczytywane przy wiadomości, której dotyczą.

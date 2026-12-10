@@ -8,6 +8,7 @@ import unicodedata
 import requests
 from cryptography.fernet import Fernet
 from core.link_preview import decode_html_entities
+from core.listed_chats import DEFAULT_SHOW_CHANNELS
 from core.reaction_shortcuts import DEFAULT_QUICK_REACTIONS
 
 
@@ -1217,7 +1218,7 @@ DEFAULT_SETTINGS = {
         # opens the community's own chat, as before.
         "open_communities_in_panel": True,
         "keep_pinned_chat_order": False,
-        "show_channels_in_chat_list": False,
+        "show_channels_in_chat_list": DEFAULT_SHOW_CHANNELS,
         # What happens to what was typed and not sent when the conversation
         # is left: one draft per conversation, like WhatsApp Web
         # (core/message_drafts.py MODES).

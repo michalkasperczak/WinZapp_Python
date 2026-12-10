@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Ayarlar > Arayüz > Sohbetler içindeki Kanalları sohbet listesinde göster seçeneği, takip edilen Telegram kanallarını normal sohbet listesinde ve Tüm sohbetler içinde gösterir. Enter kanal gönderilerini, Alt+9 kanal listesini açar.
+- Ayarlar > Arayüz > Sohbetler içindeki Kanalları sohbet listesinde göster seçeneği, takip edilen Telegram kanallarını normal sohbet listesinde ve Tüm sohbetler içinde gösterir. Enter kanal gönderilerini, Alt+9 kanal listesini açar. Bu seçenek yeni profillerde varsayılan olarak açıktır. Mevcut profillerde kayıtlı seçim korunur.
 
 - Sohbet ve mesaj listelerinde Ctrl+Sol veya Sağ Ok önceki veya sonraki okunmamış öğeye gider. Ctrl+J bir mesaja beğeni ekler veya kaldırır. Ayarlar > Erişilebilirlik > Seslendirilen içerik bölümünde kısa bir ses okunmamış mesajların başlangıcını belirtebilir. Alt+3 istendiğinde sayıyı okumaya devam eder.
 

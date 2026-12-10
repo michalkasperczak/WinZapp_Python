@@ -2969,7 +2969,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             ))
             self._show_channels_cb.SetValue(
                 self.main_window.settings.get("user_interface", {}).get(
-                    "show_channels_in_chat_list", False
+                    "show_channels_in_chat_list", True
                 ) is True
             )
 

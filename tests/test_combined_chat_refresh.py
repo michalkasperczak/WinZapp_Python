@@ -82,7 +82,7 @@ def test_shared_directory_follows_the_telegram_channel_setting():
     service = window.telegram_panel._service
     service._supergroups[12] = {"is_channel": True}
     service.add_chat(12, {"@type": "chatTypeSupergroup", "supergroup_id": 12, "is_channel": True})
-    assert {row.key.chat_id for row in directory.rows() if row.key.provider == "telegram"} == {1}
+    assert {row.key.chat_id for row in directory.rows() if row.key.provider == "telegram"} == {1, 12}
     window.settings = {"user_interface": {"show_channels_in_chat_list": True}}
     assert {row.key.chat_id for row in directory.rows() if row.key.provider == "telegram"} == {1, 12}
     window.settings["user_interface"]["show_channels_in_chat_list"] = False

@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Mostrar canales en la lista de chats, en Configuración > Interfaz > Chats, incluye los canales de Telegram que sigues en la lista normal y en Todos los chats. Enter abre las publicaciones del canal. Alt+9 abre la lista de canales.
+- Mostrar canales en la lista de chats, en Configuración > Interfaz > Chats, incluye los canales de Telegram que sigues en la lista normal y en Todos los chats. Enter abre las publicaciones del canal. Alt+9 abre la lista de canales. Esta opción está activada de forma predeterminada en los perfiles nuevos. Los perfiles existentes conservan la opción guardada.
 
 - En las listas de chats y mensajes, Ctrl+Flecha izquierda o derecha va al elemento no leído anterior o siguiente. Ctrl+J alterna la reacción de pulgar arriba en un mensaje. En Configuración > Accesibilidad > Contenido hablado, un sonido corto puede marcar el inicio de los mensajes no leídos. Alt+3 sigue leyendo el número cuando se solicita.
 

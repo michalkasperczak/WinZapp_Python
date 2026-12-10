@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Afișează canalele în lista conversațiilor, în Setări > Interfață > Conversații, include canalele Telegram urmărite în lista obișnuită și în Toate conversațiile. Enter deschide postările canalului. Alt+9 deschide lista canalelor.
+- Afișează canalele în lista conversațiilor, în Setări > Interfață > Conversații, include canalele Telegram urmărite în lista obișnuită și în Toate conversațiile. Enter deschide postările canalului. Alt+9 deschide lista canalelor. Opțiunea este activată implicit în profilurile noi. Profilurile existente păstrează opțiunea salvată.
 
 - În listele de conversații și mesaje, Ctrl+Săgeată stânga sau dreapta trece la elementul necitit anterior sau următor. Ctrl+J adaugă sau elimină reacția de apreciere la un mesaj. În Setări > Accesibilitate > Conținut rostit, un sunet scurt poate marca începutul mesajelor necitite. Alt+3 citește în continuare numărul la cerere.
 

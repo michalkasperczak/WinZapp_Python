@@ -1,9 +1,7 @@
 """Which entries of the server's chat list WinZapp keeps and shows.
 
-Statuses never are conversations. Channels (@newsletter) are left out unless the
-user ticks Settings > Interface > Chats > "Show channels in the chat list"
-(off by default: a tab of their own is planned, and WhatsApp itself is trying
-channels in the chat list).
+Statuses are separate from chats. Channels (@newsletter) appear by default
+and can be hidden under Settings > Interface > Chats.
 """
 import json
 import os
@@ -24,9 +22,9 @@ def test_people_and_groups_are_listed():
         assert is_listed_chat(jid, show_channels=True)
 
 
-def test_channels_are_left_out_unless_asked_for():
-    assert not is_listed_chat(CHANNEL)
-    assert is_listed_chat(CHANNEL, show_channels=True)
+def test_channels_are_listed_by_default():
+    assert is_listed_chat(CHANNEL)
+    assert not is_listed_chat(CHANNEL, show_channels=False)
 
 
 def test_statuses_and_junk_are_never_listed():
@@ -36,23 +34,27 @@ def test_statuses_and_junk_are_never_listed():
 
 
 @pytest.mark.parametrize("settings,expected", [
-    ({}, False), (None, False), ({"user_interface": {}}, False),
+    ({}, True), (None, True), ({"user_interface": {}}, True),
     ({"user_interface": {"show_channels_in_chat_list": False}}, False),
     ({"user_interface": {"show_channels_in_chat_list": True}}, True),
     ({"user_interface": {"show_channels_in_chat_list": "yes"}}, False),
     ({"user_interface": "broken"}, False),
 ])
-def test_the_setting_is_off_unless_it_is_exactly_true(settings, expected):
+def test_the_setting_uses_the_default_when_missing(settings, expected):
     assert channels_listed(settings) is expected
 
 
-def test_the_shipped_defaults_leave_channels_out_of_the_list():
-    from core.utils import DEFAULT_SETTINGS
+def test_the_shipped_defaults_show_channels_and_keep_a_saved_choice():
+    from core.utils import DEFAULT_SETTINGS, backfill_missing_defaults
     root = os.path.join(os.path.dirname(__file__), "..", "client", "data", "settings_default.json")
-    shipped = json.load(open(root, encoding="utf-8"))
+    with open(root, encoding="utf-8") as default_settings:
+        shipped = json.load(default_settings)
 
-    assert DEFAULT_SETTINGS["user_interface"]["show_channels_in_chat_list"] is False
-    assert shipped["user_interface"]["show_channels_in_chat_list"] is False
+    assert channels_listed(DEFAULT_SETTINGS)
+    assert shipped["user_interface"]["show_channels_in_chat_list"] is True
+    existing = {"user_interface": {"show_channels_in_chat_list": False}}
+    backfill_missing_defaults(existing, DEFAULT_SETTINGS)
+    assert not channels_listed(existing)
 
 
 class _Window(_Win):
@@ -90,9 +92,9 @@ def listed(show_channels):
     return [chat["remoteJid"] for chat in main]
 
 
-def test_a_channel_already_stored_is_hidden_from_the_conversation_list_by_default():
+def test_a_channel_already_stored_is_hidden_if_the_option_is_off():
     assert CHANNEL not in listed(False) and PERSON in listed(False)
 
 
-def test_ticking_the_option_shows_the_channels_again():
+def test_the_enabled_option_shows_stored_channels():
     assert CHANNEL in listed(True)

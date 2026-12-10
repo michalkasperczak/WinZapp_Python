@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Mostrar canais na lista de conversas, em Definições > Interface > Conversas, inclui os canais seguidos do Telegram na lista normal e em Todas as conversas. Enter abre as publicações do canal. Alt+9 abre a lista de canais.
+- Mostrar canais na lista de conversas, em Definições > Interface > Conversas, inclui os canais seguidos do Telegram na lista normal e em Todas as conversas. Enter abre as publicações do canal. Alt+9 abre a lista de canais. A opção está ativada por predefinição nos perfis novos. Os perfis existentes mantêm a opção guardada.
 
 - Nas listas de conversas e mensagens, Ctrl+Seta para a esquerda ou direita vai para o item por ler anterior ou seguinte. Ctrl+J alterna a reação de polegar para cima numa mensagem. Em Definições > Acessibilidade > Conteúdo falado, um som curto pode marcar o início das mensagens por ler. Alt+3 continua a ler a contagem a pedido.
 

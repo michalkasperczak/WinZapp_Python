@@ -88,6 +88,22 @@ def _setaccessible_construction_calls(rel_path):
             yield node.lineno, inner.func.id, len(inner.args), kwnames
 
 
+def _locally_imported(rel_path, name):
+    """A class the file imports inside a function (`from main_window.combined_chats
+    import AccessibleCombinedMessageField` right before the SetAccessible call)
+    is not a module attribute, so resolve it from that import statement. The
+    signature check below then still runs against the real class."""
+    import importlib
+
+    tree = ast.parse((ROOT / rel_path).read_text(encoding="utf-8"), filename=rel_path)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            for alias in node.names:
+                if (alias.asname or alias.name) == name:
+                    return getattr(importlib.import_module(node.module), alias.name, None)
+    return None
+
+
 def test_every_setaccessible_construction_matches_its_class_signature():
     problems = []
     checked = 0
@@ -95,7 +111,8 @@ def test_every_setaccessible_construction_matches_its_class_signature():
         if not (ROOT / rel_path).is_file():
             continue
         for lineno, cls_name, n_args, kwnames in _setaccessible_construction_calls(rel_path):
-            cls = getattr(accessible_module, cls_name, None) or getattr(module, cls_name, None)
+            cls = (getattr(accessible_module, cls_name, None) or getattr(module, cls_name, None)
+                   or _locally_imported(rel_path, cls_name))
             if cls is None or not isinstance(cls, type):
                 problems.append(
                     f"{rel_path}:{lineno}: {cls_name} is not a class in "

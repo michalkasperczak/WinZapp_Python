@@ -86,6 +86,7 @@
         "page_jump_size": 15,
         "focus_on_open": "message_field",
         "message_list_open_position": "unread_or_last",
+        "unread_count_separate_row": true,
         "remove_bookmarks_after_use": false,
         "remove_temp_bookmarks_after_use": false,
         "voice_record_focus": "send",

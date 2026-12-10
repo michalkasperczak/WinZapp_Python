@@ -22948,8 +22948,8 @@ msgstr "&Campo messaggio (predefinito)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "Primo messaggio non &letto o ultimo messaggio"
+msgid "Unread &messages or last message"
+msgstr "Messaggi non &letti o ultimo messaggio"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23098,15 +23098,15 @@ msgstr "Continua da dove eri rimasto (ultimo messaggio evidenziato)"
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
-"Dove eri rimasto a metà chat o, se eri arrivato alla fine, il primo "
-"messaggio non letto"
+"Dove eri rimasto a metà chat o, se eri arrivato alla fine, i messaggi non "
+"letti"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "Primo messaggio non letto o ultimo messaggio"
+msgid "Unread messages or last message"
+msgstr "Messaggi non letti o ultimo messaggio"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -23302,6 +23302,12 @@ msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr ""
 "Mostra gli stati in un lettore separato (apre una nuova &finestra di "
 "dialogo)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "Mostra il numero di messaggi non letti in una riga e&xtra"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

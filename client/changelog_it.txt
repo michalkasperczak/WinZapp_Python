@@ -1,6 +1,6 @@
 V3.0.1.0
 
-- Alt+3 porta al primo messaggio non letto. WinZapp legge il conteggio insieme al testo. I contrassegni di messaggio fissato e con stella si leggono nel messaggio corrispondente.
+- Il numero di messaggi non letti può avere una riga a sé subito sopra il primo messaggio non letto (impostazione predefinita) o essere letto insieme a quel messaggio. Si sceglie con "Mostra il numero di messaggi non letti in una riga extra" in Impostazioni > Interfaccia > Chat, allo stesso modo per WhatsApp e Telegram. Alt+3 porta a quella riga o a quel messaggio. I contrassegni di messaggio fissato e con stella si leggono nel messaggio corrispondente.
 
 - In Telegram Ctrl+P fissa o sblocca un messaggio se consentito e Ctrl+Shift+O lo inoltra ai Messaggi salvati. Ctrl+freccia destra aggiunge o rimuove il pollice in su in entrambi i servizi. In un gruppo scrivi @, premi freccia giù per i suggerimenti, Invio per scegliere o Esc per tornare. Puoi aggiungere una didascalia a un allegato. Il nome proposto per un file senza nome include data del messaggio e numero del file. Il menu della chat attiva la traduzione automatica. Shift+Invio traduce un singolo messaggio con Telegram. Dal menu del messaggio puoi anche usare il servizio configurato nelle impostazioni IA.
 

@@ -4243,7 +4243,7 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
         """Validate, save, and apply all settings. Returns True on success."""
         # Set where their options are read; a window never opened changed nothing.
         channels_changed = unsaved_mark_changed = sender_numbers_changed = False
-        unread_position_changed = False
+        unread_position_changed = unread_row_changed = False
         self_reference_changed = vm_mode_changed = False
         if ready(self, "general") and self._global_hotkey_changed():
             # A new global hotkey is checked against every shortcut, which
@@ -4304,6 +4304,9 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
                 else "message_field"
             )
             self.main_window.settings.setdefault("user_interface", {})["focus_on_open"] = focus_on_open
+            # Read before the save below, like unread_position_changed.
+            unread_row_changed = self.main_window.settings.get("user_interface", {}).get(
+                "unread_count_separate_row", True) != self._unread_count_separate_row_cb.GetValue()
             self._save_open_position_options()
             self._save_bookmark_removal_options()
 
@@ -4872,8 +4875,14 @@ class SettingsDialog(LazyUnitsMixin, ShortcutsTabMixin, TranscriptionTabMixin, E
             telegram = getattr(self.main_window, "telegram_panel", None)
             if telegram is not None:
                 telegram._schedule_chat_refresh()
-        if sender_numbers_changed and not (self_reference_changed or vm_mode_changed or unsaved_mark_changed
-                                           or channels_changed or unread_position_changed):
+        if unread_row_changed:
+            # The open Telegram chat redraws at once, like WhatsApp's below.
+            telegram = getattr(self.main_window, "telegram_panel", None)
+            if getattr(telegram, "_current_chat", None) is not None:
+                telegram._refresh_messages()
+        if (sender_numbers_changed or unread_row_changed) and not (
+                self_reference_changed or vm_mode_changed or unsaved_mark_changed
+                or channels_changed or unread_position_changed):
             if cp is not None and getattr(cp, "conversation", None) is not None:
                 cp.populate_messages(preserve_focus=True)
         if self_reference_changed or vm_mode_changed:

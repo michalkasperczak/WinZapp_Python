@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from core.chat_row_text import name_with_unread, unread_position
 from core.locale_format import preview_time_text
-from core.unread_types import unread_count_label
+from core.unread_types import unread_count_label, unread_count_separate_row
 from ui.conversation_panel.formatting import FormattingMixin
 from ui.conversation_panel.own_sender import hide_own_sender_enabled, row_lead
 
@@ -189,11 +189,17 @@ def timeline_rows(panel, chat, messages, unread_after, unread_hint):
                                 for message in messages if message.kind == "messagePinMessage")
             first = unread[0]
             prefix = unread_count_label(max(unread_hint - hidden_unread, len(unread)), panel.i18n.t)
+    # Settings > Interface > Chats, as in WhatsApp: the count is its own row
+    # (the default) or starts the first unread message's row. With one row per
+    # message before it, first is the index of either row.
+    separate = unread_count_separate_row(getattr(panel.main_window, "settings", None))
     rows = []
     for index, message in enumerate(visible):
         quote = by_id.get(message.reply_to_message_id)
         label = message_label(panel, chat, message, quote)
-        if index == first:
+        if index == first and separate:
+            rows.append(Row(("unread", chat.key), prefix))
+        elif index == first:
             label = f"{prefix}, {label}"
         rows.append(Row((message.key, message.message_id), label, message))
     return rows, first

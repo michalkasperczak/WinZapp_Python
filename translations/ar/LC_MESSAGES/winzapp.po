@@ -22292,8 +22292,8 @@ msgstr "&حقل الرسالة (الافتراضي)"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
-msgstr "أول رسالة غير مقروءة أو آخر رسال&ة"
+msgid "Unread &messages or last message"
+msgstr "الرسائل غير المقروءة أو آخر رسال&ة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22435,14 +22435,14 @@ msgstr "المتابعة من حيث توقفت (آخر رسالة تم التر
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
-"موضع التوقف في منتصف الدردشة، أو أول رسالة غير مقروءة بعد الوصول إلى النهاية"
+"موضع التوقف في منتصف الدردشة، أو الرسائل غير المقروءة بعد الوصول إلى النهاية"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
-msgstr "أول رسالة غير مقروءة أو آخر رسالة"
+msgid "Unread messages or last message"
+msgstr "الرسائل غير المقروءة أو آخر رسالة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
@@ -22623,6 +22623,12 @@ msgstr "إعلان \"تم التمييز بن&جمة\" في بداية الرس�
 msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
 msgstr "إظهار ال&حالات في مشغل منفصل (يفتح نافذة جديدة)"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
+msgstr "عرض عدد الرسائل غير المقروءة في &صف منفصل"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py

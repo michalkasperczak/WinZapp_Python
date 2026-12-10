@@ -21225,7 +21225,7 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_focus_unread_or_last"
-msgid "First unread &message or last message"
+msgid "Unread &messages or last message"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -21357,12 +21357,12 @@ msgstr ""
 msgctxt "ui_message_list_open_position_last_focused_or_unread"
 msgid ""
 "Where you left off in the middle of the conversation; from the end, go to "
-"the first unread message"
+"the unread messages"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "ui_message_list_open_position_unread_or_last"
-msgid "First unread message or last message"
+msgid "Unread messages or last message"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -21539,6 +21539,12 @@ msgstr ""
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "ui_status_media_viewer_dialog_label"
 msgid "Show statuses &in a separate player (opens a new dialog)"
+msgstr ""
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/ui/dialogs/reading_position_options.py
+msgctxt "ui_unread_count_separate_row"
+msgid "Show the unread count as an e&xtra row"
 msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po

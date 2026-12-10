@@ -17564,6 +17564,12 @@ msgctxt "telegram_membership_unknown_user"
 msgid "Unknown user"
 msgstr ""
 
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
+#, python-brace-format
+msgctxt "telegram_mention_added"
+msgid "Mention added: {name}"
+msgstr ""
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py client/telegram/presentation.py
 msgctxt "telegram_message_bot_actions"

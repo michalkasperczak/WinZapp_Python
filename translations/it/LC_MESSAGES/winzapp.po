@@ -10236,7 +10236,7 @@ msgstr "Suggerimenti per le menzioni disponibili"
 #: client/ui/conversations.py
 msgctxt "mention_suggestions_label"
 msgid "Mention suggestions"
-msgstr "Nessun suggerimento di menzione"
+msgstr "Suggerimenti di menzione"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
 msgctxt "mentions_section_label"
@@ -18868,6 +18868,12 @@ msgstr "{name}"
 msgctxt "telegram_membership_unknown_user"
 msgid "Unknown user"
 msgstr "Utente sconosciuto"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_mentions.py
+#, python-brace-format
+msgctxt "telegram_mention_added"
+msgid "Mention added: {name}"
+msgstr "Menzione aggiunta: {name}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_bot_buttons.py client/telegram/presentation.py

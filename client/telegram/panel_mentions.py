@@ -37,6 +37,14 @@ def move_mentions(before, after, mentions):
                  for span in mentions if span.end <= start or span.start >= old_end)
 
 
+def native_position(text, index):
+    """Where *index* of the field's value is in the field. Positions count
+    UTF-16 units and, in a Windows multiline field, a line break as two."""
+    prefix = text[:index]
+    newline = 2 if wx.Platform == "__WXMSW__" else 1
+    return utf16_length(prefix) + prefix.count("\n") * (newline - 1)
+
+
 def mention_entities(text, mentions):
     return [{"@type": "textEntity", "offset": utf16_length(text[:span.start]),
              "length": utf16_length(text[span.start:span.end]),
@@ -53,10 +61,15 @@ class TelegramMentionsMixin:
         label = self.i18n.t("mention_suggestions_label")
         self._telegram_mentions = wx.ListBox(parent, name=label)
         self._telegram_mentions.SetMinSize((-1, 84))
-        self._telegram_mentions.Bind(wx.EVT_KEY_DOWN, self._telegram_mention_key)
         self._telegram_mentions.Bind(wx.EVT_LISTBOX_DCLICK, self._pick_telegram_mention)
         sizer.Add(self._telegram_mentions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 5)
         self._telegram_mentions.Hide()
+        # One "Remove mention" button per mention in the draft, as in WhatsApp.
+        self._mention_buttons = wx.Panel(parent)
+        self._mention_buttons.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        self._mention_buttons_shown = ()
+        sizer.Add(self._mention_buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 5)
+        self._mention_buttons.Hide()
 
     def _dismiss_telegram_mentions(self, *, focus=False):
         if self._mention_timer is not None:
@@ -129,15 +142,6 @@ class TelegramMentionsMixin:
         self._after_operation(request, display, failed=None, valid=lambda: (
             self._mention_marker is marker and self._mention_context() == context))
 
-    def _telegram_mention_key(self, event):
-        code = event.GetKeyCode()
-        if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
-            self._pick_telegram_mention()
-        elif code == wx.WXK_ESCAPE:
-            self._dismiss_telegram_mentions(focus=True)
-        else:
-            event.Skip()
-
     def _pick_telegram_mention(self, event=None):
         index = self._telegram_mentions.GetSelection()
         if not 0 <= index < len(self._mention_choices) or self._mention_marker is None:
@@ -155,9 +159,45 @@ class TelegramMentionsMixin:
         spans = (*spans, Mention(start, start + len(display), profile.user_id))
         self._set_mention_draft(key, text, tuple(sorted(spans, key=lambda span: span.start)))
         self.composer.SetInsertionPoint(end - utf16_length(token) + utf16_length(display) + 1)
+        # The field shows plain text, so say that it is a mention, with the
+        # name its "Remove mention" button uses.
+        self.main_window.output(self.i18n.t("telegram_mention_added").format(name=display.removeprefix("@")),
+                                interrupt=False)
 
     def _set_mention_draft(self, key, text, spans):
         if spans:
             self._mention_drafts[key] = (text, spans)
         else:
             self._mention_drafts.pop(key, None)
+        self._refresh_mention_buttons()
+
+    def _refresh_mention_buttons(self):
+        chat = self._current_chat
+        text, spans = self._mention_drafts.get(chat.key, ("", ())) if chat else ("", ())
+        names = tuple(text[span.start:span.end].removeprefix("@") for span in spans)
+        if names == self._mention_buttons_shown:
+            return
+        self._mention_buttons_shown = names
+        panel = self._mention_buttons
+        panel.DestroyChildren()
+        for index, name in enumerate(names):
+            # A name such as "R&D" must not turn into a mnemonic.
+            button = wx.Button(panel, label=self.i18n.t("remove_mention").format(name=name).replace("&", "&&"))
+            # The removal destroys this button, so it must not happen inside its own click.
+            button.Bind(wx.EVT_BUTTON, lambda event, index=index: wx.CallAfter(self._remove_telegram_mention, index))
+            panel.GetSizer().Add(button, 0, wx.BOTTOM, 3)
+        panel.Show(bool(names))
+        panel.Layout()
+        self.messages_pane.Layout()
+
+    def _remove_telegram_mention(self, index):
+        """Take the mention and the space after it out of the draft."""
+        chat = self._current_chat
+        text, spans = self._mention_drafts.get(chat.key, ("", ())) if chat else ("", ())
+        if not 0 <= index < len(spans) or self.composer.GetValue() != text:
+            return
+        span = spans[index]
+        end = span.end + 1 if text[span.end:span.end + 1] == " " else span.end
+        self.composer.SetFocus()
+        # The field's change event drops the span and the button.
+        self.composer.Remove(native_position(text, span.start), native_position(text, end))

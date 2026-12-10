@@ -4,7 +4,7 @@ V3.0.1.0
 
 - Alt+3 porta al primo messaggio non letto. WinZapp legge il conteggio insieme al testo. I contrassegni di messaggio fissato e con stella si leggono nel messaggio corrispondente.
 
-- In Telegram Ctrl+P fissa o sblocca un messaggio se consentito e Ctrl+Shift+O lo inoltra ai Messaggi salvati. Ctrl+freccia destra aggiunge o rimuove il pollice in su in entrambi i servizi. In un gruppo scrivi @, premi freccia giù per i suggerimenti, Invio per scegliere o Esc per tornare. Puoi aggiungere una didascalia a un allegato. Il nome proposto per un file senza nome include data del messaggio e numero del file. Il menu della chat attiva la traduzione automatica. Shift+Invio traduce un singolo messaggio con Telegram. Dal menu del messaggio puoi anche usare il servizio configurato nelle impostazioni IA.
+- In Telegram Ctrl+P fissa o sblocca un messaggio se consentito e Ctrl+Shift+O lo inoltra ai Messaggi salvati. Ctrl+freccia destra aggiunge o rimuove il pollice in su in entrambi i servizi. In un gruppo scrivi @, premi freccia giù per i suggerimenti, Invio per scegliere o Esc per tornare. Ogni menzione inserita ha un pulsante «Rimuovi la menzione» sotto il campo del messaggio. Puoi aggiungere una didascalia a un allegato. Il nome proposto per un file senza nome include data del messaggio e numero del file. Il menu della chat attiva la traduzione automatica. Shift+Invio traduce un singolo messaggio con Telegram. Dal menu del messaggio puoi anche usare il servizio configurato nelle impostazioni IA.
 
 - I messaggi vocali e audio mostrano direttamente la durata. Le scorciatoie per ascoltare l’audio in Telegram sono le stesse di WhatsApp.
 

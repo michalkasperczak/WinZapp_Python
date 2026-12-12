@@ -9,6 +9,8 @@ from ui.dialogs.confirmation_prefs import CONFIRM_CLEAR_CHAT, confirmation_enabl
 from ui.dialogs.delete_chat_confirm import confirm_delete_chat
 
 from .list_rows import focus_row, focused_index
+from .panel_reactions import read_chat_reactions
+from .reactions import reactions_left_unread
 from .requests import chat_list
 
 
@@ -17,11 +19,14 @@ CHAT_LISTS = {"chats": "conversations", "archive": "archived_chats", "channels":
 EMPTY_LISTS = {"archive": "telegram_archive_empty", "channels": "channels_none"}
 
 
-def chats_in_list(service, name, *, show_channels=False):
-    """The chats *name* shows. The archive keeps its channels."""
+def chats_in_list(service, name, *, show_channels=False, searching=False):
+    """The chats *name* shows. The archive keeps its channels. A search finds
+    the archived chats too, after the others, as in WhatsApp."""
     if name == "archive":
         return service.chats(archived=True)
-    return service.chats(channels=True if name == "channels" else None if show_channels else False)
+    channels = True if name == "channels" else None if show_channels else False
+    chats = service.chats(channels=channels)
+    return [*chats, *service.chats(archived=True, channels=channels)] if searching else chats
 
 
 class TelegramChatActionsMixin:
@@ -187,7 +192,10 @@ class TelegramChatActionsMixin:
         if chat is None or chat.key in self._chat_update_pending:
             return
         service = self._service
-        mark_read = bool(chat.is_marked_as_unread or chat.unread_count)
+        # A chat with only reactions you have not seen is marked read too.
+        mark_read = bool(chat.is_marked_as_unread or chat.unread_count or reactions_left_unread(service, chat.key))
+        if mark_read:
+            read_chat_reactions(service, chat.key)
 
         def set_marker():
             if mark_read and not chat.is_marked_as_unread:

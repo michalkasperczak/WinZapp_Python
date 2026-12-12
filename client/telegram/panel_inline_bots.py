@@ -123,6 +123,8 @@ class TelegramInlineBotsMixin:
 
     def _start_inline_query(self, message, query):
         """Put "@bot query" in the message field, as a bot button asks."""
+        if self._refuse_while_files_wait():
+            return  # A caption searches nothing.
         service = self._service
         profile = service.user_identity(message.via_bot_id or message.sender_id) if service else None
         if profile is None or not profile.username or profile.user_id is None:

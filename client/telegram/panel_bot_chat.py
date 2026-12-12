@@ -143,43 +143,7 @@ class TelegramBotChatMixin:
         if self._sponsor is not ad or not self._bot_chat_visible(service, key):
             return
         service.message_action(key, ad.message_id, "clickChatSponsoredMessage", is_media_click=False, from_fullscreen=False)
-        if internal:
-            self._open_bot_telegram_link(ad.url)
-        else:
-            self._open_telegram_link(ad.url)
-
-    def _open_bot_telegram_link(self, url):
-        service, key = self._service, self._current_chat.key
-
-        def open_link(link):
-            kind = link.get("@type")
-            if kind not in ("internalLinkTypePublicChat", "internalLinkTypeBotStart"):
-                self._open_telegram_link(url)
-                return
-            username = link.get("chat_username") or link.get("bot_username")
-            if not username:
-                return
-
-            def open_chat(raw):
-                chat = service.remember_chat(raw)
-                if chat is None:
-                    self._open_telegram_link(url)
-                    return
-                if kind == "internalLinkTypeBotStart" and chat.is_bot:
-                    title = self.i18n.t("telegram_bot_start")
-                    prompt = self.i18n.t("telegram_bot_start_confirm").format(name=chat.title)
-                    if wx.MessageBox(prompt, title, wx.YES_NO | wx.NO_DEFAULT, self) == wx.YES:
-                        if not self._bot_chat_visible(service, key) or self._voice_pending():
-                            return
-                        self._send_bot_start(service, chat, link.get("start_parameter") or "")
-                self._open_chat_preview(chat)
-
-            future = service.request({"@type": "searchPublicChat", "username": username})
-            self._after_operation(future, open_chat, valid=lambda: self._bot_chat_visible(service, key))
-
-        self._after_operation(service.request({"@type": "getInternalLinkType", "link": url}), open_link,
-                              valid=lambda: self._bot_chat_visible(service, key),
-                              fallback=lambda: self._open_telegram_link(url))
+        self._open_telegram_link(ad.url)
 
     def _report_sponsor(self):
         ad, service = self._sponsor, self._service
@@ -238,8 +202,9 @@ class TelegramBotChatMixin:
             title = self.i18n.t("telegram_bot_commands")
             picked = choose(self, title, title, [Choice(command, label) for command, label in options])
             if picked and self._bot_chat_visible(service, chat.key):
-                self.composer.SetFocus()
-                self.composer.WriteText(picked[0])
+                field = self._writing_field()
+                field.SetFocus()
+                field.WriteText(picked[0])
 
         request = service.request({"@type": "getUserFullInfo", "user_id": profile.user_id})
         self._after_operation(request, display, valid=lambda: self._bot_chat_visible(service, chat.key))

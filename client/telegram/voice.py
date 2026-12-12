@@ -16,11 +16,13 @@ def encoder_path() -> Path:
     return Path(resource_path("lib", "ffmpeg.exe"))
 
 
-def encode_note(chunks, rate: int, channels: int, directory: Path) -> tuple[Path, int]:
-    pcm = b"".join(chunks)
-    if not pcm or rate <= 0 or channels <= 0:
+def encode_note(pcm, rate: int, channels: int, directory: Path) -> tuple[Path, int]:
+    """Encode *pcm*, a file of 16-bit samples, which the encoder reads itself."""
+    size = pcm.seek(0, os.SEEK_END)
+    pcm.seek(0)
+    if not size or rate <= 0 or channels <= 0:
         raise ValueError("Empty microphone capture")
-    duration = math.ceil(len(pcm) / (rate * channels * 2))
+    duration = math.ceil(size / (rate * channels * 2))
     directory.mkdir(parents=True, exist_ok=True)
     fd, filename = tempfile.mkstemp(prefix="voice-", suffix=".ogg", dir=directory)
     os.close(fd)
@@ -30,7 +32,7 @@ def encode_note(chunks, rate: int, channels: int, directory: Path) -> tuple[Path
             str(encoder_path()), "-hide_banner", "-loglevel", "error", "-y",
             "-f", "s16le", "-ar", str(rate), "-ac", str(channels), "-i", "pipe:0",
             *opus_encode_args(), str(output),
-        ], input=pcm, capture_output=True, check=True, timeout=60,
+        ], stdin=pcm, capture_output=True, check=True, timeout=max(60, duration),
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if not output.stat().st_size:
             raise ValueError("Empty voice note")

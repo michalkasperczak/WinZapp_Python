@@ -20,6 +20,10 @@ from .panel_message_actions import copy_allowed, message_identity
 from .service import TelegramError
 
 
+# WinZapp puts these together: they have no text translateMessageText would find.
+ASSEMBLED = ("messageRichMessage", "messageChecklist")
+
+
 def telegram_translation_allowed(chat, message):
     return bool(chat and message and chat.key == message.key and chat.kind != "chatTypeSecret"
                 and message.message_id > 0 and not message.send_state)
@@ -174,7 +178,7 @@ class TelegramTranslationMixin:
                               allow_copy=copy_allowed(service.chat(message.key), selected,
                                                       self._properties_for(selected)))
 
-        if transcript:
+        if transcript or message.kind in ASSEMBLED:
             future = service.request({"@type": "translateText", "to_language_code": language, "tone": "",
                                       "text": {"@type": "formattedText", "text": original, "entities": []}})
         else:

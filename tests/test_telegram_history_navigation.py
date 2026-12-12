@@ -27,6 +27,7 @@ class Panel(TelegramHistoryMixin, TelegramTimelineNavigationMixin, TelegramOpera
         self._history_refresh_call = None
         self._history_generation = 0
         self._reset_history()
+        self._unread_after, self._unread_hint = None, 0
         self._status_key = "telegram_loading_messages"
         self._set_status = Mock()
         self.pending = []

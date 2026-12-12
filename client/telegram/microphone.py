@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import shutil
+import tempfile
 import threading
 
 from core.audio_devices import (
@@ -18,7 +20,9 @@ except ImportError:  # no wheel for this Python: the panel says "unavailable"
 
 _FRAMES_PER_BUFFER = 4096
 _FIRST_AUDIO_TIMEOUT = 2.0
-_MAX_CAPTURE_SECONDS = 300
+#: The disk space left free, besides what the encoded recording will take (at
+#: most half of its PCM): a recording goes on while there is more.
+_SPARE_DISK_BYTES = 20_000_000
 
 
 def is_available() -> bool:
@@ -26,7 +30,9 @@ def is_available() -> bool:
 
 
 class MicCapture:
-    """The Telegram voice-message microphone. ``chunks`` fills from PortAudio's thread."""
+    """The Telegram voice-message microphone. PortAudio's thread writes the
+    PCM to a temporary file, so a long recording does not fill the memory;
+    ``on_full`` is called once when the disk can take no more of it."""
 
     def __init__(self, device_name="", on_full=None, audio_module=None):
         self._device_name = device_name or ""
@@ -36,10 +42,9 @@ class MicCapture:
         self._stream = None
         self._lock = threading.Lock()
         self._has_audio = threading.Event()
-        self._bytes = 0
+        self._pcm = None
         self._full = False
         self._paused = False
-        self.chunks = []
         self.rate = 0
         self.channels = 0
 
@@ -72,18 +77,19 @@ class MicCapture:
         """Wait on the worker for the first input buffer after opening."""
         return self._has_audio.wait(_FIRST_AUDIO_TIMEOUT)
 
-    def finish(self) -> list:
-        """Stop and release the device; the PCM chunks captured."""
+    def finish(self):
+        """Stop and release the device; the captured PCM as a file for the
+        caller to close (which deletes it), or None."""
         self._release()
         with self._lock:
-            chunks, self.chunks = self.chunks, []
-        return chunks
+            pcm, self._pcm = self._pcm, None
+        return pcm
 
     def close(self) -> None:
         """Stop and drop everything captured."""
-        self._release()
-        with self._lock:
-            self.chunks = []
+        pcm = self.finish()
+        if pcm is not None:
+            pcm.close()
 
     def set_paused(self, paused: bool) -> None:
         """Keep the device open and stop retaining input while paused."""
@@ -121,19 +127,25 @@ class MicCapture:
         notify = False
         with self._lock:
             if in_data and not self._full and not self._paused:
-                self.chunks.append(in_data)
-                if self._bytes == 0:
-                    self._has_audio.set()
-                self._bytes += len(in_data)
-                limit = self.rate * self.channels * 2 * _MAX_CAPTURE_SECONDS
-                if limit > 0 and self._bytes >= limit:
+                try:
+                    self._keep(in_data)
+                except OSError:
                     self._full = notify = True
+                else:
+                    self._has_audio.set()
         if notify and self._on_full is not None:
             try:
                 self._on_full()
             except Exception:
                 pass
         return (None, getattr(self._audio, "paContinue", 0))
+
+    def _keep(self, data) -> None:
+        if self._pcm is None:
+            self._pcm = tempfile.TemporaryFile(prefix="winzapp-telegram-voice-", buffering=0)
+        if shutil.disk_usage(tempfile.gettempdir()).free < _SPARE_DISK_BYTES + self._pcm.tell() // 2:
+            raise OSError("The disk is full")
+        self._pcm.write(data)
 
     def _release(self) -> None:
         stream, self._stream = self._stream, None

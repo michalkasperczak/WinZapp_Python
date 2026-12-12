@@ -75,6 +75,13 @@ class TelegramTimelineNavigationMixin:
         return next((index for index, row in enumerate(self._message_rows)
                      if row.message and row.message.message_id == message_id), None)
 
+    def _show_history_around(self, target, response):
+        """Show the history loaded around the message *target* instead of what is shown."""
+        nearby = [message_from_td(raw, self.account_id, fallback_topic=target.key.topic_id)
+                  for raw in response.get("messages") or ()
+                  if raw and raw.get("chat_id") == target.key.chat_id and raw.get("id")]
+        self._switch_history_window([*(row for row in nearby if row.key == target.key), target])
+
     def _go_to_message_id(self, origin, message_id, when_focused):
         def origin_visible():
             return (self.messages_list.HasFocus()
@@ -114,13 +121,10 @@ class TelegramTimelineNavigationMixin:
                 return
 
             def show_context(response):
-                nearby = [message_from_td(raw, self.account_id, fallback_topic=key.topic_id)
-                          for raw in response.get("messages") or ()
-                          if raw and raw.get("chat_id") == key.chat_id and raw.get("id")]
                 if message_id in self._removed_message_ids:
                     failed()
                     return
-                self._switch_history_window([*(row for row in nearby if row.key == key), target])
+                self._show_history_around(target, response)
                 focus_target()
 
             history = service.history(key, before_message_id=message_id, offset=-15, limit=40)

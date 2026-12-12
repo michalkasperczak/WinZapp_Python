@@ -1,10 +1,15 @@
-"""Show the selected Telegram message's delivery and read information."""
+"""Show the selected Telegram message's delivery and read information, and
+how often it was viewed, forwarded and commented on."""
 
 from __future__ import annotations
 
+import wx
+
 from core.locale_format import preview_time_text
 
-from .panel_dialogs import show_profile_text
+from .channel_info import post_statistics_lines
+from .modal_windows import show_modal
+from .panel_dialogs import InfoDialog, restore_focus, show_profile_text
 from .presentation import message_body, receipt_label, sender_label
 
 
@@ -16,14 +21,41 @@ class TelegramReceiptsMixin:
         def valid():
             return self._selection_is("messages", message.key, message.message_id)
 
+        statistics = []
+
         def show(extra=()):
             i18n = self.i18n
             current = service.chat(chat.key) or chat
             lines = (sender_label(self.main_window, service, current, message), preview_time_text(message.date, i18n),
-                     receipt_label(i18n, current, message),
+                     receipt_label(i18n, current, message), *statistics,
                      message_body(self, message, chat=current) if not message.text else "", *extra)
-            show_profile_text(self, i18n.t("message_data"), list(filter(None, lines)))
+            self._open_message_data(message, list(filter(None, lines)))
 
+        def counted(raw):
+            # TDLib's copy of the message has today's counts; the row's may be old.
+            statistics.extend(post_statistics_lines(self.i18n, raw, channel=chat.is_channel))
+            self._show_message_receipts(message, show, valid)
+
+        if message.message_id > 0 and not message.send_state:
+            future = service.message_action(message.key, message.message_id, "getMessage")
+            self._after_operation(future, counted, valid=valid,
+                                  fallback=lambda: self._show_message_receipts(message, show, valid))
+        else:
+            self._show_message_receipts(message, show, valid)
+
+    def _open_message_data(self, message, lines):
+        t = self.i18n.t
+        if not self._can_report_message(message):
+            show_profile_text(self, t("message_data"), lines)
+            return
+        previous = wx.Window.FindFocus()
+        commands = (("report", t("telegram_report_message"), lambda event: self._report_message(message, dialog)),)
+        with InfoDialog(self, t("message_data"), lines, commands) as dialog:
+            show_modal(dialog)
+        restore_focus(previous)
+
+    def _show_message_receipts(self, message, show, valid):
+        service = self._service
         properties = self._properties_for(message) or {}
         if message.is_outgoing and properties.get("can_get_read_date"):
             def read_date(result):

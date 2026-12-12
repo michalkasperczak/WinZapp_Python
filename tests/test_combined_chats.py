@@ -30,11 +30,11 @@ def conversation(provider, account, identifier, label, name="Łukasz"):
 
 def test_same_contact_is_separate_and_searchable_by_name_service_and_account():
     private = conversation("whatsapp", "private", "example@s.whatsapp.net", "Prywatne")
-    second = conversation("whatsapp", "second", "example@s.whatsapp.net", "Tyflopodcast")
+    second = conversation("whatsapp", "second", "example@s.whatsapp.net", "Example Account")
     telegram = conversation("telegram", "private", 42, "TG")
     chats = [second, private, telegram]
     assert len({chat.key for chat in matching_chats(chats, "lukasz")}) == 3
-    assert matching_chats(chats, "Tyflopodcast Łukasz") == [second]
+    assert matching_chats(chats, "Example Account Łukasz") == [second]
     assert matching_chats(chats, "Telegram Ł") == [telegram]
     assert prefix_target(chats, "l", 2) == 2
     assert prefix_target(chats, "Lu", 3) == 0
@@ -266,7 +266,7 @@ def test_whatsapp_pin_uses_the_native_action_and_configured_label_from_the_share
                              i18n=SimpleNamespace(t=str), settings={"keyboard_shortcuts": bag},
                              get_chat=lambda jid: chat, is_chat_archived=lambda jid: False,
                              is_chat_locked=lambda jid: False, is_chat_pinned=lambda jid: True,
-                             output=Mock(), _wa_connected=True)
+                             is_chat_muted=lambda jid: False, output=Mock(), _wa_connected=True)
     whatsapp.main_window = window
     whatsapp._chat_pin_action = lambda jid: ChatMenuMixin._chat_pin_action(whatsapp, jid)
     panel = SimpleNamespace(window=window, i18n=window.i18n, sources=CombinedChatSources(window),

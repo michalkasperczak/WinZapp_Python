@@ -18,9 +18,11 @@ class ReactionsDialog(wx.Dialog):
                           and the "_me_" self-reactor sentinel.
     reactions         : dict {sender_key: emoji} — see
                         ConversationPanel._reaction_map.
+    more_lines        : lines read after the reactions, as they are; Telegram
+                        says there how many reactors it does not list.
     """
 
-    def __init__(self, main_window, conversation_panel, reactions: dict):
+    def __init__(self, main_window, conversation_panel, reactions: dict, more_lines=()):
         i18n = main_window.i18n
         super().__init__(
             main_window,
@@ -29,12 +31,12 @@ class ReactionsDialog(wx.Dialog):
         )
         self._mw    = main_window
         self._panel = conversation_panel
-        self._build_ui(i18n, reactions)
+        self._build_ui(i18n, reactions, more_lines)
         self.SetMinSize((380, 320))
         self.Fit()
         self.CentreOnParent()
 
-    def _build_ui(self, i18n, reactions: dict):
+    def _build_ui(self, i18n, reactions: dict, more_lines=()):
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
 
@@ -51,6 +53,8 @@ class ReactionsDialog(wx.Dialog):
                 else self._panel._get_participant_name(sender_key)
             )
             text = i18n.t("reacted_with_emoji").format(name=name, emoji=emoji)
+            self._list.InsertItem(self._list.GetItemCount(), text)
+        for text in more_lines:
             self._list.InsertItem(self._list.GetItemCount(), text)
 
         # A pre-populated list must never leave focus/selection pointing at

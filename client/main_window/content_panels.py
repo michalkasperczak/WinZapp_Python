@@ -56,10 +56,11 @@ class SidePanelCommand:
         label, _, shortcut = self.menu_label(window).partition("\t")
         return f"{label} ({shortcut})" if shortcut else label
 
-    def add_accounts_item(self, window, menu, item_id):
+    def add_accounts_item(self, window, menu, item_id, separator=True):
         if not self.available(window):
             return None
-        menu.AppendSeparator()
+        if separator:
+            menu.AppendSeparator()
         return menu.Append(item_id, self.menu_label(window))
 
     def execute(self, window):

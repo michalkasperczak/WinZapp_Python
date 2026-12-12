@@ -99,6 +99,9 @@ class AwayMixin:
 
     def _on_away_timer(self, event):
         self._refresh_away_state()
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None:
+            telegram.sync_online()
 
     def _away_busy(self) -> bool:
         """A call, a recording or a playing audio: present without touching a key."""
@@ -108,6 +111,9 @@ class AwayMixin:
                      "locked_conversations_panel"):
             if getattr(getattr(self, attr, None), "_is_recording", False):
                 return True
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None and telegram.voice_recording_active():
+            return True
         playback = getattr(self, "_voice_playback_active", None)
         return bool(playback is not None and playback())
 
@@ -132,6 +138,12 @@ class AwayMixin:
         logging.info("[away] back")
         self._sync_online_presence()
         self._read_open_conversation_after_away()
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None:
+            try:
+                telegram.read_open_chat_after_away()
+            except Exception:
+                logging.exception("[away] could not read the open Telegram chat")
 
     def _read_open_conversation_after_away(self):
         """What landed in the open conversation while away is read now."""

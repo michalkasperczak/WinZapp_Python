@@ -1,5 +1,33 @@
 V3.0.1.0
 
+- Ctrl+Shift+B zablokuje nebo odblokuje osobu v Telegramu a Blokované osoby v hlavní navigaci uvádějí všechny zablokované. Jejich chaty jsou skryté a nic se nemaže. Boty, neznámé lidi a zprávy lze nahlásit moderátorům Telegramu.
+
+- Enter na zprávě Telegramu ji otevře jako ve WhatsAppu: odkazy, fotky, videa, dokumenty, polohy a kontakty. Otevře i ankety, ve kterých můžete hlasovat. Odkazy samotného Telegramu se otevírají ve WinZappu. WinZapp se zeptá, než otevře odkaz se skrytou adresou nebo soubor, který spouští program.
+
+- V chatu Telegramu Ctrl+Shift+A připojí více souborů najednou a Ctrl+V vloží soubory nebo obrázek, s jedním popiskem. Ctrl+. vloží emoji, Ctrl+Shift+F prohledá chat a odpověď na starou zprávu uvede, na co odpovídá.
+
+- Nové zprávy Telegramu se čtou a zobrazují v oznámeních Windows podle stejných nastavení jako ve WhatsAppu a počítají se v titulku okna i na ikoně v oznamovací oblasti. U příspěvku v kanálu, který není otevřený, zazní jen zvuk. WinZapp oznámí ztrátu a obnovení spojení s Telegramem a režim offline platí i pro Telegram.
+
+- V Telegramu lze vybrat více chatů nebo zpráv stejnými klávesami jako ve WhatsAppu, počínaje Ctrl+Mezerník. Hromadné akce v místní nabídce a jejich zkratky pak platí pro všechny.
+
+- Chat Telegramu s mnoha nepřečtenými zprávami se otevře tam, kde začínají. Alt+E upraví i popisek souboru odeslaného v Telegramu a úprava zachová formátování. Soubor odeslaný při odpovídání je odpovědí a hlasové zprávy Telegramu nemají omezenou délku.
+
+- Když je na obrazovce Telegram nebo společný seznam, zkratka, která tam nefunguje, to oznámí a příkazy jen pro WhatsApp vás vyzvou, abyste nejprve přešli do WhatsAppu. V Telegramu Ctrl+Alt+Shift+M po dotazu označí všechny jeho chaty jako přečtené.
+
+- V Telegramu Ctrl+N nebo tlačítko Nový chat také vytvoří skupinu, připojí vás ke skupině nebo kanálu přes odkaz a hledá veřejné skupiny. V místní nabídce chatu zůstává jen to, co se týká tohoto chatu.
+
+- V Telegramu otevře Členové skupiny a u kanálu, který spravujete, Správci a sledující seznam osob s hledáním. Můžete z něj osobě napsat, zobrazit profil, přidat kontakt nebo někoho odebrat.
+
+- Text příliš dlouhý pro jednu zprávu Telegramu se odešle po částech. Neodeslaná zpráva Telegramu začíná slovy „Odeslání selhalo“ a Ctrl+Shift+Y ji zkusí odeslat znovu.
+
+- Řádek zprávy v Telegramu jmenuje, kdo reagoval, a tlačítko Reakce pod seznamem ukáže všechny. Alt+Shift+E přečte poslední reakce a reakce na vaši zprávu se oznamuje jako ve WhatsAppu. Otevření chatu Telegramu ho označí jako přečtený i na ostatních zařízeních.
+
+- Alt+Shift+S ztlumí chat Telegramu na zvolenou dobu nebo jeho oznámení znovu zapne. Řádky ztlumených chatů to oznamují, ve společném seznamu u obou služeb.
+
+- Kanály Telegramu: Ctrl+Shift+D otevře Informace o kanálu. Pokud smíte kanál měnit, můžete upravit jeho název, popis a povolené reakce. Alt+Shift+D na příspěvku uvede také počet zobrazení, přeposlání a komentářů.
+
+- V nabídce Účty je vedle Telegramu i WhatsApp, takže se z nabídky vrátíte i k chatům WhatsAppu.
+
 - Rychlé chaty zobrazují přiřazení a ve společném seznamu umožňují vybrat službu. Telegram podporuje trvalé a dočasné záložky zpráv.
 
 - Volba Zobrazovat kanály v seznamu chatů v Nastavení > Rozhraní > Chaty zobrazí sledované kanály Telegramu v jeho běžném seznamu i ve společném seznamu. Enter otevře příspěvky kanálu, Alt+9 otevře seznam kanálů. V nových profilech je tato volba ve výchozím nastavení zapnutá. Ve stávajících profilech zůstává uložená volba.

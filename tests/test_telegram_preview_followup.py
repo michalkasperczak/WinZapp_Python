@@ -91,21 +91,21 @@ def test_enter_and_escape_on_the_suggestions_reach_them(monkeypatch, key, handle
 
 def test_picking_a_suggestion_says_that_it_is_a_mention():
     key = ChatKey("telegram", "test", -100)
-    composer = SimpleNamespace(GetRange=lambda start, end: "@pau"[start:end], Replace=Mock(), SetInsertionPoint=Mock(),
-                               GetValue=lambda: "@paulina_k ", SetFocus=Mock())
+    composer = SimpleNamespace(GetRange=lambda start, end: "@ala"[start:end], Replace=Mock(), SetInsertionPoint=Mock(),
+                               GetValue=lambda: "@ala_example ", SetFocus=Mock())
     panel = SimpleNamespace(
         _telegram_mentions=SimpleNamespace(GetSelection=lambda: 0),
-        _mention_choices=[SimpleNamespace(mention="@paulina_k", title="Paulina Kowalska", user_id=71)],
-        _mention_marker=((key, 4, 4, "@pau", "pau"), False), _current_chat=SimpleNamespace(key=key),
+        _mention_choices=[SimpleNamespace(mention="@ala_example", title="Ala Example", user_id=71)],
+        _mention_marker=((key, 4, 4, "@ala", "ala"), False), _current_chat=SimpleNamespace(key=key),
         composer=composer, _mention_drafts={}, i18n=SimpleNamespace(t=lambda name: name + ": {name}"),
         main_window=SimpleNamespace(output=Mock()), _dismiss_telegram_mentions=Mock(),
         _refresh_mention_buttons=Mock())
     panel._set_mention_draft = lambda *args: TelegramMentionsMixin._set_mention_draft(panel, *args)
     TelegramMentionsMixin._pick_telegram_mention(panel)
-    composer.Replace.assert_called_once_with(0, 4, "@paulina_k ")
-    assert panel._mention_drafts[key][1] == (Mention(0, 10, 71),)
+    composer.Replace.assert_called_once_with(0, 4, "@ala_example ")
+    assert panel._mention_drafts[key][1] == (Mention(0, 12, 71),)
     # The same name as the field and the "Remove mention" button.
-    panel.main_window.output.assert_called_once_with("telegram_mention_added: paulina_k", interrupt=False)
+    panel.main_window.output.assert_called_once_with("telegram_mention_added: ala_example", interrupt=False)
 
 
 class MentionPanel(TelegramMentionsMixin):
@@ -118,6 +118,7 @@ class MentionPanel(TelegramMentionsMixin):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.composer = wx.TextCtrl(parent, style=wx.TE_MULTILINE)
         self.composer.Bind(wx.EVT_TEXT, lambda event: self._update_telegram_mentions())
+        self._writing_field = lambda: self.composer
         self._init_telegram_mentions(parent, sizer)
         parent.SetSizer(sizer)
 

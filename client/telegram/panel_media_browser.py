@@ -37,28 +37,6 @@ def media_search_fields(filter_type, sender, cursor=0):
 
 
 class TelegramMediaBrowserMixin:
-    def _search_in_telegram_chat(self):
-        service, chat = self._service, self._current_chat
-        if service is None or chat is None:
-            return
-        entered = self._text_answer("search_in_conv", "forward_search_label")
-        if not entered or not entered.strip():
-            return
-        query = entered.strip()
-        valid = lambda: self._group_selection_is("current", chat.key)
-
-        def jump(message):
-            if self._selected_message() is None:
-                self._switch_history_window([message])
-            self._focus_messages()
-            origin = self._selected_message()
-            if origin is not None:
-                self._go_to_message_id(origin, message.message_id, lambda: None)
-
-        self._browse_history_pages(service, chat, self.i18n.t("search_in_conv"), valid,
-                                   lambda cursor: {"query": query, "from_message_id": cursor, "limit": 50, "offset": 0},
-                                   jump)
-
     def _browse_sender_media(self):
         self._browse_chat_media("current", by_sender=True)
 
@@ -85,6 +63,9 @@ class TelegramMediaBrowserMixin:
             category = picked[0]
 
             def open_result(message):
+                if self._can_view_media(message):
+                    self._view_media(message)
+                    return
                 latest_chat = service.chat(chat.key)
                 properties = self._properties_for(message)
                 links, file_open = message_content_choices(latest_chat, message, properties)

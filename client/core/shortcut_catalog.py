@@ -306,7 +306,6 @@ SHORTCUTS = (
     Shortcut('telegram_list.pin_message', 'telegram_list', 'pin_message', 'pin_message', 2, 80, 0),
     Shortcut('telegram_list.quote', 'telegram_list', 'quote', 'goto_quoted', 0, 314, 0),
     Shortcut('telegram_list.reply', 'telegram_list', 'reply', 'telegram_return_to_reply', 0, 316, 0),
-    Shortcut('telegram_list.open_content', 'telegram_list', 'open_content', 'telegram_open_content', 2, 13, 0),
     Shortcut('telegram_list.group_membership', 'telegram_list', 'group_membership', 'telegram_group_membership', 2, 79, 0),
     Shortcut('telegram_list.forum_topics', 'telegram_list', 'forum_topics', 'telegram_forum_topics', 3, 367, 0),
     Shortcut('telegram_list.previous_topic', 'telegram_list', 'previous_topic', 'telegram_previous_topic', 2, 366, 0),

@@ -1058,8 +1058,9 @@ class NotificationManager:
         self._last_toast = None
         self._last_toast_jid = None
 
-    def _clear_active_toasts(self):
-        """Remove any WinZapp toast currently displayed or pending.
+    def _clear_active_toasts(self, group=None):
+        """Remove any WinZapp toast currently displayed or pending (of
+        ``group``, when it is not this manager's own).
 
         Called from the worker thread only, right before showing a new toast,
         so exactly one notification of ours exists at any moment.  Every step is
@@ -1071,7 +1072,7 @@ class NotificationManager:
         if toaster is None:
             return
         try:
-            toaster.remove_toast_group(self.TOAST_GRP)
+            toaster.remove_toast_group(group or self.TOAST_GRP)
             return
         except Exception:
             pass
@@ -1232,6 +1233,10 @@ class NotificationManager:
             )
             if since_last is None or since_last < self._TOAST_LIKELY_GONE_SECONDS:
                 self._clear_active_toasts()
+            telegram = getattr(main_window, "telegram_toasts", None)
+            if telegram is not None and telegram.on_screen():
+                # It would hold this banner back until it times out.
+                self._clear_active_toasts(telegram.TOAST_GRP)
 
             toast          = Toast()
             toast.tag      = self.TOAST_TAG

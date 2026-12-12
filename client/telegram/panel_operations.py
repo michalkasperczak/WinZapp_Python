@@ -69,7 +69,7 @@ class TelegramOperationsMixin:
         return bool(self.messages_pane.IsShown() and message and message.key == chat_key
                     and message.message_id == message_id)
 
-    def _copy_to_clipboard(self, value):
+    def _copy_to_clipboard(self, value, done="telegram_copied"):
         if not value:
             return
         try:
@@ -77,16 +77,18 @@ class TelegramOperationsMixin:
         except pyperclip.PyperclipException:
             self._set_status("msg_copy_error")
         else:
-            self._set_status("telegram_copied")
+            self._set_status(done)
 
     def _select_destination(self, title, *, kind="messageText"):
+        """*kind*: what is to be sent there, a message's kind or several."""
         service = self._service
         if service is None:
             return None
+        kinds = (kind,) if isinstance(kind, str) else kind
         chats = (*service.chats(), *service.chats(archived=True))
         choices = []
         for chat in chats:
-            if not accepts(chat, kind):
+            if not all(accepts(chat, item) for item in kinds):
                 continue
             identity = service.chat_identity(chat.key)
             title_label = chat.title.strip() or self.i18n.t("telegram_unnamed_chat")
@@ -102,7 +104,7 @@ class TelegramOperationsMixin:
         if not picked or self._service is not service:
             return None
         current = service.chat(picked[0])
-        if current is None or not accepts(current, kind):
+        if current is None or not all(accepts(current, item) for item in kinds):
             self._set_status("telegram_no_destinations")
             return None
         return current.key

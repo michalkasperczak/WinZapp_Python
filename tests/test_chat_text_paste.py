@@ -64,6 +64,7 @@ def test_telegram_paste_callback_requires_an_exact_writable_destination():
     parent = ChatPreview(root, "Example bot", "", 0, 0, True, "chatTypePrivate", is_forum=True)
     topic = replace(parent, key=replace(root, topic_id=2))
     panel = SimpleNamespace(_current_chat=parent, composer=Mock())
+    panel._writing_field = lambda: panel.composer
     for chat, destination in ((parent, root), (topic, replace(root, topic_id=1)),
                               (topic, replace(root, account_id="another")), (replace(topic, can_send=False), root)):
         panel._current_chat = chat

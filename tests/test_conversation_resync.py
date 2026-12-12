@@ -429,7 +429,7 @@ class TestTheWiring:
     def test_shift_f5_is_the_menu_accelerator_on_build_and_relabel(self):
         src = main_window_source()
         assert src.count("{self.i18n.t('menu_resync_conversation')}\\tShift+F5") == 2
-        assert ("self.Bind(wx.EVT_MENU, self._on_menu_resync_conversation,\n"
+        assert ("self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_resync_conversation),\n"
                 "                  id=self._ID_RESYNC_CONVERSATION)") in src
 
     def test_the_sync_reports_the_fetched_ids_before_merging_local_rows(self):

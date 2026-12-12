@@ -25,6 +25,7 @@ class CombinedChat:
     cached: bool = False
     pin_rank: int | None = None
     marked_unread: bool = False
+    muted: bool = False
 
     @property
     def account_service(self):
@@ -41,6 +42,9 @@ class CombinedChat:
         labels = []
         if self.pin_rank is not None:
             labels.append(translate("pinned_suffix"))
+        # Right after "pinned", in the order of a WhatsApp chat's row.
+        if self.muted:
+            labels.append(translate("muted"))
         if self.unread:
             labels.append(translate("telegram_unread_count").format(count=self.unread))
         elif self.marked_unread:

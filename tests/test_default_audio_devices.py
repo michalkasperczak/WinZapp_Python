@@ -301,6 +301,20 @@ def test_a_playing_voice_message_defers_the_move_to_the_next_reading(monkeypatch
     assert window.followed == []
 
 
+def test_a_telegram_voice_message_defers_the_move_only_while_it_plays():
+    class Telegram:
+        playing = True
+
+        def audio_playing(self):
+            return self.playing
+    window = _PlaybackWindow(telegram_panel=Telegram())
+    assert window._on_default_output_changed() is False
+    window.telegram_panel.playing = False
+    assert window._voice_playback_active() is False
+    window.telegram_panel = None  # A build without Telegram.
+    assert window._voice_playback_active() is False
+
+
 def test_the_status_voice_preview_defers_the_move_too():
     class Sound:
         is_playing = True

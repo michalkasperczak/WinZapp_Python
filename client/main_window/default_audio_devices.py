@@ -50,7 +50,8 @@ class DefaultAudioDevicesMixin:
             self._default_output_watcher = None
 
     def _voice_playback_active(self) -> bool:
-        """Is a voice message, or the status voice preview, playing on BASS?
+        """Is a voice message (WhatsApp's or Telegram's), or the status voice
+        preview, playing on BASS?
 
         Reinitialising the output invalidates every stream: the playing one
         goes silent with its slider frozen and a restart begins at zero.
@@ -61,6 +62,9 @@ class DefaultAudioDevicesMixin:
             if (panel is not None and getattr(panel, "_is_audio_playing", False)
                     and getattr(panel, "_audio_stream", None) is not None):
                 return True
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None and telegram.audio_playing():
+            return True
         sound = getattr(getattr(self, "status_panel", None), "_recorded_audio_sound", None)
         return bool(sound is not None and getattr(sound, "is_playing", False))
 

@@ -14,6 +14,7 @@ import wx
 from core.audio_transcode import transcode_audio_to_wav
 from core.playback_controls import seek_stream, voice_sequence_enabled, voice_sequence_follows_focus
 from .list_rows import focus_row, focused_index
+from .panel_downloads import STALLED_SECONDS
 from .panel_audio_speed import SPEED_STEPS, configured_speed, open_speed_stream
 from .voice import encoder_path, play_audio
 
@@ -39,6 +40,11 @@ class TelegramPlaybackMixin:
         self._playback = None
         self._playback_lock = Lock()
 
+    def audio_playing(self) -> bool:
+        """A voice message or other audio is being heard (main_window/default_audio_devices.py)."""
+        playback = self._playback
+        return playback is not None and playback.started and not playback.paused.is_set()
+
     def _can_play_message(self, message):
         return bool(self._service and message and message.file_id
                     and message.kind in ("messageVoiceNote", "messageAudio")
@@ -57,13 +63,17 @@ class TelegramPlaybackMixin:
         identity = message.key, message.message_id
         if self._playback is not None and self._playback.message == identity:
             self.toggle_telegram_playback()
+            if self._playback is not None and self._playback.path is None:
+                # There is no sound yet to tell which it is now.
+                self.main_window.output(self.i18n.t(
+                    "telegram_audio_paused" if self._playback.paused.is_set() else "downloading"))
             return
         self._stop_playback()
         playback = Playback(identity, message.file_id, in_sequence=in_sequence)
         self._playback = playback
         self._set_status("telegram_audio_loading", announce=False)
-        playback.timer = wx.CallLater(45000, self._audio_finished, playback, False)
-        future = self._service.download_file(message.file_id, wait=True)
+        playback.timer = wx.CallLater(STALLED_SECONDS * 1000, self._audio_finished, playback, False)
+        future = self._fetch_file(message.file_id)
         future.add_done_callback(lambda f: wx.CallAfter(self._audio_ready, playback, f))
 
     def _audio_ready(self, playback, future):
@@ -81,6 +91,8 @@ class TelegramPlaybackMixin:
         local = file.get("local") or {}
         path = local.get("path")
         if not path or not local.get("is_downloading_completed"):
+            if playback.timer is not None:
+                playback.timer.Start()  # It gets on: wait from here again.
             return
         if not Path(path).is_file():
             self._audio_finished(playback, False)

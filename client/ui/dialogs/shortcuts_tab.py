@@ -155,26 +155,29 @@ def shortcuts_help_text(window, i18n):
             order.append(heading)
         if line not in groups[heading]:
             groups[heading].append(line)
-    lines = []
+    lines, on_screen = [], []
     for heading in order:
         lines.extend(['', heading, *groups[heading]])
     if TELEGRAM_COMMAND.available(window):
-        lines.extend(["", TELEGRAM_COMMAND.help_label(window), i18n.t(TELEGRAM_COMMAND.help_key)])
+        section = ["", TELEGRAM_COMMAND.help_label(window), i18n.t(TELEGRAM_COMMAND.help_key)]
         if telegram_active:
-            lines.extend(telegram.telegram_help_lines())
+            section.extend(telegram.telegram_help_lines())
+        (on_screen if telegram_active else lines).extend(section)
     if COMBINED_CHATS_COMMAND.available(window):
-        lines.extend(["", i18n.t(COMBINED_CHATS_COMMAND.help_key), i18n.t("combined_chats_account_views_help")])
+        section = ["", i18n.t(COMBINED_CHATS_COMMAND.help_key), i18n.t("combined_chats_account_views_help")]
         if shared:
             chat_actions = getattr(window.combined_chats_panel, "chat_action_help_lines", None)
             if chat_actions is not None:
-                lines.extend(chat_actions())
+                section.extend(chat_actions())
+        (on_screen if shared else lines).extend(section)
     if getattr(window, "navigation_panel", None) is not None:
         from main_window.content_panels import service_navigation_rows
 
         if rows := service_navigation_rows(window):
             heading = i18n.t("main_nav").replace("&", "")
             lines.extend(["", heading, *rows.values()])
-    return '\n'.join(lines).strip()
+    # The commands of what is on screen first.
+    return '\n'.join([*on_screen, *lines]).strip()
 
 
 class ShortcutsTabMixin:

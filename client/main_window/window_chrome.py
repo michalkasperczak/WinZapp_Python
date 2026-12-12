@@ -22,9 +22,11 @@ from core.utils import (
     search_normalization_mode,
 )
 from window_title import format_window_title
-from main_window.content_panels import COMBINED_CHATS_COMMAND, TELEGRAM_COMMAND
+from main_window.content_panels import COMBINED_CHATS_COMMAND, SERVICE_NAVIGATION_PANELS, TELEGRAM_COMMAND
 from main_window.backlog_flood import held_status
+from main_window.whatsapp_only import whatsapp_only
 from core.profile_recovery import profile_is_local
+from telegram.unread_badge import telegram_unread
 from core.unread_badge import counts_toward_badge
 
 
@@ -79,6 +81,7 @@ class WindowChromeMixin:
         self._ID_MARK_ALL_READ = wx.NewIdRef()
         self._ID_SETTINGS      = wx.NewIdRef()
         self._ID_TELEGRAM = wx.NewIdRef()
+        self._ID_WHATSAPP = wx.NewIdRef()
         self._ID_COMBINED_CHATS = wx.NewIdRef()
         self._ID_WA_SETTINGS   = wx.NewIdRef()
         self._ID_EXPORT_SETTINGS = wx.NewIdRef()
@@ -196,8 +199,13 @@ class WindowChromeMixin:
                     slot: acc["id"] for slot, acc in
                     account_ui.accelerator_slots(account_ui.switchable_accounts(self.registry.list()))
                 }
+                # WhatsApp next to Telegram, so the way back from the Telegram or
+                # shared view is in the menu too, not only on Ctrl+Alt and the
+                # number of this account (the account row above says the
+                # account's name, e.g. "Default", not "WhatsApp").
+                whatsapp_item = self._add_whatsapp_accounts_item(accounts_menu)
                 telegram_item = TELEGRAM_COMMAND.add_accounts_item(
-                    self, accounts_menu, self._ID_TELEGRAM)
+                    self, accounts_menu, self._ID_TELEGRAM, separator=whatsapp_item is None)
                 if telegram_item is not None:
                     self.Bind(wx.EVT_MENU, self._on_menu_telegram, id=self._ID_TELEGRAM)
                 combined_item = COMBINED_CHATS_COMMAND.add_accounts_item(
@@ -281,24 +289,48 @@ class WindowChromeMixin:
         self.Bind(wx.EVT_MENU, self.open_whatsapp_settings, id=self._ID_WA_SETTINGS)
         self.Bind(wx.EVT_MENU, self._on_export_settings, id=self._ID_EXPORT_SETTINGS)
         self.Bind(wx.EVT_MENU, self._on_import_settings, id=self._ID_IMPORT_SETTINGS)
-        self.Bind(wx.EVT_MENU, self._on_menu_disconnect, id=self._ID_DISCONNECT)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_disconnect), id=self._ID_DISCONNECT)
         self.Bind(wx.EVT_MENU, lambda e: self.quit_all_accounts(), id=self._ID_EXIT)
-        self.Bind(wx.EVT_MENU, self._on_menu_resync_all, id=self._ID_RESYNC_ALL)
-        self.Bind(wx.EVT_MENU, self._on_menu_resync_conversation,
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_resync_all), id=self._ID_RESYNC_ALL)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_resync_conversation),
                   id=self._ID_RESYNC_CONVERSATION)
-        self.Bind(wx.EVT_MENU, self._on_menu_sync_media, id=self._ID_SYNC_MEDIA)
-        self.Bind(wx.EVT_MENU, self.reconnect_now, id=self._ID_RECONNECT_NOW)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_menu_sync_media), id=self._ID_SYNC_MEDIA)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self.reconnect_now), id=self._ID_RECONNECT_NOW)
         self.Bind(wx.EVT_MENU, self._on_menu_toggle_offline, id=self._ID_OFFLINE_MENU)
         self.Bind(wx.EVT_MENU, self.on_f1,             id=self._ID_SHORTCUTS)
         self.Bind(wx.EVT_MENU, self._on_force_update,  id=self._ID_FORCE_UPDATE)
         self.Bind(wx.EVT_MENU, self._on_force_reinstall_zip, id=self._ID_FORCE_REINSTALL_ZIP)
-        self.Bind(wx.EVT_MENU, self._on_force_reinstall_wpp, id=self._ID_FORCE_REINSTALL_WPP)
+        self.Bind(wx.EVT_MENU, whatsapp_only(self, self._on_force_reinstall_wpp), id=self._ID_FORCE_REINSTALL_WPP)
         self.Bind(wx.EVT_MENU, lambda e: pending_install.install_pending(self),
                   id=self._ID_INSTALL_PENDING)
         self.Bind(wx.EVT_MENU, self._on_whats_new,     id=self._ID_WHATS_NEW)
         self.Bind(wx.EVT_MENU, self._on_whats_new_since, id=self._ID_WHATS_NEW_SINCE)
         self.Bind(wx.EVT_MENU, self._on_about,         id=self._ID_ABOUT)
         self.Bind(wx.EVT_MENU, self._on_open_help_guide, id=self._ID_HELP_GUIDE)
+
+    def _whatsapp_menu_label(self):
+        """"WhatsApp" with the chord of this account's slot, as Telegram's
+        item shows its own; no chord past the ninth account."""
+        from ui.shortcut_bindings import popup_item_label
+
+        slot = next((slot for slot, target in getattr(self, "_account_hotkey_slots", {}).items()
+                     if target == getattr(self, "account_id", None)), None)
+        return popup_item_label(self, "WhatsApp", f"main.account[{slot}]") if slot else "WhatsApp"
+
+    def _add_whatsapp_accounts_item(self, menu):
+        if not any(command.available(self) for command in SERVICE_NAVIGATION_PANELS):
+            return None
+        menu.AppendSeparator()
+        item = menu.Append(self._ID_WHATSAPP, self._whatsapp_menu_label())
+        self.Bind(wx.EVT_MENU, self._on_menu_whatsapp, id=self._ID_WHATSAPP)
+        return item
+
+    def _on_menu_whatsapp(self, _event):
+        """The menu's way back to this account's WhatsApp chats: what
+        Ctrl+Alt and its number do from Telegram or the shared list, and
+        what Alt+1 does from any other WhatsApp view."""
+        if not self._return_to_whatsapp(self.account_id):
+            self._show_whatsapp_chats()
 
     def _on_menu_telegram(self, _event):
         combined = getattr(self, "combined_chats_panel", None)
@@ -387,7 +419,10 @@ class WindowChromeMixin:
         messages list itself focused, so that continues to go through
         ConversationsPanel's own Ctrl+0..9 AcceleratorTable entry
         unchanged. Anything that isn't our exact combo, or a digit with no
-        bookmark set, is passed through untouched with event.Skip().
+        bookmark set, is passed through untouched with event.Skip(). While
+        Telegram is on screen, or All conversations with a Telegram row, the
+        digit is Telegram's bookmark; from a WhatsApp row of All conversations
+        WhatsApp's own view comes on screen before the jump.
         """
         try:
             from ui.shortcut_bindings import matches
@@ -411,11 +446,39 @@ class WindowChromeMixin:
             for digit in range(10):
                 if (panel is not None and digit in getattr(panel, '_msg_bookmarks', {})
                         and matches(self, event, f'messages.ID_BOOKMARK[{digit}]')):
-                    panel._on_bookmark_set_or_jump(digit)
+                    if combined is None or self._show_whatsapp_for_bookmark(panel, combined, digit):
+                        panel._on_bookmark_set_or_jump(digit)
                     return
         except Exception:
             logging.exception("[bookmarks] hotkey char handler failed")
         event.Skip()
+
+    def _show_whatsapp_for_bookmark(self, panel, combined, digit):
+        """All conversations is on screen with a WhatsApp row selected. The
+        bookmark is followed in WhatsApp's own view, which comes on screen
+        first as it does when a row is opened (CombinedChatSources.open), so
+        the jump lands on a message the user sees: the open conversation when
+        the bookmark is in it, otherwise the chat list the bookmark's chat
+        then opens from. The view changes only once the jump is sure to open
+        a chat, by the lookups of BookmarksMixin._on_bookmark_set_or_jump()
+        in its order: a chat that is gone leaves the user on this list while
+        the jump says so. False while a recording keeps the list in place."""
+        from core.conversation_view import MAIN
+
+        if not combined.can_show():
+            return False
+        jid, _ = panel._msg_bookmarks[digit]
+        current = jid == (panel.conversation or {}).get("remoteJid")
+        if not current and self.chats.get(jid) is None:
+            return True
+        combined.opened_row = None
+        if current:
+            panel.reveal_open_conversation()
+            # As Alt+M: a message no longer found leaves the user on the messages.
+            panel.messages_list.SetFocus()
+        else:
+            panel.show_chat_panel(MAIN, focus=False)
+        return True
 
     # ── Ctrl+Shift+0: reclaimed from the Windows IME hotkey ─────────────────
 
@@ -531,6 +594,9 @@ class WindowChromeMixin:
                 panel = self._bookmark_hotkey_panel()
                 if panel is not None:
                     panel._on_bookmark_remove(0)
+                return
+            # Telegram's other views and All conversations: as Ctrl+Shift+1 to 9 there.
+            self.output(self.i18n.t("telegram_command_unavailable_here"), interrupt=True)
         except Exception:
             logging.exception("[bookmarks] Ctrl+Shift+0 hotkey handler failed")
 
@@ -1041,6 +1107,9 @@ class WindowChromeMixin:
         telegram_item = mb.FindItemById(self._ID_TELEGRAM)
         if telegram_item is not None:
             telegram_item.SetItemLabel(TELEGRAM_COMMAND.menu_label(self))
+        whatsapp_item = mb.FindItemById(self._ID_WHATSAPP)
+        if whatsapp_item is not None:
+            whatsapp_item.SetItemLabel(self._whatsapp_menu_label())
         file_menu.FindItemById(self._ID_DISCONNECT).SetItemLabel(
             f"{self.i18n.t('menu_disconnect')}\tCtrl+Alt+Shift+D"
         )
@@ -1271,7 +1340,16 @@ class WindowChromeMixin:
         user's explicit choice and only together with Yes;
         user_interface.confirm_mark_all_read (Settings > Interface) turns it
         back on.
+
+        On Telegram's screen it is Telegram's chats instead, and it always
+        asks; the shared list does not say which messenger is meant.
         """
+        if TELEGRAM_COMMAND.active(self):
+            self.telegram_panel.mark_all_chats_read()
+            return
+        if COMBINED_CHATS_COMMAND.active(self):
+            self.output(self.i18n.t("mark_all_read_shared_list"), interrupt=True)
+            return
         unread_jids = [
             jid for jid, chat in list(self.chats.items())
             if int(chat.get("unreadCount") or 0) > 0
@@ -1367,7 +1445,7 @@ class WindowChromeMixin:
           "WinZapp — Midzi (2) | modo offline"
           "WinZapp — Midzi (3) | baixando mídias"
         """
-        unread_chats = 0
+        unread_chats = len(telegram_unread(self))
         if not getattr(self, "_initial_sync_running", False):
             deleted = self._deleted_chats
             # Archived and muted conversations are left out by default (each
@@ -1377,7 +1455,7 @@ class WindowChromeMixin:
             # the user sees in the window title, which used to make the
             # title claim unread conversations that were not visible
             # anywhere in the main conversations list.
-            unread_chats = sum(
+            unread_chats += sum(
                 1 for jid, chat in list(self.chats.items())
                 if jid not in deleted
                 and counts_toward_badge(
@@ -1470,6 +1548,9 @@ class WindowChromeMixin:
                 # can uncheck, and showing it checked would make the next click
                 # a no-op from their point of view.
                 self._sync_offline_menu_item.Check(bool(self._user_offline))
+            telegram = getattr(self, "telegram_panel", None)
+            if telegram is not None:
+                telegram.apply_offline_mode()
         if wx.IsMainThread():
             _ui()
         else:

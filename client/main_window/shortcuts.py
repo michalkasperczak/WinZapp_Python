@@ -13,6 +13,15 @@ from main_window.content_panels import (
 )
 
 
+def _speak_row_presence(window, sources, key):
+    """Alt+T in the shared list is about its selected row."""
+    if sources.telegram_chat(key) is not None:
+        sources.telegram._speak_telegram_presence(view="shared_chats")
+        return
+    chat = sources.whatsapp_chat(key)
+    window.output(window._presence_announcement_for_chat(chat) if chat else window.i18n.t("presence_unavailable"))
+
+
 def _route_telegram_navigation(window, shortcut_id):
     if COMBINED_CHATS_COMMAND.active(window):
         if shortcut_id in ACCOUNT_NAVIGATION_SHORTCUTS:
@@ -26,15 +35,8 @@ def _route_telegram_navigation(window, shortcut_id):
         if shortcut_id in ("main.ID_ALT_2", "main.ID_ALT_3", "navigation.messages"):
             combined.open(row, navigation=shortcut_id)
             return True
-        if row.key.account_id != window.account_id:
-            window.output(window.i18n.t("combined_chats_remote_menu"))
-            return True
-        if row.key.provider == "whatsapp":
-            return False
         if shortcut_id == "main.ID_ALT_T":
-            panel = combined.sources.telegram
-            if panel is not None:
-                panel._speak_telegram_presence(view="shared_chats")
+            _speak_row_presence(window, combined.sources, row.key)
             return True
         return False
     telegram = getattr(window, "telegram_panel", None)

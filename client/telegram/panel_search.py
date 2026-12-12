@@ -6,6 +6,7 @@ from time import monotonic
 
 import wx
 
+from core.chat_list_placeholder import empty_chat_list_key
 from core.chat_row_text import BEFORE, unread_position
 from core.utils import normalize_for_search
 from ui.conversation_panel.composer import ComposerMixin
@@ -25,6 +26,11 @@ def filter_chats(chats, query, mode, identity_for):
         if all(word in text for word in words):
             found.append(chat)
     return found
+
+
+def empty_list_key(query, filter_name):
+    """What the only row says when a search or a filter leaves no chat, as in WhatsApp."""
+    return empty_chat_list_key(query, filter_name, None) or ("chat_list_empty_list" if filter_name != "all" else "")
 
 
 def match_chat_prefix(titles, current, previous, letter):
@@ -92,13 +98,14 @@ class TelegramSearchMixin:
 
     def _clear_search_after_open(self, chat):
         options = self.main_window.settings.get("user_interface", {})
-        if not chat.archived and not options.get("keep_search_after_open", False):
+        in_archive = chat.archived and self._open_list == "archive"
+        if not in_archive and not options.get("keep_search_after_open", False):
             self._clear_chat_search()
 
     def _typed_text_target(self, focus):
         if (focus is self.messages_list and self._current_chat is not None
-                and self.composer.IsEnabled() and not self._voice_pending()):
-            return self.composer
+                and (field := self._writing_field()).IsEnabled() and not self._voice_pending()):
+            return field
         return None
 
     def _start_typing(self, focus, event, modifiers):

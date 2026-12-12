@@ -1,5 +1,33 @@
 V3.0.1.0
 
+- Ctrl+Shift+B bloqueia ou desbloqueia uma pessoa no Telegram, e Pessoas bloqueadas, na navegação principal, lista todas as que você bloqueou. As conversas delas ficam ocultas e nada é apagado. Bots, desconhecidos e mensagens podem ser denunciados aos moderadores do Telegram.
+
+- Enter em uma mensagem do Telegram a abre como no WhatsApp: links, fotos, vídeos, documentos, localizações e contatos. Também abre as enquetes, nas quais você pode votar. Os links do próprio Telegram abrem no WinZapp. O WinZapp pergunta antes de abrir um link com endereço oculto ou um arquivo que executa um programa.
+
+- Em uma conversa do Telegram, Ctrl+Shift+A anexa vários arquivos de uma vez e Ctrl+V cola arquivos ou uma imagem, com uma só legenda. Ctrl+. insere um emoji, Ctrl+Shift+F pesquisa na conversa, e uma resposta a uma mensagem antiga diz a que responde.
+
+- As novas mensagens do Telegram são lidas e aparecem nas notificações do Windows conforme as mesmas configurações do WhatsApp, e contam no título da janela e no ícone da bandeja. Uma publicação em um canal que não está aberto só toca o som. O WinZapp avisa quando a conexão com o Telegram cai ou volta, e o modo offline também vale para o Telegram.
+
+- No Telegram é possível selecionar várias conversas ou mensagens com as mesmas teclas do WhatsApp, começando por Ctrl+Espaço. As ações em massa do menu de contexto e seus atalhos passam a valer para todas.
+
+- Uma conversa do Telegram com muitas mensagens não lidas abre onde elas começam. Alt+E também edita a legenda de um arquivo enviado no Telegram, e a edição mantém a formatação. Um arquivo enviado ao responder é uma resposta, e as mensagens de voz do Telegram não têm limite de duração.
+
+- Com o Telegram ou Todas as conversas na tela, um atalho que não pode ser usado ali avisa isso, e os comandos só do WhatsApp pedem para mudar antes para o WhatsApp. No Telegram, Ctrl+Alt+Shift+M marca todas as conversas dele como lidas, depois de perguntar.
+
+- No Telegram, Ctrl+N ou o botão Nova conversa também permite criar um grupo, entrar em um grupo ou canal por link e buscar grupos públicos. O menu de contexto de uma conversa traz só o que diz respeito a ela.
+
+- No Telegram, Membros do grupo e, em um canal que você administra, Administradores e seguidores abrem uma lista de pessoas com pesquisa. Nela você pode escrever para uma pessoa, ver o perfil, adicionar um contato ou remover alguém.
+
+- Um texto longo demais para uma mensagem do Telegram é enviado em várias partes. Uma mensagem do Telegram que não foi enviada começa com "Falha ao enviar", e Ctrl+Shift+Y tenta enviá-la de novo.
+
+- A linha de uma mensagem do Telegram diz quem reagiu, e o botão Reações abaixo da lista mostra todos. Alt+Shift+E lê as reações recentes, e uma reação à sua mensagem é anunciada como no WhatsApp. Abrir uma conversa do Telegram a marca como lida também nos seus outros dispositivos.
+
+- Alt+Shift+S silencia uma conversa do Telegram pelo tempo escolhido ou reativa as notificações dela. As linhas das conversas silenciadas indicam isso; em Todas as conversas, nos dois serviços.
+
+- Canais do Telegram: Ctrl+Shift+D abre Dados do canal. Se você pode alterar o canal, edita o nome, a descrição e as reações permitidas. Alt+Shift+D em uma publicação inclui visualizações, encaminhamentos e comentários nos dados da mensagem.
+
+- O menu Contas tem WhatsApp ao lado de Telegram, então você também pode voltar às conversas do WhatsApp pelo menu.
+
 - Os chats de acesso rápido mostram as atribuições atuais e oferecem a escolha do serviço na lista compartilhada. O Telegram oferece marcadores de mensagens permanentes e temporários.
 
 - Mostrar canais na lista de conversas, em Configurações > Interface > Conversas, inclui os canais seguidos do Telegram na lista comum e em Todas as conversas. Enter abre as publicações do canal. Alt+9 abre a lista de canais. A opção vem ativada nos novos perfis. Os perfis existentes mantêm a opção salva.

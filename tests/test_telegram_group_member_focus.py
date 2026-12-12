@@ -3,10 +3,7 @@ from unittest.mock import Mock
 
 import wx
 
-from telegram import panel_group_members
-from telegram.models import ChatKey, ChatPreview
 from telegram.panel_dialogs import Choice, TelegramChoiceDialog
-from telegram.profiles import Profile
 from ui.accessible import AccessibleMessagesListControl
 
 
@@ -48,20 +45,3 @@ def test_result_first_picker_names_the_list_and_focuses_it_after_showing():
     dialog.IsShownOnScreen = lambda: True
     TelegramChoiceDialog._focus_visible_results(dialog)
     dialog._focus_initial_control.assert_called_once_with(True)
-
-
-def test_group_members_request_result_first_for_both_menu_entry_points(monkeypatch):
-    group = ChatPreview(ChatKey("telegram", "local", -20), "Group", "", 0, 0, True, "chatTypeBasicGroup")
-    member = {"member_id": {"@type": "messageSenderUser", "user_id": 10}}
-    service = SimpleNamespace(group_reference=lambda key: ("basic_group", 20),
-                              request=Mock(return_value={"members": [member]}),
-                              member_identity=lambda sender: Profile("Member name", 10))
-    chooser = Mock(return_value=[])
-    monkeypatch.setattr(panel_group_members, "choose", chooser)
-    panel = SimpleNamespace(_selected_chat=lambda: group, _current_chat=group, _service=service,
-                            _group_selection_is=lambda view, key: key == group.key, i18n=SimpleNamespace(t=str),
-                            _after_operation=lambda result, success, **kwargs: success(result))
-    for view in ("chats", "current"):
-        panel_group_members.TelegramGroupMembersMixin._on_group_members(panel, view)
-        assert chooser.call_args.kwargs == {"results_first": True}
-        assert [choice.label for choice in chooser.call_args.args[3]] == ["Member name"]

@@ -286,7 +286,7 @@ class ChatMenuMixin:
         menu = wx.Menu(i18n.t("mute_chat_menu_title"))
         for key, secs in self.MUTE_PRESETS:
             item = menu.Append(wx.ID_ANY, i18n.t(key))
-            mute_sub.Bind(
+            menu.Bind(
                 wx.EVT_MENU,
                 lambda e, j=jid, s=secs: self._on_menu_mute(j, s),
                 item,

@@ -136,8 +136,8 @@ def test_open_history_refreshes_when_an_event_participant_name_arrives(view):
     panel.chat_search = SimpleNamespace(GetValue=lambda: "")
     panel._filtered_chat_types = lambda chats: chats
     panel._chat_label = lambda chat: chat_label(panel, chat)
-    panel._chat_rows = []
-    panel.chats_list = Mock(GetFirstSelected=lambda: -1, GetFocusedItem=lambda: -1, GetItemCount=lambda: 0)
+    panel._prune_selected_chats = panel._show_chat_rows = lambda _, **__: None
+    panel._shown_view, panel._active_chat_filter = None, lambda: "all"
     panel.messages_pane = SimpleNamespace(IsShown=lambda: True)
     panel._membership_name_revision = service.membership_name_revision
     panel._messages = [message_from_td(raw, service.account_id)]

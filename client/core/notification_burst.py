@@ -26,6 +26,8 @@ SETTINGS_KEY = "notification_burst_limit"
 BURST_WINDOW_SECONDS = 1.0
 
 _ATTR = "_notification_burst_limiter"
+#: Telegram's own, so that a busy Telegram group never uses up WhatsApp's.
+TELEGRAM_LIMITER = "_telegram_notification_burst_limiter"
 
 
 class NotificationBurstLimiter:
@@ -70,14 +72,14 @@ def burst_limit(settings) -> int:
     return max(BURST_LIMIT_MIN, min(BURST_LIMIT_MAX, value))
 
 
-def notification_allowed(window) -> bool:
+def notification_allowed(window, attr: str = _ATTR) -> bool:
     """Whether *window* (a MainWindow or a test stub) may notify right now."""
     limit = burst_limit(getattr(window, "settings", None))
-    limiter = getattr(window, _ATTR, None)
+    limiter = getattr(window, attr, None)
     if not isinstance(limiter, NotificationBurstLimiter):
         limiter = NotificationBurstLimiter(limit)
         try:
-            setattr(window, _ATTR, limiter)
+            setattr(window, attr, limiter)
         except Exception:
             return True
     elif limiter.limit != limit:

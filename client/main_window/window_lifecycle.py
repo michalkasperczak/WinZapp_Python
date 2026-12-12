@@ -141,6 +141,8 @@ class WindowLifecycleMixin:
 
         if active:
             refresh_missing_presence(self)
+            from telegram.toasts import clear_open_chat_toast
+            clear_open_chat_toast(self)
 
     def _on_presence_timer(self, event):
         """Recheck the window, including while hidden, to retry failed writes."""
@@ -148,6 +150,9 @@ class WindowLifecycleMixin:
 
     def _sync_online_presence(self):
         """Read wx state only on the UI thread; one worker orders the writes."""
+        telegram = getattr(self, "telegram_panel", None)
+        if telegram is not None:
+            telegram.sync_online()
         if not hasattr(self, "_presence_timer"):
             return  # A connection callback can precede init_UI().
         if not hasattr(self, "_online_presence_sender"):

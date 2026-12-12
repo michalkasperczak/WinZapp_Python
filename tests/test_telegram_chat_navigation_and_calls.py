@@ -1,4 +1,5 @@
 from dataclasses import replace
+from functools import partial
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -74,6 +75,7 @@ def test_quick_chat_uses_selected_telegram_row_and_leaves_existing_whatsapp_slot
     window.save_settings.assert_called_once_with()
     window.output.assert_called_once_with("1: Forum, Topic", interrupt=True)
     panel._service.chat.return_value = selected
+    panel._open_chat_by_key = partial(TelegramQuickChatsMixin._open_chat_by_key, panel)
     TelegramQuickChatsMixin._open_telegram_quick_chat(panel, 1)
     panel._service.chat.assert_called_once_with(selected.key)
     panel._open_chat_preview.assert_called_once_with(selected)
@@ -109,7 +111,9 @@ def test_new_chat_uses_saved_contacts_and_creates_only_selected_private_chat(mon
     picker = Mock(return_value=[20])
     monkeypatch.setattr(panel_groups, "choose", picker)
     panel = SimpleNamespace(_service=service, _can_open_group_dialog=lambda: True, _voice_pending=lambda: False,
-                            _after_operation=lambda result, success, *, valid: success(result) if valid() else None,
+                            _after_operation=lambda result, success, *, valid, fallback=None: (
+                                success(result) if valid() else None),
+                            _on_create_group=Mock(), _on_join_group=Mock(), _on_search_public_groups=Mock(),
                             i18n=SimpleNamespace(t=str), _open_chat_preview=Mock())
     panel_groups.TelegramGroupsMixin._on_new_telegram_chat(panel)
     assert [item.args[0] for item in request.call_args_list] == [

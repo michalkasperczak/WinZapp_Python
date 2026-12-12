@@ -1,5 +1,33 @@
 V3.0.1.0
 
+- Ctrl+Shift+B blokuje lub odblokowuje osobę w Telegramie, a Zablokowane osoby w nawigacji głównej to lista wszystkich zablokowanych. Ich czaty są ukryte, nic nie jest usuwane. Boty, nieznajomych i wiadomości można zgłosić moderatorom Telegrama.
+
+- Enter na wiadomości Telegrama otwiera ją tak jak w WhatsAppie: linki, zdjęcia, filmy, dokumenty, lokalizacje i kontakty. Otwiera też ankiety, w których można głosować. Linki samego Telegrama otwierają się w WinZappie. WinZapp pyta, zanim otworzy link z ukrytym adresem albo plik uruchamiający program.
+
+- W czacie Telegrama Ctrl+Shift+A dołącza kilka plików naraz, a Ctrl+V wkleja pliki lub obraz, z jednym podpisem. Ctrl+. wstawia emoji, Ctrl+Shift+F przeszukuje czat, a odpowiedź na starą wiadomość podaje, czego dotyczy.
+
+- Nowe wiadomości Telegrama są odczytywane i pokazywane w powiadomieniach Windows według tych samych ustawień co w WhatsAppie i liczą się w tytule okna oraz na ikonie w zasobniku. Przy wpisie w kanale, który nie jest otwarty, słychać tylko dźwięk. WinZapp mówi o utracie i powrocie połączenia z Telegramem, a tryb offline obejmuje też Telegram.
+
+- W Telegramie można zaznaczyć kilka czatów lub wiadomości tymi samymi klawiszami co w WhatsAppie, zaczynając od Ctrl+Spacja. Akcje grupowe z menu kontekstowego i ich skróty działają wtedy na wszystkich.
+
+- Czat Telegrama z wieloma nieprzeczytanymi wiadomościami otwiera się tam, gdzie się zaczynają. Alt+E edytuje też podpis wysłanego w Telegramie pliku, a edycja zachowuje formatowanie. Plik wysłany podczas odpowiadania jest odpowiedzią, a głosówki w Telegramie nie mają limitu długości.
+
+- Gdy na ekranie jest Telegram albo Wszystkie rozmowy, skrót, którego nie da się tam użyć, o tym mówi, a polecenia samego WhatsAppa proszą, by najpierw przejść do WhatsAppa. W Telegramie Ctrl+Alt+Shift+M po pytaniu oznacza wszystkie jego czaty jako przeczytane.
+
+- W Telegramie Ctrl+N albo przycisk Nowy czat pozwala też utworzyć grupę, dołączyć do grupy lub kanału przez link i szukać grup publicznych. W menu kontekstowym czatu jest tylko to, co dotyczy tego czatu.
+
+- W Telegramie Lista członków grupy, a w kanale, który prowadzisz, Administratorzy i obserwujący, otwierają listę osób z wyszukiwaniem. Możesz z niej napisać do osoby, obejrzeć profil, dodać kontakt albo kogoś usunąć.
+
+- Tekst za długi na jedną wiadomość Telegrama jest wysyłany w kilku częściach. Wiadomość Telegrama, której nie udało się wysłać, zaczyna się od „Nie wysłano”, a Ctrl+Shift+Y próbuje wysłać ją ponownie.
+
+- Wiersz wiadomości Telegrama podaje, kto zareagował, a przycisk Reakcje pod listą pokazuje wszystkich. Alt+Shift+E czyta ostatnie reakcje, a o reakcji na twoją wiadomość WinZapp mówi tak jak w WhatsAppie. Otwarcie czatu Telegrama oznacza go jako przeczytany także na innych urządzeniach.
+
+- Alt+Shift+S wycisza czat Telegrama na wybrany czas albo przywraca jego powiadomienia. Wiersze wyciszonych czatów o tym mówią, a we Wszystkich rozmowach dotyczy to obu komunikatorów.
+
+- Kanały Telegrama: Ctrl+Shift+D otwiera Informacje o kanale. Jeśli możesz zmieniać kanał, edytujesz jego nazwę, opis i dozwolone reakcje. Alt+Shift+D na wpisie podaje też liczbę wyświetleń, przekazań i komentarzy.
+
+- W menu Konta obok Telegrama jest WhatsApp, więc z menu możesz też wrócić do czatów WhatsAppa.
+
 - Szybkie czaty pokazują aktualne przypisania i pozwalają wybrać komunikator na wspólnej liście. Telegram obsługuje stałe i tymczasowe zakładki wiadomości.
 
 - W Ustawienia > Interfejs > Czaty opcja „Pokaż kanały na liście czatów” dodaje obserwowane kanały Telegrama do jego zwykłej listy oraz do Wszystkich rozmów. Enter otwiera wpisy kanału. Alt+9 otwiera listę samych kanałów. W nowych profilach ta opcja jest domyślnie włączona. Istniejące profile zachowują zapisany wybór.

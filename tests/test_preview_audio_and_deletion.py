@@ -149,7 +149,8 @@ def test_whatsapp_combined_delete_acts_on_the_selected_chat_and_appears_in_help(
     sources = SimpleNamespace(whatsapp=whatsapp, editable_whatsapp_chat=Mock(return_value=chat),
                               can_paste_text=lambda _: False)
     i18n = SimpleNamespace(t=lambda key: {"shortcut_key_delete": "Delete"}.get(key, key))
-    window = SimpleNamespace(i18n=i18n, settings={})
+    window = SimpleNamespace(i18n=i18n, settings={}, is_chat_muted=lambda jid: False,
+                             is_chat_locked=lambda jid: False)
     combined = SimpleNamespace(window=window, list=Mock(HasFocus=lambda: True),
                                sources=sources, selected=lambda: row, i18n=i18n)
     combined.chat_action_help_lines = lambda: CombinedChatsPanel.chat_action_help_lines(combined)
@@ -158,6 +159,7 @@ def test_whatsapp_combined_delete_acts_on_the_selected_chat_and_appears_in_help(
 
     CombinedChatsPanel.show_help(combined)
     assert "delete_chat (Delete)" in help_box.call_args.args[0]
+    assert "mute_chat (Alt+Shift+S)" in help_box.call_args.args[0]
     assert run_combined_list_shortcut(combined, delete_key())
     whatsapp._on_menu_delete_chat.assert_called_once_with(chat["remoteJid"], parent=combined)
     sources.editable_whatsapp_chat.return_value = None
@@ -168,7 +170,8 @@ def test_whatsapp_combined_delete_acts_on_the_selected_chat_and_appears_in_help(
     (0, wx.ID_OK, False), (1, wx.ID_OK, True), (0, wx.ID_CANCEL, None),
 ])
 def test_telegram_deletes_only_after_confirming_the_scope(monkeypatch, index, modal_result, expected):
-    message = SimpleNamespace(key=ChatKey("telegram", "test", 10), message_id=17)
+    message = SimpleNamespace(key=ChatKey("telegram", "test", 10), message_id=17, is_outgoing=True,
+                              send_state="")
     properties = {"can_be_deleted_only_for_self": True, "can_be_deleted_for_all_users": True}
     panel = SimpleNamespace(_selected_message=lambda: message, _properties_for=lambda _: properties,
                             _current_chat=SimpleNamespace(kind="chatTypePrivate"), i18n=SimpleNamespace(t=str),

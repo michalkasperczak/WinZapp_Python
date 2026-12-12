@@ -150,7 +150,7 @@ class CallsMixin:
         ``_recording_system_audio`` on any conversation panel, cleared on every
         stop/cancel/error exit. Checked across the same three panels the rest of
         the window walks (live, archived, locked), plus the status panel's
-        voice post.
+        voice post and a Telegram voice message.
         """
         for attr in ("conversations_panel", "archived_conversations_panel",
                      "locked_conversations_panel", "status_panel"):
@@ -161,7 +161,8 @@ class CallsMixin:
                     or getattr(panel, "_recording_starting", False)
                     or getattr(panel, "_recording_system_audio", False)):
                 return True
-        return False
+        telegram = getattr(self, "telegram_panel", None)
+        return telegram is not None and telegram.voice_recording_active()
 
     def _background_work_paused(self) -> bool:
         """Is a voice call or an audio capture up, for the purpose of standing

@@ -9,6 +9,7 @@ from ui.message_viewer import show_message_text
 
 from .panel_message_actions import copy_allowed, message_identity
 from .panel_translation import telegram_translation_allowed, translation_target
+from .rich_text import rich_text
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,11 +25,23 @@ def telegram_transcription_available(message, properties):
 
 
 class TelegramMessageViewMixin:
-    def _show_telegram_text(self):
-        message = self._selected_message()
-        if message and message.text:
-            show_message_text(self.main_window, message.text,
+    def _show_telegram_text(self, message=None):
+        message = self._selected_message() if message is None else message
+        text = message and (message.text or message.kind == "messageAnimatedEmoji" and message.content_detail)
+        if not text:
+            return
+
+        def show(full=None):
+            show_message_text(self.main_window, full and rich_text(full)[0] or text,
                               allow_copy=copy_allowed(self._current_chat, message, self._properties_for(message)))
+
+        if message.kind == "messageRichMessage" and message.content_detail and self._service is not None:
+            key = message_identity(message)
+            # Only while the user waits for it: it must not open over something else.
+            self._after_operation(self._service.message_action(*key, "getFullRichMessage"), show, fallback=show,
+                                  valid=lambda: self._selection_is("messages", *key) and self.messages_list.HasFocus())
+        else:
+            show()
 
     def _show_telegram_transcript(self, message):
         show_message_text(self.main_window, message.transcript, title=self.i18n.t("transcription_view"),

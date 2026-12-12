@@ -32,4 +32,8 @@ def test_a_call_a_recording_or_a_playing_audio_is_busy():
     panel = SimpleNamespace(_is_recording=True)
     assert AwayMixin._away_busy(owner(conversations_panel=panel)) is True
     assert AwayMixin._away_busy(owner(_voice_playback_active=lambda: True)) is True
+    telegram = SimpleNamespace(voice_recording_active=lambda: True)
+    assert AwayMixin._away_busy(owner(telegram_panel=telegram)) is True
+    telegram.voice_recording_active = lambda: False
+    assert AwayMixin._away_busy(owner(telegram_panel=telegram)) is False
     assert AwayMixin._away_busy(owner()) is False

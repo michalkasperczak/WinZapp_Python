@@ -95,7 +95,7 @@ class TelegramForumMixin:
             elif key is _NEW_TOPIC:
                 self._create_topic(parent, valid, lambda topic: open_topic(topic, after_open or self._focus_composer))
             elif (topic := service.chat(key)) is not None:
-                open_topic(topic, after_open or self._focus_latest_message)
+                open_topic(topic, after_open or self._focus_opened_topic)
 
         def open_list(order, cursor, used):
             if latest is not None and service.chat(latest) is None:
@@ -124,6 +124,36 @@ class TelegramForumMixin:
 
         request = service.chat_action(parent, "getForumTopic", forum_topic_id=key.topic_id)
         self._after_operation(request, found, valid=valid, fallback=fallback)
+
+    def _load_opened_topic(self, key):
+        """Load the topic just opened, asking first how much of it is unread:
+        TDLib tells nothing when that number changes."""
+        generation = self._history_generation
+        self._history_loading = True
+
+        def load(topic=None):
+            self._history_loading = False
+            if topic is not None:
+                self._current_chat = replace(self._current_chat, unread_count=topic.unread_count,
+                                             last_read_inbox_id=topic.last_read_inbox_id,
+                                             last_preview=topic.last_preview)
+                self._unread_after = topic.last_read_inbox_id if topic.unread_count else None
+                self._unread_hint = topic.unread_count
+            self._load_history()
+
+        self._load_one_topic(key, lambda: self._history_is_current(key, generation), load, load)
+
+    def _focus_opened_topic(self):
+        """Where its unread messages begin, else its newest one."""
+        if not self._require_open_chat():
+            return
+        if not self._history_ready or self._history_loading:
+            self._pending_message_jump = self._focus_opened_topic
+            self.messages_list.SetFocus()
+        elif self._unread_row is not None:
+            self._focus_message_row(self._unread_row)
+        else:
+            self._focus_latest_message()
 
     def _jump_to_forum_topic(self, chat, after_open, *, composing=False, target_valid=None, show_chat=None):
         service = self._service
@@ -255,7 +285,7 @@ class TelegramForumMixin:
         if target is not None:
             if (topic := service.chat(target)) is not None:
                 self.main_window.output(self.i18n.t("telegram_topic_opened").format(name=topic.topic_name), interrupt=True)
-                self._open_chat_preview(topic, after_open=self._focus_latest_message)
+                self._open_chat_preview(topic, after_open=self._focus_opened_topic)
             return
         pending = generation, parent, cursor
         if pending == self._topic_step_pending:

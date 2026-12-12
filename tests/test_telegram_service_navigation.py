@@ -46,7 +46,7 @@ def test_native_navigation_and_help_show_only_telegram_destinations(monkeypatch)
 
     show_side_panel(window, "telegram_panel")
     assert nav._nav_keys == ["telegram:chats", "telegram:archive", "telegram:calls", "telegram:channels",
-                             "telegram:saved_messages"]
+                             "telegram:saved_messages", "telegram:blocked_people"]
     archive = window.i18n.t("archived_chats") + " (Ctrl+J)"
     assert nav.nav_list.rows[1] == archive
     assert archive in shortcuts_help_text(window, window.i18n).splitlines()
@@ -116,51 +116,38 @@ def test_alt1_stays_in_telegram_even_for_a_chat_opened_from_the_shared_list():
     window._show_whatsapp_chats.assert_not_called()
 
 
-@pytest.mark.parametrize(("update_kind", "notification_kind", "sound_id", "silent", "plays"), [
-    ("updateNotificationGroup", "notificationTypeNewMessage", "-1", False, True),
-    ("updateNotificationGroup", "notificationTypeNewPushMessage", "252", False, True),
-    ("updateNotificationGroup", "notificationTypeNewMessage", "0", False, False),
-    ("updateNotificationGroup", "notificationTypeNewMessage", "-1", True, False),
-    ("updateNotificationGroup", "notificationTypeNewCall", "-1", False, False),
-    ("updateActiveNotifications", "notificationTypeNewMessage", "-1", False, False),
+@pytest.mark.parametrize(("update_kind", "notification_kind", "sound_id", "silent", "expected"), [
+    ("updateNotificationGroup", "notificationTypeNewMessage", "-1", False, [False, False]),
+    ("updateNotificationGroup", "notificationTypeNewMessage", "0", False, [True, True]),
+    ("updateNotificationGroup", "notificationTypeNewMessage", "-1", True, [True, True]),
+    ("updateNotificationGroup", "notificationTypeNewPushMessage", "252", False, []),
+    ("updateNotificationGroup", "notificationTypeNewCall", "-1", False, []),
+    ("updateActiveNotifications", "notificationTypeNewMessage", "-1", False, []),
 ])
-def test_tdlib_message_notification_plays_one_sound_even_when_telegram_is_hidden(
-        monkeypatch, update_kind, notification_kind, sound_id, silent, plays):
+def test_tdlib_notifies_of_each_message_and_whether_it_is_silent(
+        update_kind, notification_kind, sound_id, silent, expected):
     service, transport, events = make_service()
+
+    def notification(message_id):
+        return {"id": message_id + 100, "is_silent": silent, "type": {"@type": notification_kind, "show_preview": False,
+                                              "message": {"id": message_id, "chat_id": 5}}}
+    update = {"@type": update_kind, "chat_id": 5, "notification_sound_id": sound_id,
+              "added_notifications": [notification(1), notification(2)]}
+    service.process(update)
+    assert events == []  # Not signed in yet.
     service.process({"@type": "updateAuthorizationState", "authorization_state": {
         "@type": "authorizationStateReady"}})
     option = next(request for request in transport.sent if request.get("name") == "notification_group_count_max")
     assert option["value"]["value"] > 0
     events.clear()
-
-    notification = {"is_silent": silent, "type": {"@type": notification_kind}}
-    service.process({"@type": update_kind, "chat_id": 5, "notification_sound_id": sound_id,
-                     "added_notifications": [notification, notification]})
-
-    monkeypatch.setattr("telegram.message_sound.is_quiet_hours_active", lambda: False)
-    sound = Mock()
-    window = SimpleNamespace(settings={}, IsShown=lambda: True, IsIconized=lambda: False, IsActive=lambda: False,
-                             telegram_message_background_sound=sound)
-    panel = SimpleNamespace(IsBeingDeleted=lambda: False, IsShownOnScreen=lambda: False,
-                            _connection_generation=1, main_window=window)
-    assert events == ([TelegramEvent("message_notification", {"chat_id": 5, "topic_id": None})] if plays else [])
-    for event in events:
-        TelegramPanel._on_event_ui(panel, 1, event)
-    assert sound.play.call_count == int(plays)
-
-
-def test_a_message_notification_names_the_forum_topic_of_the_latest_message():
-    service, _transport, events = make_service()
-    service.process({"@type": "updateAuthorizationState", "authorization_state": {
-        "@type": "authorizationStateReady"}})
+    service.process(update)
+    assert events == [TelegramEvent("message_notification", {
+        "message": {"id": message_id, "chat_id": 5}, "silent": quiet, "show_preview": False,
+        "notification_id": message_id + 100})
+        for message_id, quiet in enumerate(expected, start=1)]
     events.clear()
-
-    def notification(topic):
-        message = {"topic_id": {"@type": "messageTopicForum", "forum_topic_id": topic}}
-        return {"is_silent": False, "type": {"@type": "notificationTypeNewMessage", "message": message}}
-    service.process({"@type": "updateNotificationGroup", "chat_id": 5, "notification_sound_id": "-1",
-                     "added_notifications": [notification(3), notification(4)]})
-    assert events == [TelegramEvent("message_notification", {"chat_id": 5, "topic_id": 4})]
+    service.process({"@type": "updateNotificationGroup", "chat_id": 5, "removed_notification_ids": [101, 102]})
+    assert events == [TelegramEvent("notifications_removed", frozenset((101, 102)))]
 
 
 def test_startup_reconnects_only_when_there_is_a_saved_telegram_session(tmp_path, monkeypatch):

@@ -14,6 +14,7 @@ from telegram.panel_contacts import TelegramContactActionsMixin
 from telegram.panel_operations import TelegramOperationsMixin
 from telegram.panel_profiles import TelegramProfilesMixin
 from telegram.profiles import Profile
+from telegram.service import TelegramEvent
 from ui.telegram_calls_pane import TelegramCallsPane
 from ui.telegram_panel import TelegramPanel, _AccessibleRows
 
@@ -59,11 +60,12 @@ class Panel(TelegramCallHistoryMixin, TelegramCommandsMixin, TelegramProfilesMix
         self.calls_pane = CallsPane()
         self.auth_pane = SimpleNamespace(IsShown=lambda: False)
         self._init_call_history()
-        self.requests = []
+        self.requests, self.blocked = [], set()
         self.profile = Profile("Anna", 20, "Anna", "", "", "example")
         self._service = SimpleNamespace(account_id="local", authorization_state="authorizationStateReady",
                                         request=self._request, chat_identity=lambda key: self.profile,
-                                        is_regular_user=lambda user: True, own_user_id=5, chat=Mock())
+                                        is_regular_user=lambda user: True, own_user_id=5, chat=Mock(),
+                                        is_blocked=lambda chat_id: chat_id in self.blocked)
         self._adding_contact = set()
         self.i18n = SimpleNamespace(t=str)
         self.main_window = SimpleNamespace(i18n=self.i18n, settings={}, output=Mock(), on_f1=Mock())
@@ -124,6 +126,24 @@ def test_calls_reopen_with_cached_rows_and_keep_published_labels(monkeypatch):
     panel.requests[-1][1].set_result({"messages": [item(200, duration=15), item(199)], "next_offset": "next"})
     assert [row.message.message_id for row in panel.calls_pane.rows] == [200, 199]
     assert not panel.calls_pane.can_continue
+
+
+def test_the_calls_with_somebody_blocked_are_left_out_until_they_are_unblocked(monkeypatch):
+    monkeypatch.setattr(wx, "CallAfter", lambda action: action())
+    panel = Panel()
+    panel._open_telegram_call_history()
+    panel.requests[0][1].set_result({"messages": [item(200, duration=15)]})
+    chat_id = panel._selected_call().key.chat_id
+    panel.main_window.telegram_toasts = Mock()
+    panel.account_id, panel._connection_generation = "local", 1
+    panel._schedule_unread_badge = panel._schedule_chat_refresh = Mock()
+    changed = lambda: TelegramPanel._on_event_ui(panel, 1, TelegramEvent("block_changed", chat_id))  # noqa: E731
+    panel.blocked.add(chat_id)
+    changed()
+    assert [row.label for row in panel.calls_pane.rows] == ["calls_empty"] and panel._selected_call() is None
+    panel.blocked.clear()
+    changed()
+    assert panel._selected_call().message_id == 200
 
 
 def test_presets_use_separate_tdlib_searches_and_preserve_rows_on_failure(monkeypatch):

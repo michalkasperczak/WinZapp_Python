@@ -7,12 +7,26 @@ import re
 
 import wx
 
-from .panel_dialogs import Choice, choose
+from .modal_windows import any_open, show_modal
+from .models import ChatKey
+from .panel_dialogs import Choice, choose, restore_focus
 
 
 def is_group_invite(link):
     return bool(re.fullmatch(r"https://(?:t\.me|telegram\.me)/(?:\+|joinchat/)[A-Za-z0-9_-]+/?", link,
                              flags=re.IGNORECASE))
+
+
+def public_chat_name(link):
+    """The name in @name or in a public t.me link, also one to a single post."""
+    match = re.fullmatch(r"(?:@|https://(?:t\.me|telegram\.me)/(?:s/)?(?!joinchat/))"
+                         r"([A-Za-z][A-Za-z0-9_]{2,31})(?:[/?#].*)?", link, flags=re.IGNORECASE)
+    return match[1] if match else ""
+
+
+def full_link(link):
+    """*link* with https:// when it is a t.me link typed without it."""
+    return re.sub(r"^(?:https?://)?(?:www\.)?(?=(?:t|telegram)\.me/)", "https://", link, flags=re.IGNORECASE)
 
 
 def contact_choices(service, response):
@@ -46,10 +60,12 @@ def membership_words(chat):
 
 
 class TelegramGroupsMixin:
-    def _text_answer(self, caption, prompt, default=""):
-        with wx.TextEntryDialog(self, self.i18n.t(prompt).replace("&", ""),
+    def _text_answer(self, caption, prompt, default="", *, parent=None, limit=0):
+        with wx.TextEntryDialog(parent or self, self.i18n.t(prompt).replace("&", ""),
                                 self.i18n.t(caption).replace("&", ""), default) as dialog:
-            return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
+            if limit:
+                dialog.SetMaxLength(limit)
+            return dialog.GetValue() if show_modal(dialog) == wx.ID_OK else None
 
     def _pick_group_contacts(self, caption, after_pick, *, multiple, valid):
         service = self._service
@@ -70,6 +86,12 @@ class TelegramGroupsMixin:
     def _can_open_group_dialog(self):
         return bool(self._service and self.IsShownOnScreen() and not self.auth_pane.IsShown())
 
+    def _on_new_chat_button(self, event):
+        if self._voice_pending():
+            self.main_window.output(self.i18n.t(self._voice_busy_status()))
+        else:
+            self._run_action("chats", "new_chat")
+
     def _on_new_telegram_chat(self):
         service = self._service
 
@@ -83,11 +105,19 @@ class TelegramGroupsMixin:
             choices = [choice for choice in contact_choices(service, response) if choice.value != service.own_user_id]
             choices.append(Choice(None, self.i18n.t("telegram_search_public")))
             title = self.i18n.t("new_conversation").replace("&", "")
-            picked = choose(self, title, title, choices)
+            commands = ((self._on_create_group, self.i18n.t("create_group")),
+                        (self._on_join_group, self.i18n.t("telegram_join_by_link")),
+                        (self._on_search_public_groups, self.i18n.t("telegram_search_groups")))
+            picked = choose(self, title, title, choices, commands=commands)
             if not picked or not valid():
                 return
-            user_id = picked[0]
-            if user_id is None:
+            chosen, = picked
+            if callable(chosen):
+                # Where Escape in its prompt leads, however this window was opened.
+                restore_focus(self.chats_list)
+                chosen()
+                return
+            if chosen is None:
                 query = self._text_answer("telegram_search_public", "telegram_public_search_query")
                 self._search_telegram_directory(query, groups_only=False)
                 return
@@ -99,10 +129,16 @@ class TelegramGroupsMixin:
                 else:
                     self._open_chat_preview(chat)
 
-            future = service.request({"@type": "createPrivateChat", "user_id": user_id, "force": False})
+            future = service.request({"@type": "createPrivateChat", "user_id": chosen, "force": False})
             self._after_operation(future, open_chat, valid=valid)
 
-        self._after_operation(service.request({"@type": "getContacts"}), select, valid=valid)
+        def contacts_failed():
+            self._set_status("contact_retrieval_failed")
+            select({})
+
+        # A second press while Telegram answers must not stack a second window.
+        self._after_operation(service.request({"@type": "getContacts"}), select,
+                              valid=lambda: valid() and not any_open(), fallback=contacts_failed)
 
     def _on_create_group(self):
         title = self._text_answer("create_group", "group_name_label")
@@ -196,10 +232,14 @@ class TelegramGroupsMixin:
             self._chat_update(chat.key, service.chat_action(chat.key, "leaveChat"), left)
 
     def _on_join_group(self):
-        value = self._text_answer("group_join_title", "telegram_group_invite_prompt")
+        value = self._text_answer("telegram_join_by_link", "telegram_group_invite_prompt")
         if value is None or not self._can_open_group_dialog():
             return
-        self._preview_group_invite(value.strip())
+        link = full_link(value.strip())
+        if name := public_chat_name(link):
+            self._find_public_chat(name)
+        else:
+            self._preview_group_invite(link)
 
     def _preview_group_invite(self, link):
         if not is_group_invite(link):
@@ -211,6 +251,10 @@ class TelegramGroupsMixin:
         future = service.request({"@type": "checkChatInviteLink", "invite_link": link})
 
         def preview(info):
+            chat = service.chat(ChatKey("telegram", self.account_id, info["chat_id"])) if info.get("chat_id") else None
+            if chat is not None and chat.member_chat:
+                self._open_chat_preview(chat)
+                return
             kind = (info.get("type") or {}).get("@type")
             words = {"inviteLinkChatTypeBasicGroup": GROUP_WORDS, "inviteLinkChatTypeSupergroup": GROUP_WORDS,
                      "inviteLinkChatTypeChannel": CHANNEL_WORDS}.get(kind)

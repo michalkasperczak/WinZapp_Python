@@ -79,7 +79,7 @@ def test_a_search_button_writes_the_bot_and_the_query_in_the_field():
     assert message.via_bot_id == 5
     panel = SimpleNamespace(_service=SimpleNamespace(user_identity={5: bot}.get), _inline_bot_ids={},
                             _paste_open_chat_text=Mock(return_value=True), i18n=SimpleNamespace(t=lambda k: k + " {bot}"),
-                            main_window=SimpleNamespace(output=Mock()))
+                            main_window=SimpleNamespace(output=Mock()), _refuse_while_files_wait=lambda: False)
     TelegramInlineBotsMixin._start_inline_query(panel, message, ".s ")
     panel._paste_open_chat_text.assert_called_once_with(KEY, "@ExampleBot .s ", overwrite=True)
     assert panel._inline_bot_ids == {"examplebot": 5}
@@ -87,7 +87,7 @@ def test_a_search_button_writes_the_bot_and_the_query_in_the_field():
 
 
 @pytest.mark.parametrize("text,query", [
-    ("@ExampleBot imagine dragons", ("ExampleBot", "imagine dragons")),
+    ("@ExampleBot example song", ("ExampleBot", "example song")),
     ("@gif ", ("gif", "")),
     ("@ExampleBot", None),
     ("hello @ExampleBot x", None),
@@ -98,15 +98,15 @@ def test_inline_query_is_a_bot_name_and_a_space_at_the_start(text, query):
 
 def test_results_are_read_by_what_they_are():
     assert inline_result_label({"@type": "inlineQueryResultAudio", "audio": {
-        "title": "Believer", "performer": "Imagine Dragons"}}) == "Believer, Imagine Dragons"
+        "title": "Example Song", "performer": "Example Artist"}}) == "Example Song, Example Artist"
     assert inline_result_label({"@type": "inlineQueryResultArticle", "title": "Album",
                                 "description": "12 tracks"}) == "Album, 12 tracks"
     assert inline_result_label({"@type": "inlineQueryResultContact", "contact": {
         "first_name": "Ann", "last_name": "Lee", "phone_number": "123"}}) == "Ann Lee, 123"
     assert inline_result_label({"@type": "inlineQueryResultPhoto", "photo": {}}) == ""
-    assert inline_result_label({"@type": "inlineQueryResultArticle", "title": "Prime",
-                                "description": "Artist: Lustmord\nAlbum: The Others\n"}) == (
-        "Prime, Artist: Lustmord, Album: The Others")
+    assert inline_result_label({"@type": "inlineQueryResultArticle", "title": "Example Song",
+                                "description": "Artist: Example Artist\nAlbum: Example Album\n"}) == (
+        "Example Song, Artist: Example Artist, Album: Example Album")
 
 
 def test_the_chosen_result_is_sent_in_the_topic_and_as_a_reply():
@@ -172,12 +172,13 @@ def test_bot_results_appear_below_the_field_and_enter_sends_one(inline_panel):
         "searchPublicChat": {"type": {"@type": "chatTypePrivate", "user_id": 5}},
         "getUser": {"type": {"@type": "userTypeBot", "is_inline": True}}}[payload["@type"]])
     service.chat_action.return_value = done({"inline_query_id": "77", "results": [
-        {"@type": "inlineQueryResultAudio", "id": "a1", "audio": {"title": "Believer", "performer": "Imagine Dragons"}},
+        {"@type": "inlineQueryResultAudio", "id": "a1",
+         "audio": {"title": "Example Song", "performer": "Example Artist"}},
         {"@type": "inlineQueryResultPhoto", "id": "p1", "photo": {}}]})
-    panel.search("@ExampleBot imagine")
-    service.chat_action.assert_called_once_with(KEY, "getInlineQueryResults", bot_user_id=5, query="imagine",
+    panel.search("@ExampleBot example")
+    service.chat_action.assert_called_once_with(KEY, "getInlineQueryResults", bot_user_id=5, query="example",
                                                 offset="")
-    assert panel._inline_bot_list.GetStrings() == ["Believer, Imagine Dragons", "Photo 2"]
+    assert panel._inline_bot_list.GetStrings() == ["Example Song, Example Artist", "Photo 2"]
     assert panel._inline_bot_list.IsShown()
     panel.main_window.output.assert_called_once_with("telegram_inline_results_available 2", interrupt=False)
     assert panel._show_inline_results()
@@ -222,8 +223,8 @@ def test_results_for_an_older_text_are_dropped(inline_panel):
     panel._inline_bot_ids["examplebot"] = 5
     pending = Future()
     service.chat_action.return_value = pending
-    panel.search("@ExampleBot imagine")
-    panel.composer.ChangeValue("@ExampleBot imagine dragons")
+    panel.search("@ExampleBot example")
+    panel.composer.ChangeValue("@ExampleBot example song")
     pending.set_result({"inline_query_id": "1", "results": [{"@type": "inlineQueryResultArticle", "id": "a",
                                                             "title": "Old"}]})
     assert not panel._inline_bot_list.IsShown()
@@ -234,7 +235,7 @@ def test_a_failed_or_empty_search_is_announced_but_not_the_buttons_own_text(inli
     panel, service = inline_panel
     panel._inline_bot_ids["examplebot"] = 5
     service.chat_action.return_value = failure(502)
-    panel.search("@ExampleBot imagine")
+    panel.search("@ExampleBot example")
     panel.main_window.output.assert_called_once_with("telegram_inline_bot_failed", interrupt=False)
     panel.main_window.output.reset_mock()
     service.chat_action.return_value = done({"inline_query_id": "1", "results": []})
@@ -255,11 +256,11 @@ def test_results_of_a_new_bot_button_are_announced_again(inline_panel):
     panel._inline_bot_ids["examplebot"] = 5
     service.chat_action.return_value = done({"inline_query_id": "1", "results": [
         {"@type": "inlineQueryResultArticle", "id": "a", "title": "One"}]})
-    panel.search("@ExampleBot lustmord")
-    panel.search("@ExampleBot lustmord prime")
+    panel.search("@ExampleBot example artist")
+    panel.search("@ExampleBot example artist song")
     assert panel.main_window.output.call_count == 1
-    panel._inline_bot_preset = "@ExampleBot .alb lustmord"
-    panel.search("@ExampleBot .alb lustmord")
+    panel._inline_bot_preset = "@ExampleBot .alb example artist"
+    panel.search("@ExampleBot .alb example artist")
     assert panel.main_window.output.call_count == 2
     assert panel._inline_bot_list.GetAccessible().GetName(0) == (wx.ACC_OK, "telegram_inline_results_label")
 
@@ -335,7 +336,7 @@ def test_closing_the_chat_closes_the_results():
     panel._dismiss_inline_bot.assert_called_once_with()
 
 
-@pytest.mark.parametrize("text,typing", [("@ExampleBot imagine", False), ("hello", True)])
+@pytest.mark.parametrize("text,typing", [("@ExampleBot example", False), ("hello", True)])
 def test_a_bot_search_is_not_sent_as_typing(inline_panel, text, typing):
     panel, _ = inline_panel
     panel._inline_bot_ids["examplebot"] = 5
@@ -352,7 +353,7 @@ def test_a_bot_search_is_not_sent_as_typing(inline_panel, text, typing):
 @pytest.mark.parametrize("overwrite", [True, False])
 def test_a_search_button_replaces_the_field_and_a_paste_adds_to_it(overwrite):
     composer = Mock(IsShownOnScreen=lambda: True, IsEnabled=lambda: True, IsEditable=lambda: True)
-    panel = SimpleNamespace(_current_chat=bot_chat(), composer=composer)
+    panel = SimpleNamespace(_current_chat=bot_chat(), _writing_field=lambda: composer)
     assert TelegramChatsMixin._paste_open_chat_text(panel, KEY, "@ExampleBot .s ", overwrite=overwrite)
     composer.SetFocus.assert_called_once_with()
     if overwrite:

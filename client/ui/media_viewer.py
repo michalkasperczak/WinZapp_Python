@@ -111,6 +111,7 @@ class MediaViewerDialog(wx.Dialog):
       local_path: already available local file (optional)
       loader: callable returning bytes or a local path (optional)
       extension / filename / caption / text / label
+      save_refused: why the file may not be saved, spoken instead (optional)
       from_me / status_id (status context metadata)
 
     Optional callbacks make the same dialog status-aware without coupling it
@@ -447,7 +448,7 @@ class MediaViewerDialog(wx.Dialog):
         self._text_ctrl.Hide()
         self._transport_panel.Hide()
         self._bitmap_panel.Show()
-        self._save_btn.Show()
+        self._save_btn.Show(not item.get("save_refused"))
 
         path = item.get("local_path") or self._loaded_paths.get(self.index)
         if path and os.path.isfile(path):
@@ -780,6 +781,10 @@ class MediaViewerDialog(wx.Dialog):
     # ── Save / close ─────────────────────────────────────────────────────
 
     def _on_save(self, event):
+        refused = self._current_item().get("save_refused")
+        if refused:
+            self.main_window.output(refused, interrupt=True)
+            return
         path = self._current_path or self._loaded_paths.get(self.index, "")
         if not path or not os.path.isfile(path):
             return

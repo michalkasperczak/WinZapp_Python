@@ -59,11 +59,13 @@ class CombinedChatIndex:
         # Keep the original entry layout readable by older account windows.
         pins = [(row.key.provider, row.key.chat_id, row.pin_rank) for row in rows if row.pin_rank is not None]
         marked = [(row.key.provider, row.key.chat_id) for row in rows if row.marked_unread]
-        snapshot = (entries, pins, marked)
+        muted = [(row.key.provider, row.key.chat_id) for row in rows if row.muted]
+        snapshot = (entries, pins, marked, muted)
         if self._published == snapshot:
             return
         path = self._path(self.account_id, "combined-chats.dpapi")
-        self._write(path, {"account_id": self.account_id, "entries": entries, "pins": pins, "marked": marked})
+        self._write(path, {"account_id": self.account_id, "entries": entries, "pins": pins, "marked": marked,
+                           "muted": muted})
         self._published = snapshot
 
     def invalidate(self):
@@ -106,6 +108,7 @@ class CombinedChatIndex:
                     marked.add(ChatKey(provider, account_id, chat_id))
                 except (TypeError, ValueError):
                     continue
+        muted = self._read_muted(account_id, data.get("muted"))
         for entry in entries:
             try:
                 provider, chat_id, title, timestamp, unread = entry
@@ -113,7 +116,8 @@ class CombinedChatIndex:
                 if not title.strip() or type(timestamp) is not int or type(unread) is not int:
                     continue
                 yield CombinedChat(key, title, labels[provider], timestamp, unread,
-                                   cached=True, pin_rank=pins.get(key), marked_unread=key in marked)
+                                   cached=True, pin_rank=pins.get(key), marked_unread=key in marked,
+                                   muted=key in muted)
             except (TypeError, ValueError, AttributeError):
                 continue
 
@@ -129,6 +133,18 @@ class CombinedChatIndex:
                 except (TypeError, ValueError):
                     continue
         return ranks
+
+    @staticmethod
+    def _read_muted(account_id, entries):
+        muted = set()
+        if isinstance(entries, list):
+            for entry in entries:
+                try:
+                    provider, chat_id = entry
+                    muted.add(ChatKey(provider, account_id, chat_id))
+                except (TypeError, ValueError):
+                    continue
+        return muted
 
     def request_open(self, key, *, menu=False):
         self._write(self._path(key.account_id, "combined-open.dpapi"), {

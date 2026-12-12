@@ -1,5 +1,33 @@
 V3.0.1.0
 
+- Ctrl+Shift+B blocks or unblocks a person in Telegram, and Blocked people in the main navigation lists everybody you have blocked. Their chats are hidden and nothing is deleted. Bots, strangers and messages can be reported to Telegram's moderators.
+
+- Enter on a Telegram message opens it as in WhatsApp: links, photos, videos, documents, locations and contacts. It also opens polls, in which you can vote. Telegram's own links open in WinZapp. WinZapp asks before it opens a link with a hidden address or a file that runs a program.
+
+- In a Telegram chat, Ctrl+Shift+A attaches several files at once and Ctrl+V pastes files or a picture, with one caption. Ctrl+. inserts an emoji, Ctrl+Shift+F searches the chat, and a reply to an old message says what it answers.
+
+- New Telegram messages are spoken and shown in Windows notifications under the same settings as WhatsApp's, and count in the window title and on the tray icon. A post in a channel that is not open only plays the sound. WinZapp says when the Telegram connection is lost or restored, and offline mode covers Telegram too.
+
+- Several Telegram chats or messages can be selected with the same keys as in WhatsApp, starting with Ctrl+Space. The bulk actions in the context menu and their shortcuts then work on all of them.
+
+- A Telegram chat with many unread messages opens where they begin. Alt+E also edits the caption of a file you sent in Telegram, and an edit keeps the formatting. A file sent while replying is a reply, and Telegram voice messages have no length limit.
+
+- While Telegram or All conversations is on screen, a shortcut that cannot be used there says so, and commands for WhatsApp only ask you to switch to WhatsApp first. In Telegram, Ctrl+Alt+Shift+M marks all its chats as read, after a question.
+
+- In Telegram, Ctrl+N or the New chat button also creates a group, joins a group or channel by link, and searches public groups. The context menu of a chat keeps only what concerns that chat.
+
+- In Telegram, Group members and, in a channel you run, Admins and followers open a list of people that you can search. From it you can write to a person, view the profile, add a contact or remove somebody.
+
+- A text too long for one Telegram message is sent in several parts. A Telegram message that was not sent starts with "Failed to send", and Ctrl+Shift+Y tries to send it again.
+
+- Telegram message rows name the people who reacted, and the Reactions button below the list shows all of them. Alt+Shift+E reads recent reactions, and a reaction to your message is announced as in WhatsApp. Opening a Telegram chat marks it as read on your other devices too.
+
+- Alt+Shift+S mutes a Telegram chat for the time you choose, or turns its notifications back on. The rows of muted chats say so, in All conversations for both services.
+
+- Telegram channels: Ctrl+Shift+D opens Channel info. Where you may change the channel, you can edit its name, description and allowed reactions. Alt+Shift+D on a post adds its views, forwards and comments to the message information.
+
+- The Accounts menu has WhatsApp next to Telegram, so you can go back to your WhatsApp chats from the menu too.
+
 - Quick chats show current assignments and offer a choice of service in the combined list. Telegram supports permanent and temporary message bookmarks.
 
 - Show channels in the chat list, under Settings > Interface > Chats, includes followed Telegram channels in its regular chat list and in All conversations. Enter opens the channel posts. Alt+9 opens the Channels list. This option is on by default for new profiles. Existing profiles keep their saved choice.

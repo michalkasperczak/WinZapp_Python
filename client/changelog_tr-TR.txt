@@ -1,5 +1,33 @@
 V3.0.1.0
 
+- Ctrl+Shift+B Telegram'da bir kişiyi engeller veya engelini kaldırır, ana gezinmedeki Engellenen kişiler engellediğiniz herkesi listeler. Sohbetleri gizlenir, hiçbir şey silinmez. Botlar, yabancılar ve mesajlar Telegram moderatörlerine bildirilebilir.
+
+- Bir Telegram mesajında Enter onu WhatsApp'taki gibi açar: bağlantılar, fotoğraflar, videolar, belgeler, konumlar ve kişiler. Oy verebileceğiniz anketleri de açar. Telegram'ın kendi bağlantıları WinZapp'ta açılır. WinZapp, adresi gizlenmiş bir bağlantıyı veya program çalıştıran bir dosyayı açmadan önce sorar.
+
+- Bir Telegram sohbetinde Ctrl+Shift+A aynı anda birden çok dosya ekler, Ctrl+V dosyaları veya bir resmi tek açıklamayla yapıştırır. Ctrl+. emoji ekler, Ctrl+Shift+F sohbette arar, eski bir mesaja verilen yanıt neyi yanıtladığını söyler.
+
+- Yeni Telegram mesajları WhatsApp ile aynı ayarlara göre okunur ve Windows bildirimlerinde gösterilir; pencere başlığında ve bildirim alanı simgesinde de sayılır. Açık olmayan bir kanaldaki gönderide yalnızca ses duyulur. WinZapp, Telegram bağlantısı koptuğunda ve geri geldiğinde haber verir, çevrimdışı mod Telegram'ı da kapsar.
+
+- Telegram'da birden çok sohbet veya mesaj, Ctrl+Boşluk ile başlayarak WhatsApp'taki tuşlarla seçilebilir. Bağlam menüsündeki toplu işlemler ve kısayolları o zaman hepsine uygulanır.
+
+- Çok sayıda okunmamış mesajı olan Telegram sohbeti, bunların başladığı yerde açılır. Alt+E, Telegram'da gönderdiğiniz dosyanın açıklamasını da düzenler ve düzenleme biçimlendirmeyi korur. Yanıtlarken gönderilen dosya yanıt olur, Telegram sesli mesajlarında süre sınırı yoktur.
+
+- Ekranda Telegram veya Tüm sohbetler varken orada kullanılamayan bir kısayol bunu söyler, yalnızca WhatsApp'a ait komutlar ise önce WhatsApp'a geçmenizi ister. Telegram'da Ctrl+Alt+Shift+M, sorduktan sonra tüm sohbetlerini okundu olarak işaretler.
+
+- Telegram'da Ctrl+N veya Yeni sohbet düğmesiyle grup oluşturabilir, bir gruba veya kanala bağlantıyla katılabilir ve herkese açık grupları arayabilirsiniz. Sohbetin bağlam menüsünde yalnızca o sohbetle ilgili komutlar bulunur.
+
+- Telegram'da Grup üyeleri ve yönettiğiniz bir kanalda Yöneticiler ve takipçiler, arama yapılabilen bir kişi listesi açar. Buradan birine yazabilir, profilini görebilir, kişi ekleyebilir veya birini çıkarabilirsiniz.
+
+- Tek bir Telegram mesajı için fazla uzun olan metin parçalar hâlinde gönderilir. Gönderilemeyen Telegram mesajı "Gönderilemedi" ile başlar, Ctrl+Shift+Y onu yeniden göndermeyi dener.
+
+- Telegram mesaj satırı kimlerin tepki verdiğini söyler, listenin altındaki Tepkiler düğmesi hepsini gösterir. Alt+Shift+E son tepkileri okur, mesajınıza verilen tepki WhatsApp'taki gibi duyurulur. Bir Telegram sohbetini açmak onu diğer cihazlarınızda da okundu olarak işaretler.
+
+- Alt+Shift+S bir Telegram sohbetini seçtiğiniz süre için sessize alır veya bildirimlerini yeniden açar. Sessize alınan sohbetlerin satırları bunu belirtir; Tüm sohbetler listesinde her iki hizmet için de geçerlidir.
+
+- Telegram kanalları: Ctrl+Shift+D Kanal bilgisi penceresini açar. Kanalı değiştirme yetkiniz varsa adını, açıklamasını ve izin verilen tepkileri düzenleyebilirsiniz. Bir gönderide Alt+Shift+D görüntülenme, iletme ve yorum sayılarını da gösterir.
+
+- Hesaplar menüsünde Telegram'ın yanında WhatsApp da vardır; böylece menüden WhatsApp sohbetlerinize de dönebilirsiniz.
+
 - Hızlı sohbetler mevcut atamaları gösterir ve ortak listede hizmet seçimi sunar. Telegram kalıcı ve geçici mesaj yer imlerini destekler.
 
 - Ayarlar > Arayüz > Sohbetler içindeki Kanalları sohbet listesinde göster seçeneği, takip edilen Telegram kanallarını normal sohbet listesinde ve Tüm sohbetler içinde gösterir. Enter kanal gönderilerini, Alt+9 kanal listesini açar. Bu seçenek yeni profillerde varsayılan olarak açıktır. Mevcut profillerde kayıtlı seçim korunur.

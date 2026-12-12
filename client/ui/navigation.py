@@ -9,6 +9,7 @@ from main_window.content_panels import (
 )
 from traceback import format_exc
 from core.sound_system import SoundSystem
+from telegram.panel_unavailable_keys import refuse_chat_command
 from ui.conversations import ConversationsPanel
 from ui.shortcut_bindings import command_key_event, event_chord, navigation_shortcut_label
 
@@ -35,6 +36,7 @@ class NavigationPanel(wx.Panel):
         self.rebuild_items()
 
         self.nav_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.on_nav_item_selected)
+        self.nav_list.Bind(wx.EVT_CHAR_HOOK, self._on_nav_char_hook)
         self.nav_list.Bind(wx.EVT_KEY_DOWN, self._on_nav_key_down)
         self.nav_list.Bind(wx.EVT_SET_FOCUS, self._on_nav_list_focus)
         self.nav_list.Focus(0)
@@ -130,6 +132,13 @@ class NavigationPanel(wx.Panel):
         # while focus was in the content pane.
         self.rebuild_items()
         event.Skip()
+
+    def _on_nav_char_hook(self, event):
+        """Beside Telegram or All conversations, a chat's command says that it
+        does nothing here rather than open a menu of the window."""
+        window = self.main_window
+        if service_navigation_rows(window) is None or not refuse_chat_command(window, event_chord(event), "", "chats"):
+            event.Skip()
 
     def _on_nav_key_down(self, event):
         if event_chord(event) == (wx.ACCEL_CTRL, wx.WXK_F1):

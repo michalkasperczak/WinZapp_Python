@@ -20,6 +20,7 @@ from core.conversation_view import conversation_in_view
 from core.unsaved_contact_marker import marked_chat_name
 from core.pinned_chat_order import sync_pinned_order
 from main_window.backlog_flood import defer_list_update
+from main_window.shortcuts import _route_telegram_navigation
 from main_window.message_rules import (
     _discount_non_countable_unread,
     note_unread_discount_state,
@@ -318,10 +319,10 @@ class ChatEventsMixin:
         """Alt+T: announce the current/selected conversation's presence
         (typing/recording, online, or last seen) — works with the chat list
         focused (uses the selected row) or a conversation already open (uses
-        that conversation), from anywhere in the window.
+        that conversation), from anywhere in the window. In the shared list
+        it is about the row selected there.
         """
-        telegram = getattr(self, "telegram_panel", None)
-        if telegram is not None and telegram.IsShownOnScreen() and telegram.run_navigation_shortcut("main.ID_ALT_T"):
+        if _route_telegram_navigation(self, "main.ID_ALT_T"):
             return
         cp = getattr(self, "conversations_panel", None)
         if cp is None:

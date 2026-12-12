@@ -152,25 +152,40 @@ class ChannelEditDialog(wx.Dialog):
     """Name, description and who may react, of a channel being created or
     edited. *reactions* is the channel's setting (core.channels
     REACTION_SETTINGS), "" when unknown: then nothing is chosen, and nothing
-    is sent unless the admin chooses."""
+    is sent unless the admin chooses.
+
+    Telegram's channels use the same dialog with their own *limits* (name,
+    description), *reaction_options* ((setting, label) pairs in place of
+    WhatsApp's) and *options*, extra checkboxes as (label, checked) pairs
+    whose states option_values() gives back. WhatsApp passes none of them."""
 
     REACTION_KEYS = ("channels_reactions_all", "channels_reactions_basic", "channels_reactions_none")
 
     def __init__(self, parent, i18n, title, name="", description="", reactions="ALL",
-                 admin_profiles=None):
+                 admin_profiles=None, *, limits=(ch.NAME_LIMIT, ch.DESCRIPTION_LIMIT),
+                 reaction_options=None, options=()):
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         sizer = wx.BoxSizer(wx.VERTICAL)
         self._name = add_labelled(self, sizer, i18n.t("channels_name"),
                                   lambda: wx.TextCtrl(self, value=name))
-        self._name.SetMaxLength(ch.NAME_LIMIT)
+        self._name.SetMaxLength(limits[0])
         self._description = add_labelled(self, sizer, i18n.t("channels_description"), lambda: wx.TextCtrl(
             self, value=description, style=wx.TE_MULTILINE), 1)
         # never cut without saying so: core/channels.py sends at most this
-        self._description.SetMaxLength(ch.DESCRIPTION_LIMIT)
+        self._description.SetMaxLength(limits[1])
+        if reaction_options is None:
+            reaction_options = tuple(zip(ch.REACTION_SETTINGS, (i18n.t(key) for key in self.REACTION_KEYS)))
+        self._reaction_settings = tuple(setting for setting, _ in reaction_options)
         self._reactions = add_labelled(self, sizer, i18n.t("channels_reactions"), lambda: wx.Choice(
-            self, choices=[i18n.t(key) for key in self.REACTION_KEYS]))
-        if reactions in ch.REACTION_SETTINGS:
-            self._reactions.SetSelection(ch.REACTION_SETTINGS.index(reactions))
+            self, choices=[label for _, label in reaction_options]))
+        if reactions in self._reaction_settings:
+            self._reactions.SetSelection(self._reaction_settings.index(reactions))
+        self.options = []
+        for label, checked in options:
+            option = wx.CheckBox(self, label=label)
+            option.SetValue(bool(checked))
+            sizer.Add(option, 0, wx.ALL, 8)
+            self.options.append(option)
         # WhatsApp Web's "Show admin profile", shown as it does only when
         # WhatsApp offers it to this account: the engine then says its state
         # (WPPConnect; None on Neonize and when not offered)
@@ -190,10 +205,15 @@ class ChannelEditDialog(wx.Dialog):
         """(name, description, reactions, admin_profiles): reactions "" when
         none was chosen, admin_profiles None when the setting is not offered."""
         index = self._reactions.GetSelection()
-        reactions = ch.REACTION_SETTINGS[index] if 0 <= index < len(ch.REACTION_SETTINGS) else ""
+        settings = self._reaction_settings
+        reactions = settings[index] if 0 <= index < len(settings) else ""
         admin_profiles = self._admin_profiles.GetValue() if self._admin_profiles.IsShown() else None
         return (self._name.GetValue().strip(), self._description.GetValue().strip(), reactions,
                 admin_profiles)
+
+    def option_values(self):
+        """The states of the *options* checkboxes, in their order."""
+        return [option.GetValue() for option in self.options]
 
 
 class ChannelsPanel(TranslatedLabels, BackgroundWork, wx.Panel):

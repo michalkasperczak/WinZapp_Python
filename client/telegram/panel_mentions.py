@@ -198,6 +198,6 @@ class TelegramMentionsMixin:
             return
         span = spans[index]
         end = span.end + 1 if text[span.end:span.end + 1] == " " else span.end
-        self.composer.SetFocus()
+        self._writing_field().SetFocus()
         # The field's change event drops the span and the button.
         self.composer.Remove(native_position(text, span.start), native_position(text, end))

@@ -14,7 +14,7 @@ from telegram.requests import send_text
 def test_chat_letters_are_left_to_the_native_list_but_message_letters_start_composing(monkeypatch):
     from telegram import panel_search
 
-    panel = type("TestPanel", (TelegramSearchMixin,), {})()
+    panel = type("TestPanel", (TelegramSearchMixin,), {"_writing_field": lambda self: self.composer})()
     panel.chats_list, panel.messages_list = object(), object()
     panel.chat_search, panel.composer = Mock(), Mock()
     panel.composer.IsEnabled.return_value = True

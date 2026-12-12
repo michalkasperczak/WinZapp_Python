@@ -1,8 +1,9 @@
 import pytest
 
+from telegram.media_files import OutgoingFile
 from telegram.models import ChatKey
 from telegram.requests import (add_reaction, available_reactions, close_chat,
-                               download_file, get_history, open_chat, send_document, send_text,
+                               download_file, get_history, open_chat, send_file, send_text,
                                send_voice_note, view_messages)
 
 
@@ -40,12 +41,14 @@ def test_text_reply_stays_in_the_selected_topic():
 def test_document_is_local_file_and_never_uses_jid(tmp_path):
     file = tmp_path / "sample.txt"
     file.write_text("x")
-    payload = send_document(TG, str(file))
+    payload = send_file(TG, OutgoingFile(str(file)))
     document = payload["input_message_content"]["document"]
     assert document["@type"] == "inputDocument"
     assert document["document"] == {"@type": "inputFileLocal", "path": str(file)}
+    assert "reply_to" not in payload
+    assert send_file(TG, OutgoingFile(str(file)), reply_to=90)["reply_to"] == send_text(TG, "x", reply_to=90)["reply_to"]
     with pytest.raises(ValueError):
-        send_document(WA, str(file))
+        send_file(WA, OutgoingFile(str(file)))
 
 
 def test_read_receipt_and_available_reactions():

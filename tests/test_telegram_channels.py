@@ -17,9 +17,8 @@ from telegram.panel_chat_filters import CHAT_FILTERS, available_filters
 from telegram.panel_group_search import public_chat_choices
 from telegram.panel_groups import TelegramGroupsMixin
 from telegram.panel_operations import TelegramOperationsMixin, accepts
-from telegram.panel_profiles import profile_lines, profile_title
+from telegram.panel_profiles import profile_title
 from telegram.presentation import chat_label, chat_preview_label, message_label
-from telegram.profiles import Profile
 from telegram.service import TelegramEvent
 from tests.test_telegram_panel_commands import Panel
 from tests.test_telegram_service import make_service
@@ -156,12 +155,6 @@ def test_public_group_search_leaves_channels_to_the_general_search(service):
     assert found(False) == [CHANNEL, GROUP]
 
 
-def test_channel_profile_gives_its_description_and_followers():
-    lines = profile_lines(SimpleNamespace(t=lambda key: f"{key} {{count}}" if key == "channels_followers" else key),
-                          Profile(title="News", is_channel=True), {"description": "About"}, total=300)
-    assert lines == ["contact_name: News", "about_label: About", "channels_followers 300"]
-
-
 def test_loading_continues_until_telegram_has_no_more_chats():
     service, transport, _ = make_service()
     finished = service.load_all_chats()
@@ -250,7 +243,8 @@ def test_counts_of_the_open_channel_do_not_reload_its_posts():
 def test_channels_have_their_navigation_row_shortcut_and_useful_filters():
     panel = Panel()
     panel._focus_channels = Mock()
-    assert list(panel.navigation_row_labels()) == ["chats", "archive", "calls", "channels", "saved_messages"]
+    assert list(panel.navigation_row_labels()) == ["chats", "archive", "calls", "channels", "saved_messages",
+                                                   "blocked_people"]
     assert panel.run_navigation_shortcut("main.ID_CHANNELS")
     panel._focus_channels.assert_called_once_with()
     assert [name for name, _, _ in available_filters("channels")] == ["all", "unread"]
@@ -310,7 +304,7 @@ def test_the_send_button_is_there_only_with_something_to_send(can_send, sending,
     panel = SimpleNamespace(
         _current_chat=ChatPreview(key, "News", "", 0, 0, can_send, "chatTypeSupergroup", is_channel=True),
         _sending=sending, _voice_pending=lambda: voice, _composer_has_text=lambda: bool(text.strip()),
-        _focus_after_hidden_button=Mock(), messages_pane=Mock(),
+        _staged_files=(), _focus_after_hidden_button=Mock(), messages_pane=Mock(),
         send_button=Mock(IsShown=lambda: not shown, IsEnabled=lambda: not enabled, HasFocus=lambda: True))
     TelegramPanel._refresh_send_button(panel)
     assert panel._composer_had_text == bool(text.strip())

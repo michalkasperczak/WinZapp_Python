@@ -153,7 +153,7 @@ def test_clipboard_and_context_menu_respect_telegram_content_protection(links_pa
     copied.assert_called_once_with(FIRST)
 
 
-def test_message_menu_and_help_keep_the_existing_shortcut_without_a_tab_button_for_the_link():
+def test_message_menu_and_help_have_the_link_without_a_tab_button_for_it():
     panel = Panel()
     panel._selected_message = lambda: message(FIRST)
     panel._current_links = [FIRST]
@@ -162,7 +162,6 @@ def test_message_menu_and_help_keep_the_existing_shortcut_without_a_tab_button_f
     assert actions["open_content"].enabled and actions["open_content"].context
     assert not actions["open_content"].button
     assert not actions["open_attachment"].enabled
-    assert panel._find_action_for_key("messages", (2, wx.WXK_RETURN), in_message_list=True) == "open_content"
     panel._run_action("messages", "open_content")
     panel._open_message_content.assert_called_once_with()
     assert "&links_section_label (&shortcut_key_tab)" in panel.telegram_help_lines("messages")

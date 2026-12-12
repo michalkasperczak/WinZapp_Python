@@ -1,6 +1,11 @@
 """Update native rows by identity so an incoming event does not replace focus."""
 
+import wx
+
 from core.list_row_diff import plan_row_diff
+
+#: After the result of the command that took the row away.
+SAY_ROW_MS = 600
 
 
 def focused_index(control):
@@ -20,6 +25,35 @@ def focus_row(control, index, *, take_focus=False):
             control.EnsureVisible(index)
     if take_focus and not control.HasFocus():
         control.SetFocus()
+
+
+def say_new_row(control, row_at_cursor, say):
+    """The row under the cursor has gone and another has come under it, often
+    at the same place, which a screen reader does not notice: the next key,
+    such as Delete, would be about a row nobody has heard of. *row_at_cursor*
+    gives its key and text. Not where the user is elsewhere by then."""
+    if not control.HasFocus():
+        return
+    key, _ = row_at_cursor()
+
+    def later():
+        if control and control.HasFocus():
+            current, text = row_at_cursor()
+            if current == key and text:
+                say(text)
+
+    wx.CallLater(SAY_ROW_MS, later)
+
+
+def nearest_kept(previous, current, index):
+    """Where the cursor goes when its row (at *index* in *previous*) is gone:
+    to the nearest row above it that stayed, else below it, as in a WhatsApp
+    chat; -1 when none stayed."""
+    if not 0 <= index < len(previous):
+        return -1
+    indices = {row.key: position for position, row in enumerate(current)}
+    near = (*reversed(previous[:index]), *previous[index:])
+    return next((indices[row.key] for row in near if row.key in indices), -1)
 
 
 def sync_rows(control, previous, current, *, fallback=-1, text_limit=None):

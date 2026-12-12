@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .bot_buttons import BotButton, message_bot_buttons
 from .call_history import CallRecord, call_record
+from .channel_info import can_change_channel_info
+from .chat_mute import raw_chat_is_muted
 from .membership_messages import membership_user_ids
+from .message_kinds import checklist_text, message_name
 from .message_links import message_links
+from .polls import Poll, poll_from_td
+from .reactions import ReactionDetail, reaction_fields
+from .rich_text import rich_text
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +65,8 @@ class ChatPreview:
     is_marked_as_unread: bool = False
     archived: bool = False
     protected: bool = False
+    # The owner, or an admin allowed to change its info, edits a channel.
+    can_edit_channel: bool = False
     position: int = 0
     media_permissions: frozenset[str] = frozenset()
     can_join: bool = False
@@ -70,6 +78,11 @@ class ChatPreview:
     can_delete_for_self: bool = False
     is_channel: bool = False
     is_owner: bool = False
+    # Muted now, by its own setting or its chat type's default (chat_mute.py).
+    is_muted: bool = False
+    # A private chat's person (block_list.py).
+    is_blocked: bool = False
+    can_block: bool = False
 
     @property
     def is_group(self) -> bool:
@@ -119,6 +132,7 @@ class MessagePreview:
     sender_is_chat: bool = False
     duration: int | None = None
     send_state: str = ""
+    send_retry: bool = False  # A failed send TDLib can repeat (resendMessages).
     edited: bool = False
     reply_to_message_id: int | None = None
     can_save: bool = True
@@ -134,8 +148,29 @@ class MessagePreview:
     mime_type: str = ""
     membership_user_ids: tuple[int, ...] = ()
     chosen_reactions: tuple[str, ...] = ()
+    reaction_details: tuple[ReactionDetail, ...] = ()
+    can_list_reactions: bool = False
+    reaction_tags: bool = False
+    unread_reactions: tuple[tuple[str, tuple[str, int]], ...] = ()
     content_detail: str = ""
     via_bot_id: int | None = None
+    location: tuple[float, float] | None = None  # Latitude and longitude.
+    contact_user_id: int | None = None
+    contact_phone: str = ""
+    poll: Poll | None = None
+    content_label: str = ""  # The string that names a kind of message_kinds.py.
+    reply_quote: str = ""  # The part of a message this one answers that its author chose.
+    reply_source: MessagePreview | None = None  # The message of another chat or topic that this one answers.
+    reply_author: str = ""  # Its author, where Telegram tells the name only.
+    link_preview: tuple[str, str] = ("", "")  # The title and description of the page the text links to.
+
+
+SENDING_FAILED = "messageSendingStateFailed"
+
+
+def is_failed(message) -> bool:
+    """An own message TDLib could not send: it stays on this device only."""
+    return bool(message is not None and message.is_outgoing and message.send_state == SENDING_FAILED)
 
 
 def emoji_choices(reactions: dict) -> list[str]:
@@ -173,7 +208,8 @@ def is_channel_chat(kind: dict, group: dict | None) -> bool:
     return kind.get("@type") == "chatTypeSupergroup" and bool(kind.get("is_channel") or (group or {}).get("is_channel"))
 
 
-def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> ChatPreview:
+def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False,
+                 muted_scopes=frozenset()) -> ChatPreview:
     chat_id = raw.get("id")
     key = ChatKey("telegram", account_id, chat_id)
     last = raw.get("last_message") or {}
@@ -229,6 +265,7 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
         is_marked_as_unread=bool(raw.get("is_marked_as_unread")),
         archived=archived,
         protected=bool(raw.get("has_protected_content")),
+        can_edit_channel=is_channel and can_change_channel_info(status),
         position=int(position.get("order") or 0),
         media_permissions=media_permissions,
         can_join=kind == "chatTypeSupergroup" and not member and role in (
@@ -236,6 +273,7 @@ def chat_from_td(raw: dict, account_id: str, *, group=None, archived=False) -> C
         is_forum=is_forum,
         is_channel=is_channel,
         is_owner=role == "chatMemberStatusCreator",
+        is_muted=raw_chat_is_muted(raw, is_channel, muted_scopes),
         can_delete_for_self=bool(raw.get("can_be_deleted_only_for_self")),
         can_create_topic=is_forum and member and (role == "chatMemberStatusCreator"
                          or bool((status.get("rights") or {}).get("can_manage_topics"))
@@ -255,7 +293,7 @@ def preview_detail(kind, content):
         return question.get("text", "") if isinstance(question, dict) else question
     if kind == "messageSticker":
         return (content.get("sticker") or {}).get("emoji") or ""
-    if kind in ("messageAnimatedEmoji", "messageDice"):
+    if kind == "messageAnimatedEmoji":
         return content.get("emoji") or ""
     if kind == "messageVenue":
         venue = content.get("venue") or {}
@@ -266,7 +304,20 @@ def preview_detail(kind, content):
         return content.get("name") or ""
     if kind == "messageCustomServiceAction":
         return content.get("text") or ""
-    return ""
+    if kind == "messageRichMessage":
+        # The rest of it is there for the asking (getFullRichMessage).
+        return "" if (content.get("message") or {}).get("is_full") else "partial"
+    return message_name(content)[1]
+
+
+def shared_location(kind, content):
+    if kind == "messageVenue":
+        content = content.get("venue") or {}
+    place = content.get("location") or {}
+    if kind == "messageLiveLocation":
+        place = place.get("location") or {}
+    point = place.get("latitude"), place.get("longitude")
+    return point if all(type(value) in (int, float) for value in point) else None
 
 
 def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> MessagePreview:
@@ -275,10 +326,17 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
     content_type = content.get("@type", "")
     formatted = content.get("text" if content_type == "messageText" else "caption") or {}
     text = formatted.get("text", "")
+    links = message_links(formatted)
+    contact = {}
     if content_type == "messageContact":
         contact = content.get("contact") or {}
         name = " ".join(part for key in ("first_name", "last_name") if (part := contact.get(key)))
         text = ", ".join(filter(None, (name, contact.get("phone_number"))))
+    elif content_type == "messageRichMessage":
+        text, links = rich_text(content.get("message") or {})
+    elif content_type == "messageChecklist":
+        text = checklist_text(content)
+        links = message_links({"text": text})
     media = {
         "messageDocument": ("document", "document", "file_name"),
         "messageAudio": ("audio", "audio", "file_name"),
@@ -303,6 +361,8 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
     elif content_type == "messagePhoto":
         sizes = (content.get("photo") or {}).get("sizes") or []
         file_id = ((sizes[-1].get("photo") or {}).get("id")) if sizes else None
+    elif content_type == "messageVideoChatEnded":
+        duration = content.get("duration")
     reaction_items = (((raw.get("interaction_info") or {}).get("reactions") or {})
                       .get("reactions") or [])
     reactions = tuple(
@@ -324,7 +384,8 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
                 and reply.get("chat_id") in (None, 0, key.chat_id) else None)
     forward = raw.get("forward_info") or {}
     origin = forward.get("origin") or {}
-    state = (raw.get("sending_state") or {}).get("@type", "")
+    sending = raw.get("sending_state") or {}
+    state = sending.get("@type", "")
     return MessagePreview(
         key=key,
         message_id=int(raw["id"]),
@@ -341,13 +402,14 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         sender_is_chat=sender_is_chat,
         duration=duration if isinstance(duration, int) else None,
         send_state=state,
+        send_retry=state == SENDING_FAILED and bool(sending.get("can_retry")),
         edited=bool(raw.get("edit_date")),
         reply_to_message_id=reply_id if isinstance(reply_id, int) else None,
         can_save=bool(raw.get("can_be_saved", True)),
         is_pinned=bool(raw.get("is_pinned")),
         forwarded=bool(forward),
         forward_author=origin.get("sender_name") or origin.get("author_signature") or "",
-        links=message_links(formatted),
+        links=links,
         transcript=transcription.get("text") or "",
         transcription_state=transcription.get("@type") or "",
         bot_buttons=message_bot_buttons(raw.get("reply_markup"), formatted),
@@ -356,6 +418,39 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         call=call_record(content, bool(raw.get("is_outgoing"))),
         membership_user_ids=membership_user_ids(raw),
         chosen_reactions=chosen_reactions,
+        **reaction_fields(raw),
         content_detail=preview_detail(content_type, content),
         via_bot_id=raw.get("via_bot_user_id") if isinstance(raw.get("via_bot_user_id"), int) else None,
+        location=shared_location(content_type, content),
+        contact_user_id=contact.get("user_id") or None,
+        contact_phone=contact.get("phone_number") or "",
+        poll=poll_from_td(content),
+        content_label=message_name(content)[0],
+        **_reply_fields(reply, key),
+        link_preview=_link_preview(content),
     )
+
+
+def _link_preview(content):
+    preview = content.get("link_preview") or {}
+    return preview.get("title") or "", (preview.get("description") or {}).get("text") or ""
+
+
+def _reply_fields(reply, key):
+    """What a message tells itself of the one it answers: the part quoted and,
+    from another chat or topic, its author and content."""
+    if reply.get("@type") != "messageReplyToMessage":
+        return {}
+    quote, origin = reply.get("quote") or {}, reply.get("origin") or {}
+    text = (quote.get("text") or {}).get("text") or ""
+    fields = {"reply_quote": text} if quote.get("is_manual") else {}
+    if origin:
+        kind = origin.get("@type")
+        sender = {"@type": "messageSenderUser", "user_id": origin.get("sender_user_id")} if kind == (
+            "messageOriginUser") else {"@type": "messageSenderChat", "chat_id": origin.get(
+                "sender_chat_id" if kind == "messageOriginChat" else "chat_id")}
+        source = message_from_td({"id": 0, "chat_id": reply.get("chat_id") or 0, "sender_id": sender,
+                                  "content": reply.get("content") or {}}, key.account_id)
+        fields.update(reply_source=replace(source, text=source.text or text),
+                      reply_author=origin.get("sender_name") or "")
+    return fields

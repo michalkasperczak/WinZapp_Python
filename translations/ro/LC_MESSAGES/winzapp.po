@@ -424,6 +424,7 @@ msgid "Add attachment"
 msgstr "Adăugați atașament"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 #: client/ui/dialogs/conversation_data_dialog.py
 msgctxt "add_contact"
 msgid "Add &contact"
@@ -507,7 +508,7 @@ msgid "Add members to group"
 msgstr "Adăugați membri la grup"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/status_panel.py
-#: client/ui/conversations.py
+#: client/telegram/panel_attachments.py client/ui/conversations.py
 msgctxt "add_more_files"
 msgid "Add more &files"
 msgstr "&Adăugați mai multe fișiere"
@@ -2134,6 +2135,7 @@ msgid "WPPConnect version outdated"
 msgstr "Versiune WPPConnect învechită"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/sync.py
+#: client/telegram/panel_attachments.py
 #: client/ui/conversation_panel/attachments.py
 #: client/ui/conversation_panel/message_menu.py
 #: client/ui/dialogs/contact_removal.py client/ui/dialogs/new_contact.py
@@ -2211,7 +2213,8 @@ msgctxt "attachment_audio_file"
 msgid "Audio"
 msgstr "Audio"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py client/ui/conversations.py
 msgctxt "attachment_caption_hint"
 msgid "Add a caption..."
 msgstr "Adăugați o legendă..."
@@ -2621,12 +2624,14 @@ msgstr ""
 "antivirusului înainte de reinstalare."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_chats.py
 #: client/ui/conversation_panel/chat_list_selection.py
 msgctxt "bulk_no_chat_selection"
 msgid "No chats selected."
 msgstr "Nu a fost selectată nicio conversație."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_transcription.py
 #: client/ui/conversation_panel/message_accels.py
 msgctxt "bulk_no_message_selection"
@@ -4119,21 +4124,21 @@ msgctxt "channel_people_count"
 msgid "Admins: {admins}. People listed: {count}."
 msgstr "Administratori: {admins}. Persoane în listă: {count}."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
 #: client/ui/dialogs/channel_admins.py
 msgctxt "channel_people_list"
 msgid "&People"
 msgstr "&Persoane"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/dialogs/channel_admins.py
+#: client/telegram/panel_group_members.py client/ui/dialogs/channel_admins.py
 #, python-brace-format
 msgctxt "channel_people_title"
 msgid "Admins and followers of {name}"
 msgstr "Administratorii și urmăritorii canalului {name}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/dialogs/channel_admins.py
+#: client/telegram/panel_group_members.py client/ui/dialogs/channel_admins.py
 msgctxt "channel_people_unavailable"
 msgid "The channel's followers could not be read."
 msgstr "Urmăritorii canalului nu au putut fi citiți."
@@ -4159,7 +4164,7 @@ msgctxt "channel_read_only"
 msgid "This channel is read-only"
 msgstr "Acest canal este doar pentru citire"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 #: client/ui/dialogs/channel_admins.py
 msgctxt "channel_role_admin"
 msgid "admin"
@@ -4171,7 +4176,7 @@ msgctxt "channel_role_follower"
 msgid "follower"
 msgstr "urmăritor"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 #: client/ui/dialogs/channel_admins.py
 msgctxt "channel_role_owner"
 msgid "owner"
@@ -4323,12 +4328,13 @@ msgctxt "channels_directory_unavailable"
 msgid "The channel directory could not be loaded."
 msgstr "Directorul de canale nu a putut fi încărcat."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_edit"
 msgid "Ed&it channel..."
 msgstr "&Editați canalul..."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+#: client/ui/dialogs/channels.py
 msgctxt "channels_edit_title"
 msgid "Edit channel"
 msgstr "Editați canalul"
@@ -4358,7 +4364,7 @@ msgctxt "channels_followed"
 msgid "You now follow this channel."
 msgstr "Acum urmăriți acest canal."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_profiles.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
 #: client/ui/dialogs/channels.py
 #, python-brace-format
 msgctxt "channels_followers"
@@ -4463,17 +4469,19 @@ msgctxt "channels_open"
 msgid "&Open channel"
 msgstr "De&schideți canalul"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "channels_people"
 msgid "Admins and follo&wers..."
 msgstr "Administratori &și urmăritori..."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+#: client/ui/dialogs/channels.py
 msgctxt "channels_reactions"
 msgid "&Reactions"
 msgstr "&Reacții"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/telegram/panel_channels.py
 msgctxt "channels_reactions_all"
 msgid "Any emoji"
 msgstr "Orice emoji"
@@ -4483,13 +4491,15 @@ msgctxt "channels_reactions_basic"
 msgid "Default emojis only"
 msgstr "Doar emoji-urile implicite"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/ui/dialogs/channels.py
 #, python-brace-format
 msgctxt "channels_reactions_line"
 msgid "Reactions: {setting}"
 msgstr "Reacții: {setting}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/telegram/panel_channels.py
 msgctxt "channels_reactions_none"
 msgid "No reactions"
 msgstr "Fără reacții"
@@ -4568,7 +4578,8 @@ msgctxt "channels_unnamed"
 msgid "Channel with no name"
 msgstr "Canal fără nume"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/channels.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#: client/ui/dialogs/channels.py
 msgctxt "channels_verified"
 msgid "verified"
 msgstr "verificat"
@@ -5358,8 +5369,8 @@ msgstr "Goliți conversațiile selectate"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/account_ui.py
 #: client/main.py client/main_window/window_chrome.py client/status_panel.py
 #: client/status_tab/status_composer.py client/status_tab/status_dialogs.py
-#: client/telegram/panel_dialogs.py
-#: client/ui/conversation_panel/message_data.py
+#: client/telegram/panel_dialogs.py client/telegram/people_dialog.py
+#: client/telegram/poll_dialog.py client/ui/conversation_panel/message_data.py
 #: client/ui/dialogs/call_participants.py
 #: client/ui/dialogs/channel_insights_dialog.py
 #: client/ui/dialogs/community_comments.py client/ui/dialogs/error_details.py
@@ -5437,7 +5448,7 @@ msgstr ""
 "său."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/main_window/combined_chat_menus.py client/main_window/shortcuts.py
+#: client/main_window/combined_chat_menus.py
 msgctxt "combined_chats_remote_menu"
 msgid "Conversation options in its account"
 msgstr "Opțiunile conversației în contul său"
@@ -6908,7 +6919,7 @@ msgstr "Individuale"
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/telegram/panel_chat_filters.py
 #: client/ui/conversation_panel/archived_panel.py client/ui/conversations.py
-#: client/ui/dialogs/chat_picker.py
+#: client/ui/dialogs/chat_picker.py client/ui/telegram_panel.py
 msgctxt "conv_filter_label"
 msgid "Filter chats"
 msgstr "Filtrați conversațiile"
@@ -7110,7 +7121,8 @@ msgctxt "create_contact_phone"
 msgid "Sa&ve contact to phone"
 msgstr "Salvați contactul pe &telefon"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/new_group.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+#: client/ui/dialogs/new_group.py
 msgctxt "create_group"
 msgid "Create &group"
 msgstr "Creați &grup"
@@ -7193,6 +7205,7 @@ msgid "document"
 msgstr "document"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_content.py
 #: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/media_files.py
 msgctxt "default_filename_generic"
@@ -7472,7 +7485,7 @@ msgstr ""
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/core/notification_manager.py client/main_window/chat_list.py
-#: client/status_tab/status_rules.py
+#: client/status_tab/status_rules.py client/telegram/panel_content.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "document"
 msgid "document"
@@ -7484,6 +7497,7 @@ msgid "Download"
 msgstr "Descarcă"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_downloads.py
 #: client/ui/conversation_panel/audio_playback.py
 #: client/ui/conversation_panel/bulk_copy_files.py
 #: client/ui/conversation_panel/media_files.py
@@ -7512,6 +7526,7 @@ msgid "downloading, {pct}% ({done} of {total})"
 msgstr "descărcare, {pct}% ({done} din {total})"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/call_log.py
+#: client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "duration"
 msgid "duration"
@@ -7621,7 +7636,7 @@ msgid "Could not change the group name: {error}"
 msgstr "Nu s-a putut schimba numele grupului: {error}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_actions.py
+#: client/telegram/panel_long_text.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "edit_message"
 msgid "Edit"
@@ -8286,6 +8301,7 @@ msgid "Forward selected"
 msgstr "Redirecționează selecția"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/forwarding.py
 msgctxt "forward_selected_messages_title"
 msgid "Forward selected messages"
@@ -8347,7 +8363,7 @@ msgctxt "group_activity_comma"
 msgid "{first}, {second}"
 msgstr "{first}, {second}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 #: client/ui/dialogs/conversation_data_dialog.py
 msgctxt "group_admin"
 msgid "admin"
@@ -9656,6 +9672,9 @@ msgid "list selection"
 msgstr "selectare din listă"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/calls_panel.py
+#: client/telegram/panel_blocked_people.py
+#: client/telegram/panel_group_members.py client/telegram/panel_links.py
+#: client/telegram/panel_report.py client/telegram/people_dialog.py
 #: client/ui/dialogs/call_invite.py client/ui/dialogs/call_participants.py
 #: client/ui/dialogs/cart_dialog.py client/ui/dialogs/channel_admins.py
 #: client/ui/dialogs/channel_insights_dialog.py client/ui/dialogs/channels.py
@@ -9912,6 +9931,18 @@ msgctxt "mark_all_read_none"
 msgid "There are no unread chats."
 msgstr "Nu există conversații necitite."
 
+#. Spoken when "Mark all chats as read" is used in the All conversations list,
+#. which holds the chats of both messengers
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/window_chrome.py
+msgctxt "mark_all_read_shared_list"
+msgid ""
+"This command marks the chats of one messenger, so switch to the WhatsApp or "
+"Telegram session first."
+msgstr ""
+"Această comandă marchează conversațiile unui singur serviciu, așa că treceți"
+" mai întâi la sesiunea WhatsApp sau Telegram."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/archived_panel.py
 #: client/ui/conversation_panel/chat_menu.py
@@ -9950,6 +9981,7 @@ msgid "Bulk actions"
 msgstr "Acțiuni în bloc"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_messages.py
 msgctxt "mass_nothing_to_do"
 msgid "Nothing to do for the selected messages."
@@ -10058,6 +10090,7 @@ msgid "Could not send the file. Error: {error}"
 msgstr "Nu s-a putut trimite fișierul. Eroare: {error}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
 #: client/ui/conversation_panel/attachments.py
 #, python-brace-format
 msgctxt "media_too_large"
@@ -10090,7 +10123,8 @@ msgctxt "media_viewer_default_filename"
 msgid "media"
 msgstr "media"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/media_viewer.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+#: client/ui/media_viewer.py
 msgctxt "media_viewer_error"
 msgid "Could not open the media."
 msgstr "Nu s-a putut deschide media."
@@ -10337,7 +10371,7 @@ msgctxt "message_awaiting_decryption"
 msgid "Waiting for this message. This may take a while."
 msgstr "Se așteaptă acest mesaj. Acest lucru poate dura ceva timp."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_receipts.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/message_data.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "message_data"
@@ -10369,7 +10403,7 @@ msgctxt "message_recovered_from_quote_label"
 msgid "(recovered from a reply)"
 msgstr "(recuperat dintr-un răspuns)"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
 #: client/ui/conversation_panel/message_search.py
 msgctxt "message_search_cleared"
 msgid "Message search cleared"
@@ -10940,7 +10974,7 @@ msgid "WinZapp | New contact"
 msgstr "WinZapp | Contact nou"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
-#: client/ui/conversations.py
+#: client/ui/conversations.py client/ui/telegram_panel.py
 msgctxt "new_conversation"
 msgid "New chat"
 msgstr "Conversație nouă"
@@ -11117,7 +11151,8 @@ msgctxt "no_replies_found"
 msgid "No replies to you found."
 msgstr "Nu au fost găsite răspunsuri pentru dumneavoastră."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_search.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py client/telegram/panel_search.py
 #: client/ui/contacts_panel.py client/ui/dialogs/new_conversation.py
 msgctxt "no_results"
 msgid "No results found."
@@ -11129,7 +11164,8 @@ msgctxt "no_unread_in_conv"
 msgid "There are no unread messages in this chat."
 msgstr "Nu există mesaje necitite în această conversație."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/unread_navigation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
+#: client/ui/unread_navigation.py
 msgctxt "no_unread_in_direction"
 msgid "No more unread items in this direction."
 msgstr "Nu mai sunt elemente necitite în această direcție."
@@ -11587,6 +11623,7 @@ msgstr "Mesaj editat"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/core/notification_manager.py client/main_window/message_events.py
+#: client/telegram/message_notice.py
 msgctxt "notif_hidden_message"
 msgid "New message"
 msgstr "Mesaj nou"
@@ -12062,7 +12099,7 @@ msgstr "Telefon"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/core/notification_manager.py client/main_window/chat_list.py
-#: client/status_tab/status_rules.py client/telegram/panel_content.py
+#: client/status_tab/status_rules.py
 #: client/ui/conversation_panel/message_rendering.py client/ui/media_viewer.py
 msgctxt "photo"
 msgid "photo"
@@ -12186,12 +12223,14 @@ msgctxt "poll_allows_several"
 msgid "Several answers allowed"
 msgstr "Mai multe răspunsuri permise"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_dialog_question_label"
 msgid "Question:"
 msgstr "Întrebare:"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_dialog_title"
 msgid "Poll"
 msgstr "Sondaj"
@@ -12295,7 +12334,8 @@ msgctxt "poll_time_limit_none"
 msgid "No time limit"
 msgstr "Fără limită"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_vote_button"
 msgid "Vo&te"
 msgstr "V&otează"
@@ -12310,7 +12350,7 @@ msgctxt "poll_vote_sending"
 msgid "Sending your vote…"
 msgstr "Se trimite votul…"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
 msgctxt "poll_vote_sent"
 msgid "Vote sent"
 msgstr "Vot trimis"
@@ -12326,7 +12366,8 @@ msgctxt "poll_voter_row"
 msgid "{name}: {options}"
 msgstr "{name}: {options}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/dialogs/poll_dialog.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+#: client/ui/dialogs/poll_dialog.py
 msgctxt "poll_voters_button"
 msgid "&View votes"
 msgstr "&Vezi voturile"
@@ -12415,7 +12456,7 @@ msgid "Online"
 msgstr "Online"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_events.py
-#: client/telegram/panel_presence.py
+#: client/main_window/shortcuts.py client/telegram/panel_presence.py
 msgctxt "presence_unavailable"
 msgid "No presence information available"
 msgstr "Nu sunt disponibile informații despre prezență"
@@ -12989,7 +13030,8 @@ msgstr ""
 "&Folosiți reacții rapide fixe: alegeți emoji-ul pentru fiecare dintre cele "
 "12 poziții, în loc să le ordonați după cele mai utilizate"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_reactions.py
 #: client/ui/conversation_panel/message_list.py
 #: client/ui/conversation_panel/message_rendering.py
 #: client/ui/conversations.py
@@ -13145,7 +13187,7 @@ msgid "This chat was locked on your phone, so it was closed."
 msgstr "Această conversație a fost blocată pe telefon, așa că a fost închisă."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/status_tab/status_composer.py
+#: client/status_tab/status_composer.py client/telegram/panel_attachments.py
 #: client/ui/conversation_panel/attachments.py
 msgctxt "remove_attachment"
 msgid "Remove attachment"
@@ -13157,6 +13199,7 @@ msgid "Remove link preview"
 msgstr "Eliminați previzualizarea linkului"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 #: client/ui/dialogs/conversation_data_dialog.py
 msgctxt "remove_member"
 msgid "Remove member"
@@ -13406,6 +13449,7 @@ msgid "This message has no file to save"
 msgstr "Acest mesaj nu are niciun fișier de salvat"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_messages.py
 msgctxt "save_as_nothing_to_save_bulk"
 msgid "None of the selected messages has a file to save"
@@ -13523,8 +13567,7 @@ msgctxt "search_conversations"
 msgid "Search chats"
 msgstr "Căutați conversații"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_media_browser.py client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
 msgctxt "search_in_conv"
 msgid "Search in chat"
 msgstr "Căutați în conversație"
@@ -13545,7 +13588,7 @@ msgctxt "search_next_result"
 msgid "Next result"
 msgstr "Următorul rezultat"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
 #: client/ui/conversation_panel/message_search.py
 msgctxt "search_no_results"
 msgid "No results found."
@@ -13585,7 +13628,7 @@ msgctxt "search_prev_result"
 msgid "Previous result"
 msgstr "Rezultat anterior"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
 #: client/ui/conversation_panel/message_search.py
 #, python-brace-format
 msgctxt "search_result"
@@ -13605,6 +13648,7 @@ msgid "seconds"
 msgstr "secunde"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 #: client/ui/conversation_panel/bulk_messages.py
 #: client/ui/dialogs/settings_dialog.py
 msgctxt "select_folder_dialog_title"
@@ -13649,7 +13693,8 @@ msgid "Selected"
 msgstr "Selectat"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/main_window/chat_list.py
-#: client/ui/chat_lock.py client/ui/conversation_panel/forwarding.py
+#: client/telegram/panel_selection.py client/ui/chat_lock.py
+#: client/ui/conversation_panel/forwarding.py
 #: client/ui/conversation_panel/message_rendering.py
 #: client/ui/dialogs/call_invite_marks.py
 #: client/ui/dialogs/transcription_model_marks.py
@@ -13678,7 +13723,8 @@ msgctxt "self_chat_name"
 msgid "Me (messages to myself)"
 msgstr "Eu (mesaje pentru mine)"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py client/ui/conversations.py
 #: client/ui/dialogs/attach_contact_dialog.py
 #: client/ui/dialogs/new_poll_dialog.py
 msgctxt "send_attachment"
@@ -13695,8 +13741,9 @@ msgstr ""
 "Dacă un mesaj nu poate fi trimis, actualizați WinZapp și conexiunea "
 "WhatsApp, apoi încercați din nou."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/conversations.py
-#: client/ui/telegram_panel.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py client/telegram/panel_long_text.py
+#: client/ui/conversations.py client/ui/telegram_panel.py
 msgctxt "send_message"
 msgid "Send message"
 msgstr "Trimite mesaj"
@@ -14748,6 +14795,7 @@ msgid "End"
 msgstr "End"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+#: client/telegram/panel_group_members.py
 msgctxt "shortcut_key_enter"
 msgid "Enter"
 msgstr "Enter"
@@ -16212,7 +16260,7 @@ msgctxt "status_error"
 msgid "Could not post the status."
 msgstr "Nu s-a putut posta starea."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "status_failed"
 msgid "Failed to send"
@@ -18137,7 +18185,9 @@ msgid "Interface"
 msgstr "Interfață"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_blocked_people.py
 #: client/telegram/panel_call_history.py
+#: client/telegram/panel_group_members.py
 msgctxt "telegram_action_failed"
 msgid "Telegram could not complete this action."
 msgstr "Telegram nu a putut finaliza această acțiune."
@@ -18203,11 +18253,6 @@ msgctxt "telegram_attachment"
 msgid "Telegram attachment"
 msgstr "Atașament Telegram"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
-msgctxt "telegram_attachment_caption"
-msgid "Attachment caption (optional)"
-msgstr "Descrierea atașamentului (opțională)"
-
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_attachment_open_failed"
 msgid "Could not open the attachment. Use Save attachment if available."
@@ -18254,6 +18299,20 @@ msgstr ""
 "Acest pas de autentificare nu este încă acceptat. Folosește altă metodă în "
 "Telegram."
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_auto_delete_off"
+msgid "Automatic deletion of messages turned off"
+msgstr "Ștergerea automată a mesajelor a fost dezactivată"
+
+#. Row of a Telegram message; {days} is after how many days
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_auto_delete_on"
+msgid "Automatic deletion of messages turned on, days: {days}"
+msgstr "Ștergerea automată a mesajelor a fost activată, zile: {days}"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_auto_translation_off"
 msgid "Automatic translation disabled for this Telegram chat."
@@ -18270,6 +18329,61 @@ msgstr ""
 msgctxt "telegram_back"
 msgid "Back to Telegram chats"
 msgstr "Înapoi la chat-urile Telegram"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_birthdate_suggested"
+msgid "Suggested date of birth"
+msgstr "Dată de naștere sugerată"
+
+#. Telegram: spoken once the person or bot {name} has been blocked; the list
+#. is telegram_blocked_people
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_block_done"
+msgid "Blocked: {name}. You will find them in Blocked people."
+msgstr "A fost blocat: {name}. Se află acum la Persoane blocate."
+
+#. Telegram: spoken when the Block shortcut is pressed on a group or channel
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_block_people_only"
+msgid "Only people and bots can be blocked, not groups or channels."
+msgstr "Puteți bloca doar persoane și boți, nu grupuri sau canale."
+
+#. Telegram: spoken when the Block shortcut is pressed on Saved Messages or on
+#. an account of Telegram itself
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_block_refused"
+msgid "This account cannot be blocked."
+msgstr "Acest cont nu poate fi blocat."
+
+#. Telegram: a line of the window about a person or bot whom this account has
+#. blocked
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_blocked_line"
+msgid "You have blocked this account."
+msgstr "Ați blocat acest cont."
+
+#. Telegram: spoken when Open chat is pressed in the window of blocked people
+#. for somebody with whom there is no chat
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_blocked_no_chat"
+msgid "There is no chat with this person."
+msgstr "Nu există nicio conversație cu această persoană."
+
+#. Telegram: the only row of the window of blocked people while there are none
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_blocked_nobody"
+msgid "You have not blocked anyone in Telegram."
+msgstr "Nu ați blocat pe nimeni pe Telegram."
+
+#. Telegram: row of the navigation list and title of the window that lists the
+#. people this account has blocked
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
+msgctxt "telegram_blocked_people"
+msgid "Blocked people"
+msgstr "Persoane blocate"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_bookmarks_menu"
@@ -18300,6 +18414,18 @@ msgctxt "telegram_bot_commands"
 msgid "Bot commands"
 msgstr "Comenzile botului"
 
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bot_created"
+msgid "Bot created"
+msgstr "Bot creat"
+
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bot_invitation"
+msgid "Invitation to chat with a bot"
+msgstr "Invitație la o conversație cu un bot"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_bot_label"
 msgid "Bot"
@@ -18312,12 +18438,12 @@ msgctxt "telegram_bot_open_link_confirm"
 msgid "Open the link returned by the bot? {url}"
 msgstr "Deschideți linkul trimis de bot? {url}"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_links.py
 msgctxt "telegram_bot_start"
 msgid "Start bot"
 msgstr "Pornește botul"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_bot_chat.py
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_links.py
 #, python-brace-format
 msgctxt "telegram_bot_start_confirm"
 msgid "Start {name}?"
@@ -18327,6 +18453,146 @@ msgstr "Porniți botul {name}?"
 msgctxt "telegram_bot_write_access"
 msgid "Bot allowed to send messages"
 msgstr "Botul a primit permisiunea de a trimite mesaje"
+
+#. Telegram, several selected chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_clear_confirm"
+msgid ""
+"Clear all messages from the selected Telegram chats? Number of chats: "
+"{count}. The messages disappear only for you, and the chats stay in your "
+"list. This cannot be undone."
+msgstr ""
+"Goliți toate mesajele din conversațiile Telegram selectate? Număr de "
+"conversații: {count}. Mesajele dispar doar pentru dvs., iar conversațiile "
+"rămân în listă. Această acțiune nu poate fi anulată."
+
+#. Telegram, several selected chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_delete_chats_confirm"
+msgid ""
+"Delete the selected Telegram chats from your list, with all their messages? "
+"Number of chats: {count}. They disappear only for you, and you do not leave "
+"any group. This cannot be undone."
+msgstr ""
+"Ștergeți din listă conversațiile Telegram selectate, cu toate mesajele lor? "
+"Număr de conversații: {count}. Dispar doar pentru dvs. și nu părăsiți niciun"
+" grup. Această acțiune nu poate fi anulată."
+
+#. Question, followed on a new line by telegram_bulk_left_out when some cannot
+#. be deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_delete_confirm"
+msgid "Delete the selected Telegram messages? Number of messages: {count}."
+msgstr "Ștergeți mesajele Telegram selectate? Număr de mesaje: {count}."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_deleted"
+msgid "Messages deleted: {count}."
+msgstr "Mesaje șterse: {count}."
+
+#. After the result of a Telegram bulk action, for example: Messages deleted:
+#. 3. Could not be done: 1.
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_selection.py
+#, python-brace-format
+msgctxt "telegram_bulk_failed"
+msgid "Could not be done: {count}."
+msgstr "Nu s-a reușit: {count}."
+
+#. Spoken once when a Telegram bulk action on many chats or messages begins
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+msgctxt "telegram_bulk_in_progress"
+msgid "This will take a moment, please wait."
+msgstr "Va dura puțin, așteptați."
+
+#. Telegram bulk question: how many selected messages or chats will not be
+#. touched
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_left_out"
+msgid "Left alone, because Telegram does not allow this: {count}."
+msgstr "Omise, deoarece Telegram nu permite: {count}."
+
+#. Telegram bulk action on messages or chats, none of which allow it
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+msgctxt "telegram_bulk_none_allowed"
+msgid "Telegram does not allow this for anything you selected."
+msgstr "Telegram nu permite acest lucru pentru niciun element selectat."
+
+#. First line of a question about several Telegram chats when only one is
+#. selected
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_chats.py
+#, python-brace-format
+msgctxt "telegram_bulk_one_chat"
+msgid "Chat: {name}."
+msgstr "Conversație: {name}."
+
+#. Copy, forward or save with messages selected in a Telegram chat with
+#. protected content
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_content.py
+msgctxt "telegram_bulk_protected"
+msgid ""
+"This chat does not allow its messages to be copied, forwarded or saved."
+msgstr ""
+"Această conversație nu permite copierea, redirecționarea sau salvarea "
+"mesajelor."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_saved"
+msgid "Files saved: {count}."
+msgstr "Fișiere salvate: {count}."
+
+#. In the question before, and in the result after, clearing or deleting
+#. several Telegram chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_bulk_saved_left"
+msgid "Saved Messages are left alone."
+msgstr "Mesaje salvate rămâne neatinsă."
+
+#. Below the translations, when too many Telegram messages were selected
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
+#, python-brace-format
+msgctxt "telegram_bulk_translate_limit"
+msgid ""
+"At most {limit} messages are translated at a time. Not translated: {count}."
+msgstr "Se traduc cel mult {limit} de mesaje o dată. Netraduse: {count}."
+
+#. A WhatsApp shortcut for several messages (transcribe, summarize) pressed in
+#. Telegram
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+msgctxt "telegram_bulk_unavailable"
+msgid "This bulk action is not available in Telegram."
+msgstr "Această acțiune în bloc nu este disponibilă în Telegram."
+
+#. Line of a question about selected Telegram chats or messages: how many of
+#. them the list does not show, for example because of a search
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_selection.py
+#, python-brace-format
+msgctxt "telegram_bulk_unlisted"
+msgid "Of these, not in the list now: {count}."
+msgstr "Dintre acestea, nu apar acum în listă: {count}."
+
+#. The title is the command, for example: Archive selected chats
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_bulk_unlisted_confirm"
+msgid ""
+"Do this with all the selected Telegram chats? Number of chats: {count}."
+msgstr ""
+"Faceți acest lucru cu toate conversațiile Telegram selectate? Număr de "
+"conversații: {count}."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_call_group"
@@ -18374,15 +18640,73 @@ msgctxt "telegram_calls_list_ongoing"
 msgid "Ongoing calls"
 msgstr "Apeluri în curs"
 
+#. Keyboard help: Escape while files wait to be sent
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_cancel_attachments"
+msgid "Cancel sending files"
+msgstr "Renunță la trimiterea fișierelor"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_cancel_reply"
 msgid "Cancel reply"
 msgstr "Anulează răspunsul"
 
+#. Spoken when a folder, or a file that was deleted meanwhile, is pasted into
+#. a Telegram chat; {names} lists them
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+#, python-brace-format
+msgctxt "telegram_cannot_be_sent"
+msgid "Cannot be sent: {names}"
+msgstr "Nu se poate trimite: {names}"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+msgctxt "telegram_caption_sent_separately"
+msgid ""
+"The caption is too long for Telegram. It will be sent as text before the "
+"file."
+msgstr ""
+"Descrierea este prea lungă pentru Telegram. Va fi trimisă ca text înaintea "
+"fișierului."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_change_api"
 msgid "Change API credentials"
 msgstr "Schimbă datele API"
+
+#. Telegram channel info window and edit: getSupergroupFullInfo failed
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_details_failed"
+msgid "Telegram did not send the channel's full details."
+msgstr "Telegram nu a trimis toate datele canalului."
+
+#. Telegram channel info: the linked discussion group
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#, python-brace-format
+msgctxt "telegram_channel_discussion"
+msgid "Discussion group: {name}"
+msgstr "Grup de discuții: {name}"
+
+#. Telegram channel edit: {changes} lists the field names not saved
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_channel_edit_partial"
+msgid "Some changes were not saved: {changes}."
+msgstr "Unele modificări nu au fost salvate: {changes}."
+
+#. Telegram channel edit: the details needed to edit could not be read
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_edit_unavailable"
+msgid "The channel cannot be edited now: Telegram did not send its details."
+msgstr "Canalul nu poate fi editat acum: Telegram nu i-a trimis datele."
+
+#. Telegram channel info, after the channel name (lowercase mark, like
+#. 'verified')
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_fake"
+msgid "marked as fake by Telegram"
+msgstr "marcat ca fals de Telegram"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
@@ -18395,7 +18719,7 @@ msgctxt "telegram_channel_follow_pending"
 msgid "Request to follow the channel sent."
 msgstr "Cererea de urmărire a canalului a fost trimisă."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
 msgctxt "telegram_channel_info"
 msgid "Channel info"
 msgstr "Informații despre canal"
@@ -18406,11 +18730,89 @@ msgctxt "telegram_channel_label"
 msgid "Channel"
 msgstr "Canal"
 
+#. Telegram channel edit, reactions choice: all emoji; sending it turns paid
+#. Star reactions off
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_reactions_all_unpaid"
+msgid "Any emoji (turns off paid Star reactions)"
+msgstr "Orice emoji (dezactivează reacțiile plătite cu Stele)"
+
+#. Telegram channel edit, reactions choice: pick emoji in a list after OK
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_reactions_choose"
+msgid "Choose emoji..."
+msgstr "Alegeți emoji..."
+
+#. Telegram: count of custom (sticker) emoji allowed as reactions
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#, python-brace-format
+msgctxt "telegram_channel_reactions_custom"
+msgid "custom emoji: {count}"
+msgstr "emoji personalizate: {count}"
+
+#. Telegram channel reactions setting: only these emoji
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+#, python-brace-format
+msgctxt "telegram_channel_reactions_only"
+msgid "Only {emojis}"
+msgstr "Doar {emojis}"
+
+#. Telegram: Star (paid) reactions are on, in a list of allowed reactions
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_reactions_paid"
+msgid "paid Star reactions"
+msgstr "reacții plătite cu Stele"
+
+#. Telegram channel edit: title of the emoji checklist
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_reactions_title"
+msgid "Allowed reactions"
+msgstr "Reacții permise"
+
+#. Telegram channel info, after the channel name (lowercase mark, like
+#. 'verified')
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_scam"
+msgid "marked as a scam by Telegram"
+msgstr "marcat ca înșelătorie de Telegram"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_channel_search_choice"
 msgid "Open the channel {name} to preview it, or follow it."
 msgstr "Deschideți canalul {name} pentru previzualizare sau îl urmăriți?"
+
+#. Telegram channel edit checkbox
+#. (toggleSupergroupSignMessages.show_message_sender), Telegram's Show
+#. Authors' Profiles
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_show_authors"
+msgid "Show the authors' &profiles"
+msgstr "Afișați &profilurile autorilor"
+
+#. Telegram channel edit checkbox (toggleSupergroupSignMessages.sign_messages)
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_channels.py
+msgctxt "telegram_channel_sign_messages"
+msgid "&Sign posts with the author's name"
+msgstr "&Semnați postările cu numele autorului"
+
+#. Telegram channel info line when sign_messages is on
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_signed"
+msgid "Posts are signed with the author's name."
+msgstr "Postările sunt semnate cu numele autorului."
+
+#. Telegram channel info line when show_message_sender is on
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/channel_info.py
+msgctxt "telegram_channel_signed_profiles"
+msgid "Posts show the authors' profiles."
+msgstr "Postările arată profilurile autorilor."
+
+#. Telegram channel edit: OK pressed without any change
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_channel_unchanged"
+msgid "No changes to save."
+msgstr "Nu există modificări de salvat."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
@@ -18423,11 +18825,32 @@ msgctxt "telegram_chat_archived"
 msgid "Chat archived."
 msgstr "Conversația a fost arhivată."
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_background_changed"
+msgid "Chat background changed"
+msgstr "Fundalul conversației a fost schimbat"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_boosted"
+msgid "Chat boosted"
+msgstr "Conversație promovată"
+
 #. Telegram chat history cleared, the chat stays listed
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_cleared"
 msgid "Telegram chat cleared."
 msgstr "Conversația Telegram a fost golită."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_created"
+msgid "Chat created"
+msgstr "Conversație creată"
 
 #. Telegram chat list deletion
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -18446,10 +18869,45 @@ msgctxt "telegram_chat_media"
 msgid "Chat links and media"
 msgstr "Linkuri și conținut media din conversație"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_owner_changed"
+msgid "Owner changed"
+msgstr "Proprietar schimbat"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_photo_changed"
+msgid "Photo changed"
+msgstr "Fotografie schimbată"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_photo_removed"
+msgid "Photo removed"
+msgstr "Fotografie eliminată"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_pinned"
 msgid "Chat pinned."
 msgstr "Conversația a fost fixată."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_protected"
+msgid "Saving and copying turned off"
+msgstr "Salvarea și copierea au fost dezactivate"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_renamed"
+msgid "Name changed"
+msgstr "Nume schimbat"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_restored"
@@ -18465,20 +18923,95 @@ msgstr ""
 "Tastarea în listă sare la numele conversațiilor. Caută conversații filtrează"
 " lista. Caută în Telegram găsește conversații publice."
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_theme_changed"
+msgid "Chat theme changed"
+msgstr "Tema conversației a fost schimbată"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chat_unpinned"
 msgid "Chat unpinned."
 msgstr "Conversația a fost desprinsă."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_unprotect_request"
+msgid "Request to turn on saving and copying"
+msgstr "Cerere de activare a salvării și copierii"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_unprotected"
+msgid "Saving and copying turned on"
+msgstr "Salvarea și copierea au fost activate"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chat_upgraded"
+msgid "Group upgraded to a supergroup"
+msgstr "Grup transformat în supergrup"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_chats"
 msgid "Telegram chats"
 msgstr "Chat-uri Telegram"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
-msgctxt "telegram_choose_attachment"
-msgid "Choose a file to send"
-msgstr "Alege un fișier de trimis"
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_marked_read"
+msgid "Chats marked as read."
+msgstr "Conversațiile au fost marcate ca citite."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_marked_unread"
+msgid "Chats marked as unread."
+msgstr "Conversațiile au fost marcate ca necitite."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_muted"
+msgid "Chats muted."
+msgstr "Conversații cu notificările dezactivate."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_chats_unmuted"
+msgid "Chats unmuted."
+msgstr "Notificările conversațiilor au fost activate."
+
+#. Spoken when a command is used on a Telegram message before Telegram has
+#. said what is allowed
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checking_message"
+msgid ""
+"Telegram is still checking what you can do with this message. Try again in a"
+" moment."
+msgstr ""
+"Telegram încă verifică ce puteți face cu acest mesaj. Încercați din nou în "
+"câteva clipe."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checklist"
+msgid "Checklist"
+msgstr "Listă de sarcini"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checklist_added"
+msgid "Added to the checklist"
+msgstr "Adăugat la lista de sarcini"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_checklist_changed"
+msgid "Checklist updated"
+msgstr "Listă de sarcini actualizată"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_chats.py
 msgctxt "telegram_choose_reaction"
@@ -18489,6 +19022,35 @@ msgstr "Alege o reacție"
 msgctxt "telegram_code"
 msgid "Telegram login code"
 msgstr "Cod de conectare Telegram"
+
+#. Spoken when the key of a command Telegram does not have is pressed in
+#. Telegram
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_command_unavailable"
+msgid "This command is not available in Telegram."
+msgstr "Această comandă nu este disponibilă în Telegram."
+
+#. Spoken when the key of a command is pressed where it cannot be used, for
+#. example Delete on a chat that cannot be deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/window_chrome.py client/telegram/panel_chats.py
+#: client/telegram/panel_read_state.py
+#: client/telegram/panel_unavailable_keys.py
+msgctxt "telegram_command_unavailable_here"
+msgid "This command is not available here."
+msgstr "Această comandă nu este disponibilă aici."
+
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_community_added"
+msgid "Chat added to a community"
+msgstr "Conversație adăugată la o comunitate"
+
+#. Row of a Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_community_removed"
+msgid "Chat removed from the community"
+msgstr "Conversație eliminată din comunitate"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_composer"
@@ -18520,6 +19082,18 @@ msgctxt "telegram_connection_error"
 msgid "Telegram connection error."
 msgstr "Eroare de conexiune Telegram."
 
+#. Spoken when the connection to Telegram has been down for a while
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connection_lost"
+msgid "No connection to Telegram."
+msgstr "Nicio conexiune la Telegram."
+
+#. Spoken when the lost connection to Telegram is back
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_connection_restored"
+msgid "Connection to Telegram restored."
+msgstr "Conexiune la Telegram restabilită."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_contact_added"
 msgid "Contact added in Telegram."
@@ -18536,6 +19110,13 @@ msgstr "{name} s-a alăturat Telegramului."
 msgctxt "telegram_contact_joined_telegram_summary"
 msgid "Joined Telegram"
 msgstr "S-a alăturat Telegramului"
+
+#. Spoken when Enter is pressed on a contact card in a Telegram chat and
+#. Telegram knows nobody with the number on it
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_contact_not_found"
+msgid "There is no Telegram account with this contact's number."
+msgstr "Nu există niciun cont Telegram cu numărul acestui contact."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 msgctxt "telegram_continue"
@@ -18567,7 +19148,16 @@ msgctxt "telegram_copy_profile_link"
 msgid "Copy public link"
 msgstr "Copiază linkul public"
 
+#. Spoken when a Telegram file asked to be copied has been downloaded, but
+#. another thing is on the clipboard by then
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_copy_superseded"
+msgid ""
+"The file was not copied, because something else was copied in the meantime."
+msgstr "Fișierul nu a fost copiat, pentru că între timp s-a copiat altceva."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 msgctxt "telegram_copy_username"
 msgid "Copy username"
 msgstr "Copiază numele de utilizator"
@@ -18593,6 +19183,13 @@ msgstr "Ștergeți mesajul selectat?"
 msgctxt "telegram_delete_prompt"
 msgid "Choose who can still see the message after deletion."
 msgstr "Alegeți pentru cine se șterge mesajul."
+
+#. Telegram people window: in place of the name of a person whose account was
+#. deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+msgctxt "telegram_deleted_account"
+msgid "Deleted account"
+msgstr "Cont șters"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_dice"
@@ -18624,6 +19221,23 @@ msgctxt "telegram_download_started"
 msgid "Downloading attachment…"
 msgstr "Se descarcă atașamentul…"
 
+#. Spoken when Edit is used on another person's Telegram message
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_edit_own_only"
+msgid "You can edit only your own messages."
+msgstr "Puteți edita doar propriile mesaje."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_edit_too_long"
+msgid ""
+"The text is too long for a Telegram message. Characters: {count}, limit: "
+"{limit}. Shorten it and try again."
+msgstr ""
+"Textul este prea lung pentru un mesaj Telegram. Caractere: {count}, limită: "
+"{limit}. Scurtați-l și încercați din nou."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_email"
 msgid "Email address"
@@ -18633,6 +19247,46 @@ msgstr "Adresă de e-mail"
 msgctxt "telegram_email_code"
 msgid "Email login code"
 msgstr "Cod de conectare din e-mail"
+
+#. Row of a Telegram message: 'photo, no longer available'; also after video,
+#. video message and voice message
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_expired_media"
+msgid "no longer available"
+msgstr "indisponibil"
+
+#. Spoken when a Telegram file the user asked to open has been downloaded
+#. after they left the chat; {name} is the file's name
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_file_ready"
+msgid "{name} has been downloaded. To open it, go back to its message."
+msgstr "{name} a fost descărcat. Pentru a-l deschide, revino la mesajul lui."
+
+#. Spoken when files chosen or pasted cannot be sent in this Telegram chat;
+#. {names} lists the files
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+#, python-brace-format
+msgctxt "telegram_files_not_allowed"
+msgid "This chat does not accept files of this kind: {names}"
+msgstr "Această conversație nu acceptă fișiere de acest fel: {names}"
+
+#. Spoken when Telegram refused files; {names} lists them
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+#, python-brace-format
+msgctxt "telegram_files_not_sent"
+msgid "Telegram did not send: {names}"
+msgstr "Telegram nu a trimis: {names}"
+
+#. Spoken when a command cannot be used in a Telegram chat because files
+#. chosen there are not sent yet
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+msgctxt "telegram_files_waiting"
+msgid "First send the attached files or press Escape to cancel them."
+msgstr "Mai întâi trimiteți fișierele atașate sau renunțați la ele cu Escape."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_filter_bots"
@@ -18659,6 +19313,40 @@ msgctxt "telegram_forwarded"
 msgid "Forwarded"
 msgstr "Redirecționat"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_game"
+msgid "Game"
+msgstr "Joc"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_game_score"
+msgid "Game score"
+msgstr "Scor în joc"
+
+#. Row of a Telegram message: a present somebody gave, followed by what it is
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_gift"
+msgid "Gift"
+msgstr "Cadou"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_giveaway"
+msgid "Giveaway"
+msgstr "Tombolă"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_giveaway_ended"
+msgid "Giveaway ended"
+msgstr "Tombolă încheiată"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_created"
 msgid "Telegram group created."
@@ -18669,15 +19357,20 @@ msgctxt "telegram_group_created_some_failed"
 msgid "Group created. Telegram could not add some contacts."
 msgstr "Grupul a fost creat. Telegram nu a putut adăuga unele contacte."
 
+#. Telegram: what was given is neither a link to a group or channel nor its
+#. @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_invalid"
-msgid "Enter a valid Telegram group invite link."
-msgstr "Introduceți un link valid de invitație la un grup Telegram."
+msgid "Enter a valid link to a Telegram group or channel, or its @name."
+msgstr ""
+"Introduceți un link valid al unui grup sau canal Telegram ori @numele."
 
+#. Telegram: prompt for a link to a group or channel, public or an invite, or
+#. its @username
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_prompt"
-msgid "Paste the group invite link."
-msgstr "Lipiți linkul de invitație la grup."
+msgid "Paste a link to the group or channel, or type its @name."
+msgstr "Lipiți un link al grupului sau canalului ori scrieți @numele."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_group_invite_unsupported"
@@ -18706,6 +19399,7 @@ msgid "Group members"
 msgstr "Membrii grupului"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
 msgctxt "telegram_group_members_unavailable"
 msgid "Telegram did not provide the member list."
 msgstr "Telegram nu a pus la dispoziție lista membrilor."
@@ -18715,7 +19409,7 @@ msgctxt "telegram_group_membership"
 msgid "Join or leave group"
 msgstr "Alătură-te grupului sau părăsește-l"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
 msgctxt "telegram_group_owner"
 msgid "Group owner"
 msgstr "Proprietarul grupului"
@@ -18783,6 +19477,20 @@ msgctxt "telegram_inline_results_label"
 msgid "Bot results"
 msgstr "Rezultatele botului"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_invoice"
+msgid "Invoice"
+msgstr "Factură"
+
+#. Telegram's New conversation dialog: button, and the caption of the prompt
+#. it opens
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
+msgctxt "telegram_join_by_link"
+msgid "Join a group or channel by lin&k"
+msgstr "Alăturare la un grup sau canal prin lin&k"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "telegram_join_group_confirm"
@@ -18810,6 +19518,51 @@ msgctxt "telegram_like_unavailable"
 msgid "The thumbs-up reaction is unavailable for this message."
 msgstr "Reacția de apreciere nu este disponibilă pentru acest mesaj."
 
+#. Yes/No question before opening a link whose address the Telegram message
+#. hides behind other words; {url} is the address
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+#, python-brace-format
+msgctxt "telegram_link_confirm"
+msgid ""
+"The message does not show where this link leads. Open it?\n"
+"\n"
+"{url}"
+msgstr ""
+"Mesajul nu arată unde duce acest link. Îl deschizi?\n"
+"\n"
+"{url}"
+
+#. Spoken when a link to a Telegram message leads nowhere
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_link_not_available"
+msgid ""
+"This message is not available. It may have been deleted, or you may not have"
+" access to its chat."
+msgstr ""
+"Acest mesaj nu este disponibil. Poate a fost șters sau nu ai acces la "
+"conversația lui."
+
+#. Spoken when a tg:// link in a Telegram message leads to something WinZapp
+#. has no window for
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_link_unsupported"
+msgid "WinZapp cannot open this Telegram link."
+msgstr "WinZapp nu poate deschide acest link Telegram."
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_live_location"
+msgid "Live location"
+msgstr "Locație în timp real"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_live_location_ended"
+msgid "Live location, no longer shared"
+msgstr "Locație în timp real, nu mai este partajată"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_loading_messages"
 msgid "Loading messages…"
@@ -18819,6 +19572,33 @@ msgstr "Se încarcă mesajele…"
 msgctxt "telegram_location"
 msgid "Location"
 msgstr "Locație"
+
+#. Question before marking every Telegram chat as read; {count} is how many
+#. are unread
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_mark_all_read_confirm"
+msgid ""
+"Are you sure you want to mark all Telegram chats as read, including channels"
+" and archived chats? Unread chats: {count}."
+msgstr ""
+"Sigur doriți să marcați toate conversațiile Telegram ca citite, inclusiv "
+"canalele și conversațiile arhivate? Conversații necitite: {count}."
+
+#. Spoken once every Telegram chat has been marked as read
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_mark_all_read_done"
+msgid "Telegram chats marked as read: {count}."
+msgstr "Conversații Telegram marcate ca citite: {count}."
+
+#. Spoken when "Mark all chats as read" is used in Telegram and nothing is
+#. unread
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_read_state.py
+msgctxt "telegram_mark_all_read_none"
+msgid "There are no unread chats in Telegram."
+msgstr "Nu există conversații necitite în Telegram."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_marked_read"
@@ -18943,12 +19723,6 @@ msgid "Load more results"
 msgstr "Încarcă mai multe rezultate"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_group_members.py
-msgctxt "telegram_more_members"
-msgid "Load more members"
-msgstr "Încarcă mai mulți membri"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_more_to_search"
 msgid ""
 "No match in the messages checked. Press the shortcut again to continue."
@@ -18960,6 +19734,12 @@ msgstr ""
 msgctxt "telegram_more_topics"
 msgid "Load more topics"
 msgstr "Încarcă mai multe subiecte"
+
+#. Telegram chat list, Bulk actions submenu
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_mute_selected"
+msgid "Mute selected chats"
+msgstr "Dezactivează notificările conversațiilor selectate"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_nav"
@@ -19026,6 +19806,21 @@ msgctxt "telegram_no_topics"
 msgid "No topics are available."
 msgstr "Nu există subiecte disponibile."
 
+#. A Telegram file failed to send after its chat was left; {message} names it,
+#. e.g. 'document report.pdf'
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_not_sent"
+msgid "Not sent on Telegram: {message}. Chat: {chat}."
+msgstr "Netrimis pe Telegram: {message}. Conversație: {chat}."
+
+#. Offline mode was turned on, but Telegram did not go offline
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_connection.py
+msgctxt "telegram_offline_failed"
+msgid "Telegram stays connected: offline mode covers only WhatsApp."
+msgstr "Telegram rămâne conectat: modul offline se aplică doar la WhatsApp."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_forum.py
 msgctxt "telegram_older_topics"
 msgid "Show older topics"
@@ -19038,7 +19833,7 @@ msgstr "Deschide atașamentul"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/main_window/combined_chat_menus.py
-#: client/telegram/panel_group_search.py
+#: client/telegram/panel_group_search.py client/telegram/people_dialog.py
 #: client/ui/conversation_panel/chat_menu.py
 msgctxt "telegram_open_chat"
 msgid "Open chat"
@@ -19064,6 +19859,13 @@ msgctxt "telegram_other_message"
 msgid "Unsupported message type"
 msgstr "Tip de mesaj neacceptat"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_paid_media"
+msgid "Paid photos or videos"
+msgstr "Fotografii sau videoclipuri cu plată"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
 msgctxt "telegram_panel_keyboard"
 msgid ""
@@ -19074,9 +19876,162 @@ msgstr ""
 "contextual. Escape revine la lista de chat-uri."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_parts_not_all_sent"
+msgid ""
+"Sent {sent} of {count} parts. The rest of the text is still in the message "
+"field."
+msgstr ""
+"Părți trimise: {sent} din {count}. Restul textului a rămas în câmpul de "
+"mesaj."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_password"
 msgid "Two-step verification password"
 msgstr "Parola pentru verificarea în doi pași"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_payment"
+msgid "Payment"
+msgstr "Plată"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_payment_refunded"
+msgid "Payment refunded"
+msgstr "Plată rambursată"
+
+#. Telegram people window: menu command, removes the selected person and bans
+#. them from coming back
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_block"
+msgid "Remove and block"
+msgstr "Eliminați și blocați"
+
+#. Telegram people window: question before removing and banning a person;
+#. {name} is their row: name, @username and role with commas
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_block_confirm"
+msgid ""
+"Remove from “{chat}” and block: {name}? This person will not be able to come"
+" back. You can lift the block only in another Telegram app."
+msgstr ""
+"Eliminați din „{chat}” și blocați: {name}? Această persoană nu va putea "
+"reveni. Blocarea se poate anula doar în altă aplicație Telegram."
+
+#. Telegram people window: spoken once {name} has been removed and banned
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_blocked"
+msgid "{name} was removed and blocked."
+msgstr "A fost eliminat și blocat: {name}."
+
+#. Telegram people window: menu command for the selected person
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_copy_name"
+msgid "Copy name"
+msgstr "Copiați numele"
+
+#. Telegram people window: spoken when Telegram refused to let this account
+#. remove {name}
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+#, python-brace-format
+msgctxt "telegram_people_no_rights"
+msgid ""
+"Telegram did not allow removing {name}. You may no longer have that right."
+msgstr ""
+"Telegram nu a permis eliminarea: {name}. Este posibil să nu mai aveți acest "
+"drept."
+
+#. Telegram people window, said after telegram_people_shown when Telegram
+#. lists only a part of a large channel
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+msgctxt "telegram_people_partial"
+msgid "Telegram does not list the others here; use search to find them."
+msgstr ""
+"Telegram nu afișează aici celelalte persoane; folosiți căutarea pentru a le "
+"găsi."
+
+#. Telegram people window: menu command, removes the selected follower from
+#. the channel
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_remove_channel"
+msgid "Remove from the channel"
+msgstr "Eliminați din canal"
+
+#. Telegram people window: question before removing a person from the group or
+#. channel {chat}; {name} is their row: name, @username and role with commas
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_remove_confirm"
+msgid "Remove from “{chat}”: {name}? This person will be able to come back."
+msgstr "Eliminați din „{chat}”: {name}? Această persoană va putea reveni."
+
+#. Telegram people window: question before removing a person whose account was
+#. deleted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_remove_deleted"
+msgid "Remove this deleted account from “{chat}”?"
+msgstr "Eliminați acest cont șters din „{chat}”?"
+
+#. Telegram people window: spoken when removing {name} failed
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people.py
+#, python-brace-format
+msgctxt "telegram_people_remove_failed"
+msgid "{name} could not be removed. Try again later."
+msgstr "Nu s-a putut elimina: {name}. Încercați din nou mai târziu."
+
+#. Telegram people window: spoken once {name} has been removed
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+#, python-brace-format
+msgctxt "telegram_people_removed"
+msgid "{name} was removed."
+msgstr "A fost eliminat: {name}."
+
+#. Telegram people window: spoken while Telegram removes a person
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py
+msgctxt "telegram_people_removing"
+msgid "Removing..."
+msgstr "Se elimină..."
+
+#. Telegram people window (a channel's followers or a group's members): label
+#. of the search field
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
+msgctxt "telegram_people_search"
+msgid "&Search people"
+msgstr "&Căutați persoane"
+
+#. Telegram people window: how many people the list holds and how many there
+#. are
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_blocked_people.py client/telegram/people.py
+#, python-brace-format
+msgctxt "telegram_people_shown"
+msgid "People shown: {shown} of {total}"
+msgstr "Persoane afișate: {shown} din {total}"
+
+#. Telegram people window: button and menu command, opens a private chat with
+#. the selected person
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_group_members.py client/telegram/people_dialog.py
+msgctxt "telegram_people_write"
+msgid "&Write a message"
+msgstr "&Scrieți un mesaj"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_phone"
@@ -19087,6 +20042,193 @@ msgstr "Număr de telefon cu prefixul țării"
 msgctxt "telegram_photo"
 msgid "Photo"
 msgstr "Fotografie"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_photo_suggested"
+msgid "Suggested profile photo"
+msgstr "Fotografie de profil sugerată"
+
+#. A line about a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_anonymous"
+msgid "Anonymous poll"
+msgstr "Sondaj anonim"
+
+#. Spoken in the window of a Telegram poll instead of voting: an option the
+#. user ticked has been removed meanwhile
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_changed"
+msgid ""
+"The options of the poll have changed. Check your answer and vote again."
+msgstr ""
+"Opțiunile sondajului s-au schimbat. Verifică răspunsul și votează din nou."
+
+#. Spoken when Vote is pressed in a Telegram poll with no answer ticked
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_choose"
+msgid "Tick an answer first."
+msgstr "Bifează mai întâi un răspuns."
+
+#. Says why one cannot vote in a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_closed"
+msgid "The poll is closed."
+msgstr "Sondajul este închis."
+
+#. After an answer of a Telegram quiz, in the list of answers: this one is
+#. correct
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+msgctxt "telegram_poll_correct"
+msgid "correct answer"
+msgstr "răspuns corect"
+
+#. The author's explanation of a Telegram quiz's answer
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_poll_explanation"
+msgid "Explanation: {text}"
+msgstr "Explicație: {text}"
+
+#. Says why one cannot vote in a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_members"
+msgid "Only people who have been in this chat for at least a day can vote."
+msgstr "Pot vota doar cei care sunt în această conversație de cel puțin o zi."
+
+#. Says that one cannot vote in a Telegram poll, for an unknown reason
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_no_vote"
+msgid "You cannot vote in this poll."
+msgstr "Nu poți vota în acest sondaj."
+
+#. Spoken when Retract vote is pressed in a Telegram poll without having voted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_not_voted"
+msgid "You have not voted."
+msgstr "Nu ai votat."
+
+#. Says, before or after voting, that a vote in a Telegram poll is final
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_once"
+msgid "You can vote only once; the vote cannot be changed."
+msgstr "Se poate vota o singură dată; votul nu poate fi schimbat."
+
+#. Context menu command of a Telegram poll: opens the window with its question
+#. and answers
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_open"
+msgid "Open poll"
+msgstr "Deschide sondajul"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_option_added"
+msgid "Poll option added"
+msgstr "Opțiune adăugată la sondaj"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_option_deleted"
+msgid "Poll option removed"
+msgstr "Opțiune eliminată din sondaj"
+
+#. A line about a Telegram poll that is not anonymous
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_public"
+msgid "Everyone can see who voted for what"
+msgstr "Toți pot vedea cine ce a votat"
+
+#. A line about a Telegram poll in quiz mode
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_quiz"
+msgid "Quiz: the author has set the correct answer"
+msgstr "Test: autorul a stabilit răspunsul corect"
+
+#. Button in the window of a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/poll_dialog.py
+msgctxt "telegram_poll_retract"
+msgid "&Retract vote"
+msgstr "&Retrage votul"
+
+#. Spoken after a vote in a Telegram poll was retracted
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+msgctxt "telegram_poll_retracted"
+msgid "Vote retracted"
+msgstr "Vot retras"
+
+#. Spoken after the user answered a Telegram quiz correctly
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+msgctxt "telegram_poll_right"
+msgid "Correct answer"
+msgstr "Răspuns corect"
+
+#. A line about a Telegram poll that closes by itself; {date} is a date and
+#. time, or only a time
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_poll_until"
+msgid "Open until: {date}"
+msgstr "Deschis până la: {date}"
+
+#. A line about a Telegram poll
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_poll_voters"
+msgid "People who voted: {count}"
+msgstr "Persoane care au votat: {count}"
+
+#. Spoken when View votes is pressed before Telegram shows who voted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_poll_votes_hidden"
+msgid "Telegram does not show the votes yet."
+msgstr "Telegram nu arată încă voturile."
+
+#. Spoken after the user answered a Telegram quiz incorrectly; {answer} is the
+#. correct answer
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/polls.py
+#, python-brace-format
+msgctxt "telegram_poll_wrong"
+msgid "Wrong answer. The correct one: {answer}"
+msgstr "Răspuns greșit. Cel corect: {answer}"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_post_approved"
+msgid "Suggested post approved"
+msgstr "Postare sugerată aprobată"
+
+#. Telegram message info (Alt+Shift+D): comments of a channel post
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_post_comments"
+msgid "Comments: {count}"
+msgstr "Comentarii: {count}"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_post_declined"
+msgid "Suggested post not accepted"
+msgstr "Postarea sugerată nu a fost acceptată"
+
+#. Telegram message info (Alt+Shift+D): interaction_info.forward_count
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_post_forwards"
+msgid "Forwards: {count}"
+msgstr "Redirecționări: {count}"
+
+#. Telegram message info (Alt+Shift+D): interaction_info.view_count
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_post_views"
+msgid "Views: {count}"
+msgstr "Vizualizări: {count}"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_preparing_voice"
@@ -19113,7 +20255,15 @@ msgctxt "telegram_previous_topic"
 msgid "Previous topic"
 msgstr "Subiectul anterior"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_price_changed"
+msgid "Price of sending a message changed"
+msgstr "Prețul trimiterii unui mesaj a fost schimbat"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_blocked_people.py
 #: client/telegram/panel_group_members.py
 msgctxt "telegram_profile"
 msgid "Show profile"
@@ -19123,6 +20273,12 @@ msgstr "Arată profilul"
 msgctxt "telegram_profile_empty"
 msgid "Telegram did not provide profile details."
 msgstr "Telegram nu a furnizat detalii despre profil."
+
+#. Row of a Telegram message, followed by the distance
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_proximity"
+msgid "People sharing their location are close to each other"
+msgstr "Persoanele care își partajează locația sunt aproape una de alta"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_public_link"
@@ -19159,6 +20315,13 @@ msgctxt "telegram_reactions"
 msgid "Reactions"
 msgstr "Reacții"
 
+#. Reactions list: people Telegram does not name
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_reactions_others"
+msgid "Others who reacted with {emoji}: {count}."
+msgstr "Alte persoane care au reacționat cu {emoji}: {count}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_received"
 msgid "Received"
@@ -19175,6 +20338,117 @@ msgctxt "telegram_replying"
 msgid "Replying to a message"
 msgstr "Răspuns la un mesaj"
 
+#. Telegram: button of the window about a person or bot, reports them to
+#. Telegram's moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report"
+msgid "&Report..."
+msgstr "&Raportează..."
+
+#. Telegram: spoken when the user cancels a report at any step
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_cancelled"
+msgid "The report was not sent."
+msgstr "Raportarea nu a fost trimisă."
+
+#. Telegram: label of the field for a comment that a report needs
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_comment"
+msgid "Comment for Telegram's moderators:"
+msgstr "Comentariu pentru moderatorii Telegram:"
+
+#. Telegram: line of the question before a report; {comment} is what the user
+#. wrote to the moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_comment_line"
+msgid "Comment: {comment}"
+msgstr "Comentariu: {comment}"
+
+#. Telegram: spoken when the comment that a report needs was left empty
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_comment_needed"
+msgid "Telegram requires a comment with this report."
+msgstr "Telegram cere un comentariu pentru această raportare."
+
+#. Telegram: label of the field for a comment that a report may have
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_comment_optional"
+msgid "Comment for Telegram's moderators (optional):"
+msgstr "Comentariu pentru moderatorii Telegram (opțional):"
+
+#. Telegram: question before the person or bot {name} is reported;
+#. telegram_report_reason_line may follow on a line of its own
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_confirm"
+msgid "Report {name} to Telegram?"
+msgstr "Raportați {name} către Telegram?"
+
+#. Telegram: button of the Message info window, reports the message to
+#. Telegram's moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_message"
+msgid "&Report message..."
+msgstr "&Raportează mesajul..."
+
+#. Telegram: question before a message sent by {name} is reported;
+#. telegram_report_reason_line may follow on a line of its own
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_report.py
+#, python-brace-format
+msgctxt "telegram_report_message_confirm"
+msgid "Report this message from {name} to Telegram?"
+msgstr "Raportați către Telegram acest mesaj de la {name}?"
+
+#. Telegram: spoken when a report must be about messages; names the Message
+#. info command and the telegram_report_message button
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_needs_message"
+msgid ""
+"Telegram asks which message you mean. Open Message info on it and choose "
+"Report message."
+msgstr ""
+"Telegram întreabă despre ce mesaj este vorba. Deschideți Informații despre "
+"mesaj la acel mesaj și alegeți Raportează mesajul."
+
+#. Telegram: line of the question before a report; {reason} is Telegram's own
+#. text
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_reason_line"
+msgid "Reason: {reason}"
+msgstr "Motiv: {reason}"
+
+#. Telegram: question before the stranger {name}, who wrote first, is reported
+#. for spam
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_report_spam_confirm"
+msgid "Report {name} to Telegram as spam?"
+msgstr "Raportați {name} către Telegram ca spam?"
+
+#. Telegram: title of the windows that ask about a report to Telegram's
+#. moderators
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_report_title"
+msgid "Report to Telegram"
+msgstr "Raportare către Telegram"
+
+#. Telegram: spoken once a report has been accepted
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_reported"
+msgid "Report sent to Telegram."
+msgstr "Raportarea a fost trimisă către Telegram."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_resend_wait"
+msgid ""
+"Telegram does not allow sending this message again yet. Try again in {time}."
+msgstr ""
+"Telegram nu permite încă retrimiterea acestui mesaj. Timp rămas: {time}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_resume_topic"
 msgid "Resume writing in the last topic"
@@ -19185,10 +20459,37 @@ msgctxt "telegram_return_to_reply"
 msgid "Return to the reply"
 msgstr "Înapoi la răspuns"
 
+#. Row of a Telegram message of photos and the like, none of which has a text
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+msgctxt "telegram_rich_message"
+msgid "Message without text"
+msgstr "Mesaj fără text"
+
+#. Yes/No question before downloading and opening a file that can run a
+#. program; {name} is the file, {type} its extension, such as EXE
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_content.py
+#, python-brace-format
+msgctxt "telegram_runnable_confirm"
+msgid ""
+"{name}\n"
+"\n"
+"This file is of the type {type}, which can run a program on your computer or change its settings. Open it only if you trust the sender. Open the file?"
+msgstr ""
+"{name}\n"
+"\n"
+"Acest fișier este de tip {type} și poate rula un program pe calculator sau îi poate schimba setările. Deschide-l doar dacă ai încredere în expeditor. Deschizi fișierul?"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_save_attachment"
 msgid "Save Telegram attachment"
 msgstr "Salvează atașamentul Telegram"
+
+#. Menu: forward the selected Telegram messages to the user's Saved Messages
+#. chat
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_save_selected_to_saved"
+msgid "Save selected to Saved Messages"
+msgstr "Salvează selecția în Mesaje salvate"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_save_to_saved"
@@ -19200,16 +20501,54 @@ msgctxt "telegram_saved_messages"
 msgid "Saved Messages"
 msgstr "Mesaje salvate"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
 #: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_screenshot"
+msgid "Screenshot taken"
+msgstr "Captură de ecran făcută"
+
+#. Telegram's New conversation dialog: button; also the caption of its prompt
+#. and of the results
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 msgctxt "telegram_search_groups"
-msgid "Search public Telegram groups"
-msgstr "Caută grupuri Telegram publice"
+msgid "Search &public Telegram groups"
+msgstr "Caută grupuri Telegram &publice"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_groups.py
 #: client/ui/telegram_panel.py
 msgctxt "telegram_search_public"
 msgid "Search Telegram"
 msgstr "Caută în Telegram"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_find.py
+msgctxt "telegram_searching"
+msgid "Searching..."
+msgstr "Se caută..."
+
+#. Telegram F1 and Ctrl+F1 help, for the chat list and the message list
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/panel_commands.py
+msgctxt "telegram_selection_help"
+msgid ""
+"Ctrl+Space selects a chat or a message and turns selection mode on. While "
+"anything is selected, Space alone selects and deselects too, Escape clears "
+"the selection, and the context menu begins with the bulk actions."
+msgstr ""
+"Ctrl+Spațiu selectează o conversație sau un mesaj și activează modul de "
+"selecție. Cât timp este selectat ceva, și tasta Spațiu selectează și "
+"deselectează, Escape anulează selecția, iar meniul contextual începe cu "
+"acțiunile în bloc."
+
+#. Ctrl+Space in the All conversations list
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/combined_chat_menus.py
+msgctxt "telegram_selection_not_shared"
+msgid ""
+"You can select several chats in the WhatsApp session and in the Telegram "
+"session, but not in this list."
+msgstr ""
+"Puteți selecta mai multe conversații în sesiunea WhatsApp și în sesiunea "
+"Telegram, dar nu în această listă."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_sender_media"
@@ -19220,6 +20559,16 @@ msgstr "Linkurile și conținutul media ale expeditorului"
 msgctxt "telegram_sender_profile"
 msgid "Show sender profile"
 msgstr "Arată profilul expeditorului"
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_sending_in_parts"
+msgid ""
+"The text is too long for one Telegram message. Sending it in {count} parts."
+msgstr ""
+"Textul este prea lung pentru un singur mesaj Telegram. Se trimite pe părți, "
+"număr de părți: {count}."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_sending_message"
@@ -19263,6 +20612,43 @@ msgctxt "telegram_shared_contact"
 msgid "Contact"
 msgstr "Contact"
 
+#. Row of a Telegram message, followed by the names of the people or chat
+#. shared with it
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_shared_with_bot"
+msgid "Shared with the bot"
+msgstr "Partajat cu botul"
+
+#. Spoken when the Telegram session was ended from another device
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_signed_out"
+msgid "You have been signed out of Telegram."
+msgstr "Sesiunea Telegram a fost închisă."
+
+#. Shown when several files are about to be sent to a Telegram group with slow
+#. mode
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_attachments.py
+msgctxt "telegram_slow_mode_files"
+msgid ""
+"Slow mode is on in this group, so you can send only one file at a time. "
+"Remove the other files."
+msgstr ""
+"În acest grup este activat modul lent, așa că puteți trimite un singur "
+"fișier odată. Eliminați celelalte fișiere."
+
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_long_text.py
+#, python-brace-format
+msgctxt "telegram_slow_mode_too_long"
+msgid ""
+"This text is too long for one message, and slow mode is on in this group, so"
+" it cannot be sent in parts. Shorten it to {limit} characters."
+msgstr ""
+"Acest text este prea lung pentru un singur mesaj, iar în acest grup este "
+"activat modul lent, deci nu poate fi trimis pe părți. Scurtați-l; numărul "
+"maxim de caractere: {limit}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_speed_double"
 msgid "Playback twice as fast, 2×"
@@ -19282,6 +20668,13 @@ msgstr "Redare la o dată și jumătate viteza normală, 1,5×"
 msgctxt "telegram_stop_recording"
 msgid "Stop recording"
 msgstr "Oprește înregistrarea"
+
+#. Row of a Telegram message: a story (a post that disappears) sent in the
+#. chat
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_story"
+msgid "Story"
+msgstr "Poveste"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_timeline_navigation"
@@ -19307,6 +20700,13 @@ msgstr "Subiect creat"
 msgctxt "telegram_topic_edited"
 msgid "Topic edited"
 msgstr "Subiect editat"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_hidden"
+msgid "Topic hidden"
+msgstr "Subiect ascuns"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/ui/telegram_panel.py
 #, python-brace-format
@@ -19334,6 +20734,13 @@ msgstr "Subiectul {name}"
 msgctxt "telegram_topic_reopened"
 msgid "Topic reopened"
 msgstr "Subiect redeschis"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_topic_shown"
+msgid "Topic no longer hidden"
+msgstr "Subiectul nu mai este ascuns"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_transcribe"
@@ -19385,10 +20792,33 @@ msgctxt "telegram_translation_unavailable"
 msgid "Translation is currently unavailable in Telegram."
 msgstr "Traducerea nu este disponibilă momentan în Telegram."
 
+#. Telegram: spoken once the person or bot {name} has been unblocked
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_unblock_done"
+msgid "Unblocked: {name}."
+msgstr "A fost deblocat: {name}."
+
+#. Telegram: spoken once the person or bot {name} has been unblocked, and the
+#. chat with them is in the chat list or the archive again
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_unblock_done_chat"
+msgid "Unblocked: {name}. The chat is back in its place."
+msgstr "A fost deblocat: {name}. Conversația a revenit la locul ei."
+
+#. Telegram chat list, Bulk actions submenu
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_unmute_selected"
+msgid "Unmute selected chats"
+msgstr "Activează notificările conversațiilor selectate"
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/main_window/combined_chat_directory.py
+#: client/telegram/panel_block.py client/telegram/panel_bulk_chats.py
 #: client/telegram/panel_call_history.py client/telegram/panel_operations.py
-#: client/telegram/presentation.py client/ui/telegram_panel.py
+#: client/telegram/presentation.py client/telegram/unread_badge.py
+#: client/ui/telegram_panel.py
 msgctxt "telegram_unnamed_chat"
 msgid "Unnamed chat"
 msgstr "Chat fără nume"
@@ -19409,6 +20839,45 @@ msgctxt "telegram_video"
 msgid "Video"
 msgstr "Video"
 
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_ended"
+msgid "Video chat ended"
+msgstr "Chat video încheiat"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_invitation"
+msgid "Invitation to a video chat"
+msgstr "Invitație la un chat video"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_scheduled"
+msgid "Video chat scheduled"
+msgstr "Chat video programat"
+
+#. Row of a Telegram message, followed by a comma and a detail where there is
+#. one
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_video_chat_started"
+msgid "Video chat started"
+msgstr "Chat video început"
+
+#. Telegram voice message: spoken when recording stopped by itself because the
+#. disk is almost full
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_disk_full"
+msgid ""
+"Recording stopped because the disk is almost full. Send what was recorded or"
+" discard it."
+msgstr ""
+"Înregistrarea s-a oprit deoarece discul este aproape plin. Trimite ce s-a "
+"înregistrat sau renunță."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_voice_encode_failed"
 msgid "Could not prepare the voice message for sending."
@@ -19423,6 +20892,14 @@ msgstr "Microfonul nu a captat niciun sunet."
 msgctxt "telegram_voice_note"
 msgid "Voice message"
 msgstr "Mesaj vocal"
+
+#. Sending a recorded Telegram voice message while WinZapp's offline mode is
+#. on
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_voice_offline"
+msgid "Offline mode is on. Send the voice message once you turn it off."
+msgstr ""
+"Modul offline este activat. Trimite mesajul vocal după ce îl dezactivezi."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_voice_ready"
@@ -19533,7 +21010,7 @@ msgctxt "token_save_failed"
 msgid "Failed to save the user token."
 msgstr "Tokenul utilizatorului nu a putut fi salvat."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/ui/conversation_panel/message_list.py
 #: client/ui/conversation_panel/message_rendering.py
 msgctxt "total_label"
@@ -22400,6 +23877,7 @@ msgid "Translation finished: {count} messages translated."
 msgstr "Traducere încheiată: {count} mesaje traduse."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_messages.py
 msgctxt "translation_bulk_none"
 msgid "None of the selected messages has text to translate."
 msgstr "Niciunul dintre mesajele selectate nu conține text de tradus."
@@ -22550,7 +24028,7 @@ msgstr ""
 "{provider} pentru traducere?"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_translation.py
+#: client/telegram/panel_bulk_messages.py client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 msgctxt "translation_message"
 msgid "Translate message"
@@ -22717,8 +24195,7 @@ msgid "WhatsApp disconnected"
 msgstr "WhatsApp a fost deconectat"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/main_window/combined_chats.py
-#: client/telegram/panel_message_actions.py
+#: client/main_window/combined_chats.py client/telegram/panel_long_text.py
 #: client/ui/conversation_panel/accelerators.py
 #: client/ui/conversation_panel/conversation_navigation.py
 #: client/ui/conversation_panel/message_actions.py client/ui/conversations.py
@@ -23390,7 +24867,7 @@ msgctxt "unblock_confirm_msg"
 msgid "Are you sure you want to unblock {name}?"
 msgstr "Sigur doriți să deblocați {name}?"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po
+#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/people_dialog.py
 msgctxt "unblock_contact"
 msgid "Unblock"
 msgstr "Deblochează"
@@ -23417,7 +24894,8 @@ msgstr ""
 #: client/core/polls.py client/main_window/calls.py
 #: client/main_window/chat_list.py client/main_window/chats_store.py
 #: client/main_window/groups.py client/main_window/shortcuts.py
-#: client/status_tab/status_rules.py client/ui/contacts_panel.py
+#: client/status_tab/status_rules.py client/telegram/panel_report.py
+#: client/telegram/people.py client/ui/contacts_panel.py
 #: client/ui/conversation_panel/commerce.py
 #: client/ui/conversation_panel/contact_messages.py
 #: client/ui/conversation_panel/message_menu.py
@@ -24891,6 +26369,17 @@ msgstr ""
 "Permite ca Windows &să deschidă linkurile WhatsApp (invitații în grupuri, "
 "conversații și linkuri de apel) cu WinZapp"
 
+#. Spoken when a command that only concerns WhatsApp (F5, Disconnect...) is
+#. used while Telegram or the All conversations list is on screen
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/main_window/whatsapp_only.py
+msgctxt "whatsapp_only_command"
+msgid ""
+"This command concerns WhatsApp, so switch to the WhatsApp session first."
+msgstr ""
+"Această comandă ține de WhatsApp, așa că treceți mai întâi la sesiunea "
+"WhatsApp."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po client/updater.py
 #, python-brace-format
 msgctxt "wpp_force_reinstall_confirm_msg"
@@ -25154,6 +26643,14 @@ msgstr "&Da"
 msgctxt "yesterday_at"
 msgid "Yesterday at {time}"
 msgstr "Ieri la {time}"
+
+#~ msgctxt "telegram_attachment_caption"
+#~ msgid "Attachment caption (optional)"
+#~ msgstr "Descrierea atașamentului (opțională)"
+
+#~ msgctxt "telegram_choose_attachment"
+#~ msgid "Choose a file to send"
+#~ msgstr "Alege un fișier de trimis"
 
 #~ msgctxt "pinned_messages_choose"
 #~ msgid "Select a pinned message and press Enter to go to it in the history."

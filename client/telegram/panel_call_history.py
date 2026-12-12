@@ -116,7 +116,8 @@ class TelegramCallHistoryMixin:
             return
         tab = self.calls_pane.current_tab()
         page = self._call_pages[missed_call_query(tab)]
-        rows = [call_history_row(self._service, message, self) for message in page.entries(tab)]
+        rows = [call_history_row(self._service, message, self) for message in page.entries(tab)
+                if not self._service.is_blocked(message.key.chat_id)]
         more = page.loaded and page.next_offset is not None and not page.loading
         if not rows:
             status = ("loading" if page.loading else "telegram_action_failed" if page.failed else

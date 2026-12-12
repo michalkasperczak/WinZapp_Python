@@ -5,87 +5,28 @@ from unittest.mock import Mock
 import pytest
 
 from core import sound_system
-from telegram import message_sound
-from telegram.models import ChatKey, ChatPreview
+from core.foreground_sound import SCOPE_ACTIVE, SCOPE_OTHER
+from telegram.message_sound import play_foreground_sound
 
 SCOPES = ("current", "foreground", "background")
 
 
-def make_window(active=True, hidden=False, iconized=False, **settings):
-    return SimpleNamespace(settings=settings, _window_hidden=hidden, IsShown=lambda: True,
-                           IsIconized=lambda: iconized, IsActive=lambda: active,
-                           **{f"telegram_message_{scope}_sound": Mock() for scope in SCOPES})
-
-
-def make_panel(window, shown=True, chat=None):
-    chat = chat or ChatPreview(ChatKey("telegram", "account", 7), "Bot", "", 0, 0, True, "chatTypePrivate")
-    return SimpleNamespace(main_window=window, _current_chat=chat,
-                           messages_pane=SimpleNamespace(IsShownOnScreen=lambda: shown))
+def make_window(**settings):
+    return SimpleNamespace(settings=settings, **{f"telegram_message_{scope}_sound": Mock() for scope in SCOPES})
 
 
 def played(window):
     return [scope for scope in SCOPES if getattr(window, f"telegram_message_{scope}_sound").play.called]
 
 
-def arrive(panel, chat_id=7, topic_id=None):
-    message_sound.play_message_sound(panel, {"chat_id": chat_id, "topic_id": topic_id})
-
-
-@pytest.fixture(autouse=True)
-def no_quiet_hours(monkeypatch):
-    monkeypatch.setattr(message_sound, "is_quiet_hours_active", lambda: False)
-
-
-@pytest.mark.parametrize("window, chat_id, shown, sound", [
-    (dict(), 7, True, "current"),  # The open chat, a bot's reply for one.
-    (dict(), 8, True, "foreground"),
-    (dict(), 7, False, "foreground"),  # Open, but behind another view.
-    (dict(active=False), 7, True, "background"),
-    (dict(hidden=True), 7, True, "background"),  # In the tray.
-    (dict(iconized=True), 7, True, "background"),
+@pytest.mark.parametrize("choice, scope, sound", [
+    ("other", SCOPE_ACTIVE, "current"), ("active", SCOPE_OTHER, "foreground"),
+    ("active", SCOPE_ACTIVE, "background"), ("other", SCOPE_OTHER, "background"),
 ])
-def test_a_telegram_message_sounds_like_where_it_arrived(window, chat_id, shown, sound):
-    window = make_window(**window)
-    arrive(make_panel(window, shown), chat_id)
-    assert played(window) == [sound]
-
-
-@pytest.mark.parametrize("open_topic, topic_id, sound", [
-    (4, 4, "current"),
-    (4, 5, "foreground"),  # Another topic of the same forum.
-    (1, None, "current"),  # General carries no topic of its own.
-])
-def test_in_a_forum_only_the_open_topic_is_the_current_chat(open_topic, topic_id, sound):
-    window = make_window()
-    chat = ChatPreview(ChatKey("telegram", "account", 7, open_topic), "Forum", "", 0, 0, True,
-                       "chatTypeSupergroup", is_forum=True)
-    arrive(make_panel(window, chat=chat), topic_id=topic_id)
-    assert played(window) == [sound]
-
-
-@pytest.mark.parametrize("choice, chat_id", [("active", 7), ("other", 8)])
-def test_the_foreground_sound_choice_applies_to_telegram_too(choice, chat_id):
+def test_the_foreground_sound_choice_applies_to_telegram_too(choice, scope, sound):
     window = make_window(foreground_sounds={choice: "notification"})
-    arrive(make_panel(window), chat_id)
-    assert played(window) == ["background"]
-
-
-def test_quiet_hours_silence_only_the_background(monkeypatch):
-    monkeypatch.setattr(message_sound, "is_quiet_hours_active", lambda: True)
-    window = make_window(active=False)
-    arrive(make_panel(window))
-    assert played(window) == []
-    # In front of the user there is no toast for Windows to silence, as for WhatsApp.
-    window = make_window()
-    arrive(make_panel(window))
-    assert played(window) == ["current"]
-
-
-def test_a_burst_sounds_for_its_first_messages_only(monkeypatch):
-    monkeypatch.setattr(message_sound, "notification_allowed", lambda window: False)
-    window = make_window()
-    arrive(make_panel(window))
-    assert played(window) == []
+    play_foreground_sound(window, scope)
+    assert played(window) == [sound]
 
 
 def test_telegram_has_its_own_sound_events():

@@ -11,6 +11,7 @@ from ui.accessible import AccessibleName
 from .bot_buttons import bot_draft_prompts
 from .panel_content import openable_url
 from .panel_dialogs import Choice, choose, show_profile_text
+from .panel_links import is_telegram_link
 from .panel_message_actions import copy_allowed, message_identity
 
 
@@ -42,7 +43,10 @@ def run_bot_button(panel, message, button, *, reopen_menu):
             or button not in bot_buttons_for(panel, selected)):
         return
     if button.action == "open":
-        panel._open_telegram_link(button.value)
+        if is_telegram_link(button.value):  # Opens in WinZapp, which asks before joining.
+            panel._open_telegram_link(button.value)
+        else:
+            panel._open_shown_link(button.label, openable_url(button.value))
     elif button.action == "copy":
         panel._copy_to_clipboard(button.value)
     elif button.action == "draft":

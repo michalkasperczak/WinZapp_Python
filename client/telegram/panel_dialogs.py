@@ -9,6 +9,8 @@ import wx
 from ui.accessible import AccessibleMessagesListControl
 from ui.conversation_panel.forwarding import focus_first_result
 
+from .modal_windows import native_window, show_modal
+
 
 @dataclass(frozen=True, slots=True)
 class Choice:
@@ -23,17 +25,19 @@ def filter_choices(choices, query):
 
 class TelegramChoiceDialog(wx.Dialog):
     def __init__(self, parent, title, list_label, choices, *, multiple=False, results_first=False,
-                 selected_value=None):
+                 selected_value=None, checked=(), commands=()):
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.choices = choices
+        self.command = None
         self.multiple = multiple
-        self.checked = set()
+        self.checked = set(checked) if multiple else set()
         i18n = parent.i18n
         search_label = i18n.t("forward_search_label")
         self.search = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER, name=search_label.replace("&", ""))
         list_type = wx.CheckListBox if multiple else wx.ListBox
         self.results = list_type(self, name=list_label, size=(480, 260))
         self.results.SetAccessible(AccessibleMessagesListControl(list_label))
+        self.command_buttons = [wx.Button(self, label=text) for _, text in commands]
         self.ok = wx.Button(self, wx.ID_OK, i18n.t("ok"))
         self.ok.SetDefault()
         cancel = wx.Button(self, wx.ID_CANCEL, i18n.t("cancel"))
@@ -43,6 +47,9 @@ class TelegramChoiceDialog(wx.Dialog):
         buttons.Realize()
         layout = wx.BoxSizer(wx.VERTICAL)
         self._layout_picker_fields(layout, search_label, list_label, results_first)
+        for button, (command, _) in zip(self.command_buttons, commands):
+            button.Bind(wx.EVT_BUTTON, lambda event, command=command: self._pick_command(command))
+            layout.Add(button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 6)
         self.SetSizerAndFit(layout)
         self.SetMinSize(self.GetSize())
@@ -79,6 +86,8 @@ class TelegramChoiceDialog(wx.Dialog):
             self._focus_initial_control(True)
 
     def selected_values(self):
+        if self.command is not None:
+            return [self.command]
         if self.multiple:
             return [choice.value for choice in self.choices if choice.value in self.checked]
         index = self.results.GetSelection()
@@ -87,6 +96,10 @@ class TelegramChoiceDialog(wx.Dialog):
     def _accept(self, event):
         if self.selected_values():
             self.EndModal(wx.ID_OK)
+
+    def _pick_command(self, command):
+        self.command = command
+        self.EndModal(wx.ID_OK)
 
     def _result_key(self, event):
         if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and not event.GetModifiers():
@@ -130,15 +143,31 @@ class TelegramChoiceDialog(wx.Dialog):
         self._refresh_ok()
 
 
-def choose(parent, title, label, choices, *, multiple=False, results_first=False, selected_value=None):
+def choose(parent, title, label, choices, *, multiple=False, results_first=False, selected_value=None,
+           checked=(), commands=()):
+    """The chosen values; with *multiple*, the values in *checked* start checked.
+    *commands*, (value, label) pairs, are buttons under the list; pressing one
+    gives its value alone."""
     previous = wx.Window.FindFocus()
     with TelegramChoiceDialog(parent, title, label, choices, multiple=multiple, results_first=results_first,
-                              selected_value=selected_value) as dialog:
+                              selected_value=selected_value, checked=checked, commands=commands) as dialog:
         if results_first:
             wx.CallAfter(dialog._focus_visible_results)
-        values = dialog.selected_values() if dialog.ShowModal() == wx.ID_OK else []
+        values = dialog.selected_values() if show_modal(dialog) == wx.ID_OK else []
     restore_focus(previous)
     return values
+
+
+def confirm(parent, question, title):
+    """Yes or No; unlike in wx.MessageBox, Escape is No."""
+    t = parent.i18n.t
+    dialog = wx.MessageDialog(parent, question, title, wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
+    try:
+        dialog.SetOKCancelLabels(t("yes_button"), t("no_button"))
+        with native_window():
+            return dialog.ShowModal() == wx.ID_OK
+    finally:
+        dialog.Destroy()
 
 
 def restore_focus(control):
@@ -146,19 +175,65 @@ def restore_focus(control):
         control.SetFocus()
 
 
+class ProfileTextDialog(wx.Dialog):
+    """Lines of read-only text and a Close button."""
+
+    def __init__(self, parent, title, lines):
+        super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        self.i18n = parent.i18n
+        self.text = wx.TextCtrl(self, value="\n".join(lines), size=(550, 310), name=title,
+                                style=wx.TE_READONLY | wx.TE_MULTILINE)
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 8)
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        for button in self._create_buttons():
+            row.Add(button, 0, wx.RIGHT, 8)
+        close = wx.Button(self, wx.ID_CLOSE, self.i18n.t("close"))
+        close.Bind(wx.EVT_BUTTON, lambda event: self.EndModal(wx.ID_CLOSE))
+        self.SetEscapeId(wx.ID_CLOSE)
+        row.Add(close)
+        layout.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
+        self.SetSizerAndFit(layout)
+        self.text.SetInsertionPoint(0)
+        self.text.SetFocus()
+
+    def _create_buttons(self):
+        """The buttons between the text and Close."""
+        return ()
+
+    def show_lines(self, lines):
+        text = "\n".join(lines)
+        if self.text.GetValue() != text:
+            self.text.ChangeValue(text)
+            self.text.SetInsertionPoint(0)
+
+
+class InfoDialog(ProfileTextDialog):
+    """Lines of text with buttons under them: *commands*, (name, label,
+    handler) triples."""
+
+    def __init__(self, parent, title, lines, commands):
+        self._commands = commands
+        super().__init__(parent, title, lines)
+
+    def _create_buttons(self):
+        self.buttons = {}
+        for name, label, handler in self._commands:
+            self.buttons[name] = wx.Button(self, label=label)
+            self.buttons[name].Bind(wx.EVT_BUTTON, handler)
+        return self.buttons.values()
+
+    def offer(self, **offered):
+        """Show only the buttons that can be used now."""
+        for name, button in self.buttons.items():
+            if button.HasFocus() and not offered[name]:
+                self.text.SetFocus()
+            button.Show(offered[name])
+        self.Layout()
+
+
 def show_profile_text(parent, title, lines):
     previous = wx.Window.FindFocus()
-    with wx.Dialog(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER) as dialog:
-        details = wx.TextCtrl(dialog, value="\n".join(lines), size=(550, 310), name=title,
-                              style=wx.TE_READONLY | wx.TE_MULTILINE)
-        layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(details, 1, wx.EXPAND | wx.ALL, 8)
-        close = wx.Button(dialog, wx.ID_CLOSE, parent.i18n.t("close"))
-        close.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_CLOSE))
-        dialog.SetEscapeId(wx.ID_CLOSE)
-        layout.Add(close, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
-        dialog.SetSizerAndFit(layout)
-        details.SetInsertionPoint(0)
-        details.SetFocus()
-        dialog.ShowModal()
+    with ProfileTextDialog(parent, title, lines) as dialog:
+        show_modal(dialog)
     restore_focus(previous)

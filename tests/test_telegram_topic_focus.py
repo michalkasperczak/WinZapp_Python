@@ -33,7 +33,7 @@ class ForumPanel(TelegramForumMixin, TelegramOperationsMixin):
         self._selected_chat = lambda: self.parent
         self._voice_pending = lambda: False
         self._group_selection_is = lambda view, key: self._current_chat.key == key
-        self._focus_latest_message = Mock()
+        self._focus_opened_topic = Mock()
         self._open_chat_preview = Mock()
         self._set_status = Mock()
         self.i18n = SimpleNamespace(t=lambda key: "Opened {name}" if key == "telegram_topic_opened" else key)
@@ -67,7 +67,7 @@ def test_topic_picker_uses_current_topic_labels_and_the_cached_list(monkeypatch)
     picker.return_value = [panel.topics[2].key]
     panel._open_topic_list(panel._current_chat)
     panel._service.chat_action.assert_called_once()
-    panel._open_chat_preview.assert_called_once_with(panel.topics[2], after_open=panel._focus_latest_message)
+    panel._open_chat_preview.assert_called_once_with(panel.topics[2], after_open=panel._focus_opened_topic)
     second_parent = replace(panel.parent.key, chat_id=21)
     panel._topic_orders[second_parent] = ()
     panel._invalidate_forum_topics(panel.parent.key.chat_id)
@@ -188,7 +188,7 @@ def test_topic_steps_fetch_pages_when_opened_directly_and_stay_in_same_bot(monke
     initial.set_result({"topics": [panel.topics[2].key, panel.topics[1].key], "next_offset_forum_topic_id": 2})
     assert panel._service.chat_action.call_args.kwargs["offset_forum_topic_id"] == 2
     next_page.set_result({"topics": [panel.topics[0].key]})
-    panel._open_chat_preview.assert_called_once_with(panel.topics[0], after_open=panel._focus_latest_message)
+    panel._open_chat_preview.assert_called_once_with(panel.topics[0], after_open=panel._focus_opened_topic)
     panel.main_window.output.assert_called_once_with("Opened Topic 1", interrupt=True)
 
 
@@ -228,7 +228,7 @@ def test_topic_shortcuts_dispatch_from_composer_and_appear_in_help():
     TelegramCommandsMixin._run_action(panel, "messages", "forum_topics")
     panel._open_topic_list.assert_called_once_with(panel._current_chat)
     TelegramCommandsMixin._run_action(panel, "messages", "previous_topic")
-    panel._open_chat_preview.assert_called_once_with(panel.topics[0], after_open=panel._focus_latest_message)
+    panel._open_chat_preview.assert_called_once_with(panel.topics[0], after_open=panel._focus_opened_topic)
 
 
 def test_topic_picker_respects_capability_voice_and_configured_binding():
@@ -279,6 +279,8 @@ def test_other_bot_preview_and_delayed_focus_do_not_enter_current_history():
     panel = SimpleNamespace(account_id="local", _current_chat=SimpleNamespace(key=key, last_preview=foreign),
                             _history_is_current=lambda *args: True, _history_ready=False, _history_dirty=False,
                             _removed_message_ids=set(), _messages=[], _refresh_messages=Mock(), _status_key="",
+                            _read_chat_on_open=Mock(), _gap_before=lambda page: 0, _load_unread_ahead=Mock(),
+                            _read_loaded_arrival=Mock(), _history_at_latest=True,
                             _pending_message_jump=jump, messages_list=Mock(HasFocus=lambda: False),
                             IsShownOnScreen=lambda: True)
     panel._history_page = lambda future, key: TelegramHistoryMixin._history_page(panel, future, key)

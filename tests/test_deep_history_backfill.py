@@ -305,6 +305,7 @@ class _LoopStub:
         self._backfill_state_lock = threading.RLock()
         self._lid_to_phone = {}
         self._names = list(names)
+        self.telegram_panel = None
         self._deep_pending = list(deep_pending)
         self.walked = []
         self.returned_early = False

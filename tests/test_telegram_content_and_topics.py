@@ -1,23 +1,19 @@
-from concurrent.futures import Future
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import wx
-
 from telegram.bot_buttons import bot_draft_prompts, inline_buttons, message_bot_buttons
 from telegram.bot_chat import bot_advertisements, bot_commands
 from telegram.forum_topics import forum_list_fields, forum_next_cursor, forum_topic_preview
+from telegram.media_files import OutgoingFile
 from telegram.models import ChatKey, ChatPreview, MessagePreview, message_from_td
 from telegram.panel_bot_buttons import TelegramBotButtonsMixin, available_bot_buttons
 from telegram.panel_chat_filters import filter_chat_type
-from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_contacts import add_contact_request
 from telegram.panel_content import TelegramContentMixin, message_content_choices, openable_url
-from telegram.panel_group_members import member_choices
 from telegram.panel_media_browser import media_search_fields, media_sender
 from telegram.profiles import Profile, user_profile
-from telegram.requests import chat_request, get_history, send_document, send_text, send_voice_note
+from telegram.requests import chat_request, get_history, send_file, send_text, send_voice_note
 
 
 KEY = ChatKey("telegram", "test", -100005)
@@ -54,47 +50,6 @@ def test_open_message_choices_leave_format_handling_to_windows_and_honor_protect
     assert message_content_choices(preview(protected=True), message) == (("https://example.test/",), False)
 
 
-def test_native_photo_activation_uses_the_shared_viewer_and_respects_protection(tmp_path, monkeypatch):
-    from ui import media_viewer
-
-    path = tmp_path / "photo.jpg"
-    path.write_bytes(b"fixture")
-    future = Future()
-    future.set_result({"local": {"path": str(path), "is_downloading_completed": True}})
-    photo = MessagePreview(KEY, 10, "Caption", 0, False, "messagePhoto", True, file_id=2)
-    control = Mock(IsBeingDeleted=lambda: False, IsShownOnScreen=lambda: True, HasFocus=lambda: False)
-
-    class Panel(TelegramContentMixin):
-        i18n = SimpleNamespace(t=str)
-        main_window = object()
-        messages_list = control
-        _current_chat = preview()
-        _service = SimpleNamespace(download_file=Mock(return_value=future))
-        _properties_for = staticmethod(lambda message: {})
-        _message_at = staticmethod(lambda index: photo)
-        _can_play_message = staticmethod(lambda message: False)
-        _voice_pending = staticmethod(lambda: False)
-        _selection_is = Mock(return_value=True)
-        _stop_playback = Mock()
-
-    panel = Panel()
-    dialog = Mock()
-    dialog.__enter__ = Mock(return_value=dialog)
-    dialog.__exit__ = Mock()
-    viewer = Mock(return_value=dialog)
-    monkeypatch.setattr(wx, "GetApp", lambda: None)
-    monkeypatch.setattr(media_viewer, "MediaViewerDialog", viewer)
-    TelegramCommandsMixin._on_activate_message(panel, Mock(GetIndex=lambda: 0))
-    panel._service.download_file.assert_called_once_with(2, wait=True)
-    item, = viewer.call_args.args[2]
-    assert (item["kind"], item["caption"], item["loader"]()) == ("image", "Caption", str(path.resolve()))
-    dialog.ShowModal.assert_called_once_with()
-    control.SetFocus.assert_called_once_with()
-    panel._current_chat = preview(protected=True)
-    TelegramCommandsMixin._on_activate_message(panel, Mock(GetIndex=lambda: 0))
-    viewer.assert_called_once()
-
-
 def test_open_invitation_uses_win_zapp_group_preview(monkeypatch):
     from telegram import panel_content
 
@@ -118,14 +73,17 @@ def test_attachment_download_uses_windows_association_after_resolving_a_local_fi
     chat = preview()
     open_file = Mock()
     monkeypatch.setattr(panel_content.os, "startfile", open_file)
+    monkeypatch.setattr(panel_content.wx.Window, "FindFocus", lambda: None)
     pending = {}
-    service = SimpleNamespace(chat=Mock(return_value=chat), download_file=Mock())
-    panel = SimpleNamespace(_service=service, _set_status=Mock(), _properties_for=lambda m: {},
+    service = SimpleNamespace(chat=Mock(return_value=chat))
+    panel = SimpleNamespace(_service=service, _report_late=Mock(), _properties_for=lambda m: {}, _fetch_file=Mock(),
+                            _voice_pending=lambda: False, _may_open_file=lambda name: True,
+                            main_window=SimpleNamespace(IsActive=lambda: True),
                             _after_operation=lambda future, success, **kwargs: pending.update(success=success))
     TelegramContentMixin._open_telegram_attachment(panel, message, valid=lambda: True)
-    service.download_file.assert_called_once_with(2, wait=True)
+    panel._fetch_file.assert_called_once_with(2)
     pending["success"]({"local": {"is_downloading_completed": True, "path": str(unexpected)}})
-    panel._set_status.assert_called_once_with("telegram_attachment_open_failed")
+    panel._report_late.assert_called_once_with("telegram_attachment_open_failed")
     open_file.assert_not_called()
     pending["success"]({"local": {"is_downloading_completed": True, "path": str(attachment)}})
     open_file.assert_called_once_with(str(attachment.resolve()))
@@ -134,16 +92,6 @@ def test_attachment_download_uses_windows_association_after_resolving_a_local_fi
     pending["success"]({"local": {"is_downloading_completed": True, "path": str(attachment)}})
     assert [call.args for call in open_file.call_args_list] == [(str(attachment.resolve()),),
                                                                (str(attachment.resolve()), "openas")]
-
-
-def test_member_labels_hide_ids_and_mark_roles():
-    t = lambda key: {"telegram_group_owner": "Owner", "group_admin": "Admin"}.get(key, key)
-    raw = [{"member_id": {"@type": "messageSenderUser", "user_id": number}, "status": {"@type": kind}}
-           for number, kind in ((1, "chatMemberStatusCreator"), (2, "chatMemberStatusAdministrator"),
-                                (3, "chatMemberStatusMember"))]
-    profiles = {1: Profile("Anna", 1, username="anna"), 2: Profile("Ola", 2)}
-    result = member_choices(raw, lambda sender: profiles.get(sender.get("user_id")), t)
-    assert [row.label for row in result] == ["Anna, @anna, Owner", "Ola, Admin"]
 
 
 def test_inline_bot_buttons_only_send_a_callback_after_selection(monkeypatch):
@@ -253,7 +201,7 @@ def test_forum_history_and_all_outgoing_message_types_use_the_selected_topic(tmp
     history = get_history(key, before_message_id=50)
     assert history["@type"] == "getForumTopicHistory" and history["forum_topic_id"] == 17
     assert "only_local" not in history
-    for payload in (send_text(key, "Example"), send_document(key, str(source)), send_voice_note(key, str(source), 2)):
+    for payload in (send_text(key, "Example"), send_file(key, OutgoingFile(str(source))), send_voice_note(key, str(source), 2)):
         assert payload["topic_id"] == topic
     msg = message_from_td({"chat_id": KEY.chat_id, "id": 1, "topic_id": topic}, KEY.account_id)
     assert msg.key == key

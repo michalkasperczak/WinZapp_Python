@@ -56,8 +56,8 @@ def test_directory_event_burst_queues_one_refresh_and_preserves_other_events():
 
 def test_shared_connection_does_not_render_the_hidden_native_telegram_list():
     panel = SimpleNamespace(IsShownOnScreen=lambda: False, _set_status=Mock(), _show_pane=Mock(),
-                            _refresh_chats=Mock(), _service=SimpleNamespace(load_chats=Mock()),
-                            main_window=SimpleNamespace(navigation_panel=Mock()))
+                            _connection_lost=False, _refresh_chats=Mock(), _service=SimpleNamespace(load_chats=Mock()),
+                            _voice_keeps_chat=lambda: False, main_window=SimpleNamespace(navigation_panel=Mock()))
     TelegramPanel._authorization_state(panel, "authorizationStateReady")
     panel._refresh_chats.assert_not_called()
     panel._service.load_chats.assert_called_once_with(archived=True)
@@ -153,6 +153,7 @@ def test_message_send_confirmation_and_reaction_updates():
     assert events == [
         TelegramEvent("sent", {"chat_id": 9, "old_message_id": -1, "new_message_id": 10, "content_type": None}),
         TelegramEvent("send_failed", {"chat_id": 9, "old_message_id": -2, "new_message_id": 11,
-                                      "content_type": "messageVoiceNote"}),
+                                      "content_type": "messageVoiceNote", "message": {
+                                          "chat_id": 9, "id": 11, "content": {"@type": "messageVoiceNote"}}}),
         TelegramEvent("message_changed", {"chat_id": 9, "message_id": 10, "interaction": True}),
     ]

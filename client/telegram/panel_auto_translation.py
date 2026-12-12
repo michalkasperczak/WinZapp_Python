@@ -6,7 +6,9 @@ from time import monotonic
 import wx
 
 from .panel_message_actions import message_identity
-from .panel_translation import _message_text, _translation_error_status, telegram_translation_allowed, translation_target
+from .panel_translation import (
+    ASSEMBLED, _message_text, _translation_error_status, telegram_translation_allowed, translation_target,
+)
 
 
 SETTING = "telegram_automatic_translation_chats"
@@ -44,7 +46,8 @@ def automatic_translation_label(window, chat):
 
 def automatic_candidates(chat, messages):
     return [message for message in reversed(messages) if not message.is_outgoing
-            and telegram_translation_allowed(chat, message) and _message_text(message)][:RECENT_MESSAGES]
+            and telegram_translation_allowed(chat, message) and message.kind not in ASSEMBLED
+            and _message_text(message)][:RECENT_MESSAGES]
 
 
 def translation_cache_key(message, target):

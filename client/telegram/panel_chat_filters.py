@@ -8,6 +8,7 @@ from time import time
 import wx
 
 from core.shortcut_catalog import TELEGRAM_CHAT_FILTERS
+from .modal_windows import show_modal
 from .panel_dialogs import restore_focus
 
 
@@ -63,7 +64,7 @@ class TelegramChatFiltersMixin:
         with wx.SingleChoiceDialog(self, title, title, labels) as dialog:
             dialog.SetSelection(next(index for index, (key, _, _) in enumerate(filters)
                                      if key == self._active_chat_filter()))
-            index = dialog.GetSelection() if dialog.ShowModal() == wx.ID_OK else -1
+            index = dialog.GetSelection() if show_modal(dialog) == wx.ID_OK else -1
         restore_focus(focus)
         if 0 <= index < len(filters):
             self._set_chat_filter(filters[index][0])

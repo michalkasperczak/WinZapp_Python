@@ -80,9 +80,25 @@ class TelegramQuickChatsMixin:
         def unavailable():
             self.main_window.output(self.i18n.t("quick_chat_unavailable").format(digit=digit), interrupt=True)
 
+        self._open_chat_by_key(
+            key, unavailable,
+            lambda: quick_chat_key(self.main_window.settings, service.account_id, digit) == key)
+
+    def show_chat(self, key):
+        """Open the chat a Windows notification was shown for, or with None the view."""
+        from main_window.content_panels import TELEGRAM_COMMAND
+
+        TELEGRAM_COMMAND.execute(self.main_window)
+        # While signing in or disconnected, the view that appeared says so.
+        if key is not None and self._service is not None and not self.auth_pane.IsShown():
+            self._open_chat_by_key(key, lambda: self._set_status("telegram_action_failed"), lambda: True)
+
+    def _open_chat_by_key(self, key, unavailable, wanted):
+        """Open a chat that may not be loaded yet, if it is still *wanted* by then."""
+        service = self._service
+
         def valid():
-            return (self._service is service and self._can_open_group_dialog()
-                    and quick_chat_key(self.main_window.settings, service.account_id, digit) == key)
+            return self._service is service and self._can_open_group_dialog() and wanted()
 
         def open_chat(chat):
             if chat is not None:

@@ -140,6 +140,10 @@ class TrayIcon(wx.adv.TaskBarIcon):
                     )
                     if name:
                         names.append(name)
+        from telegram.unread_badge import telegram_unread
+        for name, unread in telegram_unread(mw):
+            total += unread
+            names.append(f"{name} (Telegram)")
         return total, names
 
     def _build_tooltip(self, total, names):

@@ -7,8 +7,9 @@ import wx
 
 from telegram.bot_buttons import BotButton
 from telegram.models import ChatKey, ChatPreview, MessagePreview
-from telegram.panel_bot_buttons import TelegramBotButtonsMixin
+from telegram.panel_bot_buttons import TelegramBotButtonsMixin, run_bot_button
 from telegram.panel_commands import TelegramCommandsMixin
+from telegram.panel_content import TelegramContentMixin
 from tests.conftest import hidden_frame
 
 KEY = ChatKey("telegram", "test", 500)
@@ -98,3 +99,23 @@ def test_keys_in_the_list_stay_in_the_list(monkeypatch, key, picked):
     assert panel._pick_listed_bot_button.called is picked
     assert event.Skip.called is not picked
     panel._start_typing.assert_not_called()
+
+
+@pytest.mark.parametrize("label,url,asks", [
+    ("Log in to mBank", "https://evil.test/", True), ("https://evil.test", "https://mbank.test/", True),
+    ("Log in", "evil.test", True), ("https://news.test", "https://news.test/", False),
+    ("News", "https://t.me/news", False), ("News", "tg://resolve?domain=news", False)])
+@pytest.mark.parametrize("agrees", [True, False])
+def test_a_button_that_hides_its_address_asks_first(label, url, asks, agrees):
+    button = BotButton(label, "open", url)
+    message = MessagePreview(KEY, 10, "Bot", 0, False, "messageText", True, bot_buttons=(button,))
+    panel = SimpleNamespace(
+        i18n=SimpleNamespace(t=lambda key: key + " {url}"), _service=object(), _open_telegram_link=Mock(),
+        _current_chat=ChatPreview(KEY, "Example", "", 0, 0, True, "chatTypePrivate", is_bot=True),
+        _selected_message=lambda: message, _properties_for=lambda message: {}, _confirm_opening=Mock(return_value=agrees))
+    panel._open_shown_link = lambda *args: TelegramContentMixin._open_shown_link(panel, *args)
+    run_bot_button(panel, message, button, reopen_menu=False)
+    assert panel._confirm_opening.called is asks
+    if asks:
+        assert "evil.test" in panel._confirm_opening.call_args.args[1] or "mbank.test" in panel._confirm_opening.call_args.args[1]
+    assert panel._open_telegram_link.called is (agrees or not asks)

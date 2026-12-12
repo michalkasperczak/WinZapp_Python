@@ -43,8 +43,9 @@ class CombinedChatDirectory:
         # The WhatsApp chat list keeps these dictionaries live. Read the small
         # set of columns we show so an unread count can change without a rebuild.
         # Check locks against their current state, including phone-side changes.
-        is_pinned = window.is_chat_pinned
-        entries = tuple((jid, name, chat.get("t"), chat.get("unreadCount"), is_pinned(jid))
+        is_pinned, is_muted = window.is_chat_pinned, window.is_chat_muted
+        # A timed mute ends with no event here, so it is read on every pass.
+        entries = tuple((jid, name, chat.get("t"), chat.get("unreadCount"), is_pinned(jid), is_muted(jid))
                         for chat, name in zip(getattr(panel, "_all_chats_list", ()), getattr(panel, "_all_chat_names", ()))
                         if (jid := chat.get("remoteJid")) and not window.is_chat_locked(jid))
         cached = not getattr(window, "_wa_connected", False)
@@ -56,8 +57,8 @@ class CombinedChatDirectory:
             ranks = {jid: rank for rank, jid in enumerate(entry[0] for entry in entries if entry[4])}
             self._whatsapp_rows = tuple(CombinedChat(ChatKey("whatsapp", account_id, jid), name or unnamed, session,
                                                      self._seconds(timestamp), int(unread or 0),
-                                                     cached=cached, pin_rank=ranks.get(jid))
-                                        for jid, name, timestamp, unread, _ in entries)
+                                                     cached=cached, pin_rank=ranks.get(jid), muted=muted)
+                                        for jid, name, timestamp, unread, _, muted in entries)
             self._whatsapp_state = state
         return self._whatsapp_rows
 
@@ -73,7 +74,8 @@ class CombinedChatDirectory:
             self._telegram_rows = ()
             return self._telegram_rows
         entries = service.combined_chat_entries(show_channels=channels_listed(getattr(self.window, "settings", None)))
-        state = (service, session, language, entries)
+        muted = service.muted_chat_ids()
+        state = (service, session, language, entries, muted)
         if self._telegram_state != state:
             unnamed = self.window.i18n.t("telegram_unnamed_chat")
             pinned = sorted((entry for entry in entries if entry[4] is not None),
@@ -81,7 +83,8 @@ class CombinedChatDirectory:
             ranks = {entry[0]: rank for rank, entry in enumerate(pinned)}
             self._telegram_rows = tuple(CombinedChat(ChatKey("telegram", service.account_id, chat_id),
                                                     title.strip() or unnamed, session, last, unread,
-                                                    pin_rank=ranks.get(chat_id), marked_unread=marked)
+                                                    pin_rank=ranks.get(chat_id), marked_unread=marked,
+                                                    muted=chat_id in muted)
                                         for chat_id, title, last, unread, _, marked in entries)
             self._telegram_state = state
         return self._telegram_rows

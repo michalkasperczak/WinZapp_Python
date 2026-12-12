@@ -93,3 +93,43 @@ def test_telegram_uses_the_next_free_account_slot_or_the_menu_only():
     assert TELEGRAM_COMMAND.shortcut_id(window) == "main.account[3]"
     window._account_hotkey_slots = dict.fromkeys(range(1, 10), "wa")
     assert TELEGRAM_COMMAND.shortcut_id(window) is None
+
+
+def test_accounts_menu_offers_whatsapp_beside_telegram(monkeypatch):
+    """A user who does not use Ctrl+Alt and the account's number gets back from
+    Telegram through the menu: the account row says the account's name, not
+    WhatsApp."""
+    import wx
+
+    window = SimpleNamespace(telegram_panel=None, combined_chats_panel=None, account_id="wa2",
+                             _account_hotkey_slots={1: "wa1", 2: "wa2"}, settings={},
+                             i18n=SimpleNamespace(t=lambda key: key), _ID_WHATSAPP=11,
+                             Bind=Mock(), _return_to_whatsapp=Mock(return_value=True),
+                             _show_whatsapp_chats=Mock())
+    window._whatsapp_menu_label = lambda: WindowChromeMixin._whatsapp_menu_label(window)
+    window._on_menu_whatsapp = lambda event: WindowChromeMixin._on_menu_whatsapp(window, event)
+    menu = Mock()
+    assert WindowChromeMixin._add_whatsapp_accounts_item(window, menu) is None
+    menu.Append.assert_not_called()
+
+    window.telegram_panel = object()
+    item = WindowChromeMixin._add_whatsapp_accounts_item(window, menu)
+    assert item is menu.Append.return_value
+    menu.AppendSeparator.assert_called_once_with()
+    menu.Append.assert_called_once_with(11, "WhatsApp\tCtrl+Alt+2")
+    window.Bind.assert_called_once_with(wx.EVT_MENU, window._on_menu_whatsapp, id=11)
+
+    telegram_menu = Mock()
+    TELEGRAM_COMMAND.add_accounts_item(window, telegram_menu, 8, separator=False)
+    telegram_menu.AppendSeparator.assert_not_called()
+    assert TELEGRAM_COMMAND.menu_label(window) == "telegram_nav\tCtrl+Alt+3"
+
+    window._account_hotkey_slots = {}
+    assert WindowChromeMixin._whatsapp_menu_label(window) == "WhatsApp"
+
+    WindowChromeMixin._on_menu_whatsapp(window, None)
+    window._return_to_whatsapp.assert_called_once_with("wa2")
+    window._show_whatsapp_chats.assert_not_called()
+    window._return_to_whatsapp.return_value = False
+    WindowChromeMixin._on_menu_whatsapp(window, None)
+    window._show_whatsapp_chats.assert_called_once_with()

@@ -4,20 +4,32 @@ from __future__ import annotations
 
 from concurrent.futures import Future
 from dataclasses import dataclass
-from time import monotonic
+import logging
+from time import monotonic, time
 from threading import Event, Lock, Thread
 from typing import Callable
 
+from .block_list import TelegramBlockServiceMixin
+from .chat_mute import TelegramMuteServiceMixin
+from .media_files import OutgoingFile
 from .models import ChatKey, ExternalReply, forum_topic_id
+from .reactions import unread_entries
 from .requests import (add_reaction, available_reactions, chat_request, close_chat, download_file,
                        forward_message, get_history, load_chats, message_request, open_chat,
-                       open_message_content, send_document, send_inline_result, send_text, send_voice_note,
-                       view_messages)
+                       open_message_content, read_chat_list, send_file, send_inline_result, send_text,
+                       send_voice_note, view_messages)
 from .service_directory import TelegramDirectoryMixin
 
 
+#: TDLib's or Telegram's refusal to let this account remove somebody.
+RIGHTS_ERRORS = frozenset(("CHAT_ADMIN_REQUIRED", "USER_ADMIN_INVALID", "Not enough rights",
+                           "Not enough rights to restrict/unrestrict chat member"))
+#: The only failure texts kept; any other might quote what was asked.
+KNOWN_REASONS = RIGHTS_ERRORS | {"TO_LANG_INVALID", "TRANSLATE_REQ_QUOTA_EXCEEDED", "TRANSLATION_TIMEOUT"}
+
+
 class TelegramError(RuntimeError):
-    """A TDLib failure with a numeric status and known translation reasons."""
+    """A TDLib failure with a numeric status and a reason from KNOWN_REASONS."""
 
     def __init__(self, message, *, code=None, reason=None):
         super().__init__(message)
@@ -28,7 +40,7 @@ class TelegramError(RuntimeError):
     def from_response(cls, response):
         code = response.get("code")
         reason = response.get("message") if code in (400, 500) else None
-        if reason not in ("TO_LANG_INVALID", "TRANSLATE_REQ_QUOTA_EXCEEDED", "TRANSLATION_TIMEOUT"):
+        if reason not in KNOWN_REASONS:
             reason = None
         return cls("Telegram rejected the request", code=code if type(code) is int else None, reason=reason)
 
@@ -39,7 +51,17 @@ class TelegramEvent:
     data: object
 
 
-class TelegramService(TelegramDirectoryMixin):
+#: Seconds after the connection is ready before unread reactions count as
+#: news: before that TDLib is still handing over what changed while away.
+REACTIONS_SETTLE_SECONDS = 3.0
+#: Failures to receive in a row after which the session is given up.
+RECEIVE_ATTEMPTS = 5
+#: A message dated this many seconds before the connection became ready is
+#: one TDLib is catching up on, as WhatsApp judges its own (message_events.py).
+CATCH_UP_SECONDS = 60
+
+
+class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin, TelegramBlockServiceMixin):
     def __init__(self, transport, account_id: str, parameters: dict,
                  on_event: Callable[[TelegramEvent], None]):
         self.transport = transport
@@ -49,6 +71,9 @@ class TelegramService(TelegramDirectoryMixin):
         self._lock = Lock()
         self._sponsored_lock = Lock()
         self._sponsored_cache = {}
+        # Integer options from updateOption, such as "message_text_length_max".
+        self.options: dict[str, int] = {}
+        self._slow_mode: dict[int, int] = {}  # supergroup id -> seconds between a member's messages
         self._stop = Event()
         self._closed = Event()
         self._thread: Thread | None = None
@@ -57,6 +82,11 @@ class TelegramService(TelegramDirectoryMixin):
         self._all_chats_load: Future | None = None
         self._init_directory()
         self.authorization_state = "unknown"
+        self._connection_state = None
+        self._reactions_live_after = None
+        self._connected_at = None
+        self.offline = False
+        self.online = False
 
     def start(self) -> None:
         if self._thread is not None:
@@ -86,8 +116,10 @@ class TelegramService(TelegramDirectoryMixin):
     def close(self, timeout: float = 5.0) -> None:
         if self._thread is None:
             return
-        self.request({"@type": "close"})
-        self._closed.wait(timeout)
+        if not self._stop.is_set():  # The receiver still runs and will see it closed.
+            self.set_online(False)
+            self.request({"@type": "close"})
+            self._closed.wait(timeout)
         self._stop.set()
         self._thread.join(0.5)
         with self._lock:
@@ -96,6 +128,21 @@ class TelegramService(TelegramDirectoryMixin):
         for future in pending:
             if not future.done():
                 future.set_exception(TelegramError("Telegram closed"))
+
+    def set_offline(self, offline: bool) -> Future:
+        """Close TDLib's connections, or let it connect again. What is sent
+        while offline waits in its database, also over a restart."""
+        self.offline = offline
+        return self.request({"@type": "setNetworkType", "type": {
+            "@type": "networkTypeNone" if offline else "networkTypeOther"}})
+
+    def set_online(self, online: bool) -> None:
+        """Show the user as online, or not. While they are online only on
+        another device, TDLib holds its notifications back."""
+        if online != self.online:
+            self.online = online
+            self.request({"@type": "setOption", "name": "online", "value": {
+                "@type": "optionValueBoolean", "value": online}})
 
     def submit_phone(self, phone: str) -> Future:
         return self.request({"@type": "setAuthenticationPhoneNumber", "phone_number": phone})
@@ -138,6 +185,14 @@ class TelegramService(TelegramDirectoryMixin):
 
         load_next()
         return finished
+
+    def read_all_chats(self) -> tuple[Future, Future]:
+        """Mark every chat read: the main list's answer and the archive's."""
+        # First: readChatList clears these marks in TDLib alone, which then
+        # has none left to clear at Telegram, and they would come back.
+        for key in self._marked_unread_keys():
+            self.chat_action(key, "toggleChatIsMarkedAsUnread", is_marked_as_unread=False)
+        return tuple(self.request(read_chat_list(archived=archived)) for archived in (False, True))
 
     def history(self, key: ChatKey, *, before_message_id: int = 0, offset: int = 0, limit: int = 50) -> Future:
         self._check_account(key)
@@ -193,9 +248,10 @@ class TelegramService(TelegramDirectoryMixin):
     def download_file(self, file_id: int, *, wait: bool = False) -> Future:
         return self.request(download_file(file_id, wait=wait))
 
-    def send_document(self, key: ChatKey, file_path: str, caption: str = "") -> Future:
+    def send_file(self, key: ChatKey, file: OutgoingFile, caption: str = "", *,
+                  reply_to: int | ExternalReply | None = None) -> Future:
         self._check_account(key)
-        return self.request(send_document(key, file_path, caption))
+        return self.request(send_file(key, file, caption, reply_to=reply_to))
 
     def send_voice_note(self, key: ChatKey, file_path: str, duration: int, *, reply_to: int | ExternalReply | None = None) -> Future:
         self._check_account(key)
@@ -245,9 +301,11 @@ class TelegramService(TelegramDirectoryMixin):
                     self._stop.set()
                 self._emit(TelegramEvent("authorization", state))
                 if state == "authorizationStateReady":
+                    self._settle_connection()
                     self.request({"@type": "setOption", "name": "notification_group_count_max",
                                   "value": {"@type": "optionValueInteger", "value": 25}})
                     self.load_chats()
+                    self.request_scope_mute()
         elif kind == "updateUser":
             if self._store_user(response.get("user") or {}):
                 self._emit(TelegramEvent("chats", None))
@@ -256,8 +314,18 @@ class TelegramService(TelegramDirectoryMixin):
                 self._emit(TelegramEvent("presence", None))
         elif kind == "updateChatAction":
             self._emit(TelegramEvent("chat_action", response))
+        elif kind == "updateActiveEmojiReactions":
+            self.active_emoji_reactions = tuple(dict.fromkeys(
+                emoji for emoji in response.get("emojis") or () if isinstance(emoji, str) and emoji))
         elif kind == "updateOption" and response.get("name") == "my_id":
             self.own_user_id = int((response.get("value") or {}).get("value") or 0) or None
+        elif kind == "updateOption":
+            value = response.get("value") or {}
+            number = str(value.get("value", "")) if value.get("@type") == "optionValueInteger" else ""
+            if number.isdigit():
+                self.options[response.get("name")] = int(number)
+            else:
+                self.options.pop(response.get("name"), None)
         elif kind in ("updateBasicGroup", "updateSupergroup"):
             basic = kind == "updateBasicGroup"
             if self._store_group(response.get("basic_group" if basic else "supergroup") or {}, basic=basic):
@@ -265,6 +333,7 @@ class TelegramService(TelegramDirectoryMixin):
         elif kind == "updateSupergroupFullInfo":
             info = response.get("supergroup_full_info") or {}
             self.remember_group_member_access(response.get("supergroup_id"), info.get("can_get_members"))
+            self._remember_slow_mode(response.get("supergroup_id"), info)
         elif kind == "updateForumTopicInfo":
             info = response.get("info") or {}
             updated, visibility_changed = self._update_topic_info(info)
@@ -280,10 +349,12 @@ class TelegramService(TelegramDirectoryMixin):
             if isinstance(chat.get("id"), int):
                 with self._lock:
                     self._chats[chat["id"]] = chat
+                self.store_block(chat["id"], chat.get("block_list"))
                 self._emit(TelegramEvent("chats", None))
         elif kind in ("updateChatTitle", "updateChatLastMessage", "updateChatPosition", "updateChatDraftMessage",
                       "updateChatReadInbox", "updateChatReadOutbox", "updateChatPermissions",
-                      "updateChatIsMarkedAsUnread", "updateChatHasProtectedContent", "updateChatViewAsTopics"):
+                      "updateChatIsMarkedAsUnread", "updateChatHasProtectedContent", "updateChatViewAsTopics",
+                      "updateChatAvailableReactions", "updateChatNotificationSettings"):
             chat_id = response.get("chat_id")
             with self._lock:
                 chat = self._chats.get(chat_id)
@@ -314,20 +385,28 @@ class TelegramService(TelegramDirectoryMixin):
                         chat["has_protected_content"] = response.get("has_protected_content", False)
                     elif kind == "updateChatViewAsTopics":
                         chat["view_as_topics"] = response.get("view_as_topics", False)
+                    elif kind == "updateChatAvailableReactions":
+                        chat["available_reactions"] = response.get("available_reactions")
+                    elif kind == "updateChatNotificationSettings":
+                        chat["notification_settings"] = response.get("notification_settings") or {}
             if chat is not None:
                 if kind == "updateChatLastMessage":
                     self._remember_latest_topic_message(response.get("last_message"))
                 self._emit(TelegramEvent("chats", None))
+        elif kind == "updateChatBlockList":
+            self.store_block_update(response.get("chat_id"), response.get("block_list"))
+        elif kind == "updateUserFullInfo":
+            info = response.get("user_full_info") or {}
+            self.store_block_update(response.get("user_id"), info.get("block_list"))
+        elif kind == "updateChatActionBar":
+            self._store_action_bar(response.get("chat_id"), response.get("action_bar"))
+        elif kind == "updateUnreadChatCount":
+            self._store_unread_chat_total(response)
+        elif kind == "updateScopeNotificationSettings":
+            if self._store_scope_mute(response.get("scope"), response.get("notification_settings")):
+                self._chats_changed()
         elif kind == "updateNotificationGroup":
-            audible = [item for item in response.get("added_notifications") or ()
-                       if not item.get("is_silent") and (item.get("type") or {}).get("@type")
-                       in ("notificationTypeNewMessage", "notificationTypeNewPushMessage")]
-            if (self.authorization_state == "authorizationStateReady"
-                    and response.get("notification_sound_id") not in (0, "0", None) and audible):
-                # Its chat and forum topic tell whether it is in the open chat.
-                message = (audible[-1].get("type") or {}).get("message") or {}
-                self._emit(TelegramEvent("message_notification", {
-                    "chat_id": response.get("chat_id"), "topic_id": forum_topic_id(message)}))
+            self._emit_message_notifications(response)
         elif kind == "updateNewMessage":
             message = response.get("message")
             self._remember_latest_topic_message(message)
@@ -337,6 +416,24 @@ class TelegramService(TelegramDirectoryMixin):
             self._emit_send_outcome("sent", response)
         elif kind == "updateMessageSendFailed":
             self._emit_send_outcome("send_failed", response)
+        elif kind == "updateConnectionState":
+            self._connection_state = (response.get("state") or {}).get("@type")
+            self._settle_connection()
+            self._emit(TelegramEvent("connection", self._connection_state))
+        elif kind in ("updateMessageUnreadReactions", "updateChatUnreadReactionCount"):
+            count = response.get("unread_reaction_count", 0)
+            with self._lock:
+                chat = self._chats.get(response.get("chat_id"))
+                previous = chat.get("unread_reaction_count") if chat is not None else None
+                if chat is not None:
+                    chat["unread_reaction_count"] = count
+            if kind == "updateMessageUnreadReactions":
+                # The chat's messages with unread reactions, before and after:
+                # a reaction to a message that had none raises the count.
+                self._emit(TelegramEvent("unread_reactions", {
+                    "chat_id": response.get("chat_id"), "message_id": response.get("message_id"),
+                    "reactions": unread_entries(response.get("unread_reactions")),
+                    "count": count, "previous_count": previous, "live": self._reactions_live()}))
         elif kind in ("updateMessageContent", "updateMessageContentOpened", "updateMessageEdited", "updateDeleteMessages",
                       "updateMessageIsPinned", "updateMessageInteractionInfo"):
             if kind in ("updateMessageContent", "updateMessageEdited") and self._remember_last_message_edit(response):
@@ -358,6 +455,72 @@ class TelegramService(TelegramDirectoryMixin):
                 "local": file.get("local"),
             }))
 
+    def unread_reaction_count(self, key: ChatKey) -> int:
+        """Messages of the chat with reactions you have not seen."""
+        self._check_account(key)
+        with self._lock:
+            value = (self._chats.get(key.chat_id) or {}).get("unread_reaction_count")
+        return value if type(value) is int and value > 0 else 0
+
+    def _settle_connection(self):
+        ready = self._connection_state in (None, "connectionStateReady")
+        self._reactions_live_after = monotonic() + REACTIONS_SETTLE_SECONDS if ready else None
+        self._connected_at = time() if ready else None
+
+    def message_is_new(self, date) -> bool:
+        """Whether to announce a message: not one TDLib catches up on after a
+        start or a network drop (WhatsApp's rule, message_events.py)."""
+        return (self.authorization_state == "authorizationStateReady"
+                and (type(date) is not int or date >= (self._connected_at or time()) - CATCH_UP_SECONDS))
+
+    def message_is_live(self, date) -> bool:
+        """Whether a new message is arriving now, rather than TDLib handing
+        over what was missed during a start or a network drop: the connection
+        has settled, and the message is not dated well before it came up."""
+        connected_at = self._connected_at
+        return (self._reactions_live() and connected_at is not None
+                and (type(date) is not int or date >= connected_at - CATCH_UP_SECONDS))
+
+    def _reactions_live(self) -> bool:
+        """Whether a change of unread reactions is happening now, rather than
+        catching up after the start or a reconnection."""
+        live_after = self._reactions_live_after
+        return (self.authorization_state == "authorizationStateReady"
+                and live_after is not None and monotonic() >= live_after)
+
+    def _remember_slow_mode(self, group_id, info):
+        delay = info.get("slow_mode_delay")
+        boosts = info.get("unrestrict_boost_count") or 0
+        if boosts and (info.get("my_boost_count") or 0) >= boosts:
+            delay = 0  # Enough boosts from this user lift the group's restrictions, slow mode included.
+        if isinstance(group_id, int) and type(delay) is int:
+            with self._lock:
+                self._slow_mode[group_id] = max(0, delay)
+
+    def slow_mode_delay(self, key: ChatKey) -> int:
+        """Seconds a member waits between two messages in this supergroup; 0
+        when none applies to this user (no slow mode, or an owner or admin)."""
+        kind, group_id = self.group_reference(key)
+        if kind != "supergroup":
+            return 0
+        with self._lock:
+            status = ((self._supergroups.get(group_id) or {}).get("status") or {}).get("@type")
+            delay = self._slow_mode.get(group_id, 0)
+        return 0 if status in ("chatMemberStatusCreator", "chatMemberStatusAdministrator") else delay
+
+    def _emit_message_notifications(self, response):
+        soundless = response.get("notification_sound_id") in (0, "0", None)
+        for item in response.get("added_notifications") or ():
+            content = item.get("type") or {}
+            message = content.get("message")
+            if (content.get("@type") == "notificationTypeNewMessage" and message
+                    and self.authorization_state == "authorizationStateReady"):
+                self._emit(TelegramEvent("message_notification", {
+                    "message": message, "silent": soundless or bool(item.get("is_silent")),
+                    "show_preview": content.get("show_preview", True), "notification_id": item.get("id")}))
+        if removed := frozenset(response.get("removed_notification_ids") or ()):
+            self._emit(TelegramEvent("notifications_removed", removed))
+
     def _emit_send_outcome(self, kind, response):
         message = response.get("message") or {}
         data = {
@@ -369,7 +532,15 @@ class TelegramService(TelegramDirectoryMixin):
         topic = forum_topic_id(message)
         if topic is not None:
             data["topic_id"] = topic
+        if kind == "send_failed":
+            data["message"] = message
         self._emit(TelegramEvent(kind, data))
+
+    def _chats_changed(self) -> None:
+        self._emit(TelegramEvent("chats", None))
+
+    def _block_changed(self, chat_id) -> None:
+        self._emit(TelegramEvent("block_changed", chat_id))
 
     def _parameter_result(self, future: Future) -> None:
         if future.exception() is not None:
@@ -383,14 +554,32 @@ class TelegramService(TelegramDirectoryMixin):
             pass
 
     def _receive_loop(self) -> None:
+        failures = 0
         while not self._stop.is_set():
             try:
                 response = self.transport.receive(0.25)
-                if response is not None:
-                    self.process(response)
-            except Exception:
-                self._emit(TelegramEvent("error", "tdlib_connection_failed"))
+                failures = 0
+            except Exception as error:
+                failures += 1
+                logging.warning("[telegram] receiving failed: %s", type(error).__name__)
+                if failures < RECEIVE_ATTEMPTS:
+                    self._stop.wait(0.2)
+                    continue
                 self._stop.set()
+                try:  # TDLib lets go of its database, so that a new session can open it.
+                    self.transport.send({"@type": "close"})
+                except Exception:
+                    logging.warning("[telegram] could not close the failed session")
+                self._emit(TelegramEvent("error", "tdlib_connection_failed"))
+                break
+            if response is None:
+                continue
+            try:
+                self.process(response)
+            except Exception as error:
+                # One update lost, not the whole session. Its content is never logged.
+                logging.warning("[telegram] %s could not be processed: %s",
+                                response.get("@type"), type(error).__name__)
         with self._lock:
             pending = list(self._pending.values())
             self._pending.clear()

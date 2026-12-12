@@ -74,6 +74,19 @@ def test_recording_flag_from_another_panel_stands_background_work_down():
     assert stub._background_work_paused() is True
 
 
+def test_a_telegram_recording_stands_background_work_down():
+    class Telegram:
+        recording = True
+
+        def voice_recording_active(self):
+            return self.recording
+    stub = Stub(Panel())
+    stub.telegram_panel = Telegram()
+    assert stub._background_work_paused() is True
+    stub.telegram_panel.recording = False
+    assert stub._background_work_paused() is False
+
+
 def test_capture_flag_still_bounds_after_two_hours():
     stub = Stub(Panel(is_recording=True))
     # Pretend the flag has been stuck for just over the bound — a leaked

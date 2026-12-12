@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .media_files import DOCUMENT, OutgoingFile
 from .models import ChatKey, ExternalReply
 
 
@@ -25,6 +26,11 @@ def load_chats(limit: int = 100, *, archived: bool = False) -> dict:
     if not 1 <= limit <= 100:
         raise ValueError("limit must be 1..100")
     return {"@type": "loadChats", "chat_list": chat_list(archived), "limit": limit}
+
+
+def read_chat_list(*, archived: bool = False) -> dict:
+    """TDLib goes through the whole list itself, whatever part of it is loaded."""
+    return {"@type": "readChatList", "chat_list": chat_list(archived)}
 
 
 def chat_request(key: ChatKey, operation: str, **fields) -> dict:
@@ -125,8 +131,13 @@ def available_reactions(key: ChatKey, message_id: int) -> dict:
 def view_messages(key: ChatKey, message_ids: list[int], *, force_read=False) -> dict:
     if not message_ids or any(value <= 0 for value in message_ids):
         raise ValueError("invalid viewed messages")
-    return {"@type": "viewMessages", "chat_id": _chat_id(key),
-            "message_ids": message_ids, "force_read": force_read}
+    request = {"@type": "viewMessages", "chat_id": _chat_id(key),
+               "message_ids": message_ids, "force_read": force_read}
+    if key.topic_id is not None:
+        # Read in the topic only; guessed from the chat, the whole forum up
+        # to these messages would be read.
+        request["source"] = {"@type": "messageSourceForumTopicHistory"}
+    return request
 
 
 def download_file(file_id: int, *, wait: bool = False) -> dict:
@@ -136,21 +147,28 @@ def download_file(file_id: int, *, wait: bool = False) -> dict:
             "offset": 0, "limit": 0, "synchronous": wait}
 
 
-def send_document(key: ChatKey, file_path: str, caption: str = "") -> dict:
-    path = Path(file_path)
+def send_file(key: ChatKey, file: OutgoingFile, caption: str = "", *,
+              reply_to: int | ExternalReply | None = None) -> dict:
+    path = Path(file.path)
     if not path.is_file():
         raise ValueError("attachment does not exist")
-    return {
+    kind = file.kind.removeprefix("message")  # inputMessagePhoto holds photo:inputPhoto, which holds photo, and so on.
+    field = kind.lower()
+    details = {"disable_content_type_detection": True} if file.kind == DOCUMENT else file.details
+    result = {
         "@type": "sendMessage", "chat_id": _chat_id(key),
         **topic_fields(key),
         "input_message_content": {
-            "@type": "inputMessageDocument",
-            "document": {"@type": "inputDocument", "document": {
+            "@type": f"inputMessage{kind}",
+            field: {"@type": f"input{kind}", field: {
                 "@type": "inputFileLocal", "path": str(path.resolve()),
-            }, "disable_content_type_detection": True},
+            }, **details},
             "caption": {"@type": "formattedText", "text": caption, "entities": []},
         },
     }
+    if reply_to is not None:
+        result["reply_to"] = input_reply(key, reply_to)
+    return result
 
 
 def send_voice_note(key: ChatKey, file_path: str, duration: int, *, reply_to: int | ExternalReply | None = None) -> dict:

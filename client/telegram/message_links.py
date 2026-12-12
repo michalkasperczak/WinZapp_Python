@@ -6,6 +6,14 @@ import re
 _PLAIN_URL = re.compile(r'https?://[^\s<>"\']+', re.IGNORECASE)
 
 
+def shows_address(text, url):
+    """The text has the whole address in it, rather than other words over it."""
+    address = re.escape(url.removeprefix("https://").rstrip("/"))
+    # Not as a part of another address, such as https://evil.test/bank.test.
+    return re.search(rf"""(?<![\w.@/%=&?#-])({re.escape("https://")}|(?<!:)){address}/?(?=[.,;:!?)\]}}>'"…»”]*(\s|$))""",
+                     text) is not None
+
+
 def message_links(formatted):
     text = formatted.get("text") or ""
     utf16 = text.encode("utf-16-le", errors="surrogatepass")

@@ -58,6 +58,8 @@ from telegram.service import TelegramEvent, TelegramService
 from telegram.session import TelegramSession, tdlib_parameters
 from telegram.tdjson import TdJsonTransport
 from telegram.toasts import clear_all_toasts
+from telegram.transcriptions import (arrived as transcribe_arrival, deleted as transcriptions_deleted,
+                                     forget as forget_transcriptions)
 from telegram.unread_badge import TelegramUnreadBadgeMixin
 from ui.accessible import (AccessibleConversationFilter, AccessibleEmojiButton, AccessibleName as _AccessibleName,
                            AccessibleNewConversationButton, CompatListBoxMessagesCtrl)
@@ -120,9 +122,7 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._bot_menu_followup = None
         self._adding_contact = set()
         self._saving_to_telegram = False
-        self._voice_recognition = {}
         self._telegram_translation_pending = None
-        self._inline_transcripts = set()
         self._context_waiter = None
         self._message_notices = MessageNotices(self)
         self._init_chat_view()
@@ -510,9 +510,12 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._observe_call_history_change(event.kind, data)
             if event.kind == "message":
                 self._message_notices.arrived(data)
+                transcribe_arrival(self, data)
             if event.kind == "message_changed":
                 ids = data.get("message_ids") or ([data["message_id"]] if data.get("message_id") else ())
                 self._invalidate_message_properties(data.get("chat_id"), ids)
+                if data.get("message_ids"):
+                    transcriptions_deleted(self, data)
             if self._current_chat is not None and data.get("chat_id") == self._current_chat.key.chat_id:
                 if event.kind == "message_changed":
                     if data.get("message_ids"):
@@ -648,6 +651,8 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
             self._set_status(key, announce=False)
         elif state == "authorizationStateLoggingOut":
             self._signed_out = True
+            self._cancel_bulk_transcription_now()
+            forget_transcriptions(self.main_window)
         elif state == "authorizationStateClosed":
             self._stop_connection_checks()
             self._cancel_history_refresh()
@@ -723,7 +728,6 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._unread_reaction_tracker.clear()
         self._adding_contact.clear()
         self._saving_to_telegram = False
-        self._voice_recognition.clear()
         self._telegram_translation_pending = None
         self._telegram_auto_pending = None
         self._telegram_auto_language = None
@@ -736,7 +740,6 @@ class TelegramPanel(TelegramChatsMixin, TelegramChatActionsMixin, TelegramChatFi
         self._inline_bot_lookups.clear()
         self._mention_drafts.clear()
         self._refresh_mention_buttons()
-        self._inline_transcripts.clear()
         self._context_waiter = None
         self._chat_update_pending.clear()
         self._message_capability_cache.clear()

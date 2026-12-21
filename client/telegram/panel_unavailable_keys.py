@@ -133,6 +133,11 @@ class TelegramUnavailableKeysMixin:
             return "telegram_bulk_protected"
         if action.name == "download" and not (message is not None and message.file_id):
             return "save_as_nothing_to_save"
+        # WhatsApp's sentences for the transcription keys (ui/transcription_flow.py).
+        if message is not None and action.name in ("transcribe", "transcribe_inline"):
+            return "transcription_no_audio"
+        if message is not None and action.name == "transcription_delete":
+            return "transcription_none_to_delete"
         if message is not None and message.message_id > 0 and not message.send_state:
             if action.name in _NEEDS_RIGHTS and self._properties_for(message) is None:
                 # Not asked yet when too many other messages are being checked.

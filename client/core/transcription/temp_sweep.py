@@ -22,6 +22,9 @@ import time
 PREFIXES = ("winzapp-audio-", "winzapp-transcribe-", "winzapp-whisper-",
             # The download of a status being transcribed (statuses.TEMP_PREFIX).
             "winzapp-status-",
+            # The download of a Telegram message being transcribed
+            # (telegram/transcriptions.py TEMP_PREFIX).
+            "winzapp-telegram-transcription-",
             # The folder an external-viewer open stages a file in (core.external_open).
             "winzapp-open-")
 

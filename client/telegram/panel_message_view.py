@@ -1,27 +1,13 @@
-"""Read full Telegram content using WinZapp's text viewer."""
+"""Read full Telegram content using WinZapp's text viewer, and transcribe it on this computer."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
-import wx
 from ui.message_viewer import show_message_text
 
+from . import transcriptions
 from .panel_message_actions import copy_allowed, message_identity
 from .panel_translation import telegram_translation_allowed, translation_target
 from .rich_text import rich_text
-
-
-@dataclass(frozen=True, slots=True)
-class SpeechRequest:
-    inline: bool
-    language: str | None
-    history_generation: int
-
-
-def telegram_transcription_available(message, properties):
-    return bool(message and message.kind in ("messageVoiceNote", "messageVideoNote")
-                and (message.transcript or properties.get("can_recognize_speech")))
 
 
 class TelegramMessageViewMixin:
@@ -43,70 +29,65 @@ class TelegramMessageViewMixin:
         else:
             show()
 
-    def _show_telegram_transcript(self, message):
-        show_message_text(self.main_window, message.transcript, title=self.i18n.t("transcription_view"),
-                          allow_copy=copy_allowed(self._current_chat, message, self._properties_for(message)))
+    # -- Local transcription, as in WhatsApp (telegram/transcription_flow.py) --
+    # Imported when used, as WhatsApp's own keys do: the flow pulls in the
+    # model store, and nobody should pay for that before transcribing anything.
 
-    def _transcribe_telegram_voice(self, inline=False, translate=False):
+    def _telegram_inline_transcription(self, message):
+        return transcriptions.row_text(self.main_window, message)
+
+    def _transcribe_telegram_message(self):
+        """Alt+Shift+T: the saved transcription in a window, or a run."""
+        from .transcription_flow import open_or_transcribe
+
+        if (message := self._selected_message()) is not None:
+            open_or_transcribe(self, message)
+
+    def _telegram_inline_toggle(self):
+        """Alt+Shift+N: whatever Enter and Space do not do on the message."""
         message = self._selected_message()
-        key = message_identity(message)
-        if self._service is None or key is None or key in self._voice_recognition:
+        if message is None:
             return
-        if not telegram_transcription_available(message, self._properties_for(message) or {}):
-            return
-        language = None
-        if translate:
-            if not telegram_translation_allowed(self._current_chat, message):
-                return
-            language = translation_target(self.main_window, self.i18n.language)
-            if not language:
-                self._set_status("telegram_translation_language_invalid")
-                return
-        if message.transcript:
-            if language:
-                self._request_telegram_translation(message, transcript=True, language=language)
-            else:
-                self._present_telegram_transcript(message, inline)
-            return
-        request = SpeechRequest(inline, language, self._history_generation)
-        self._voice_recognition[key] = request
-
-        def failed():
-            if self.IsBeingDeleted() or self._voice_recognition.get(key) is not request:
-                return
-            self._voice_recognition.pop(key)
-            if request.history_generation == self._history_generation and self._selection_is("messages", *key):
-                self._set_status("telegram_action_failed")
-
-        future = self._service.message_action(*key, "recognizeSpeech")
-        self._set_status("telegram_transcribing")
-        self._after_operation(future, fallback=failed)
-        wx.CallLater(60000, failed)
-
-    def _observe_telegram_transcript(self, updated):
-        key = message_identity(updated)
-        if key not in self._voice_recognition or updated.transcription_state not in (
-                "speechRecognitionResultText", "speechRecognitionResultError"):
-            return
-        request = self._voice_recognition.pop(key)
-        if request.history_generation != self._history_generation:
-            return
-        focused = self._selection_is("messages", *key) and self.messages_list.HasFocus()
-        if not updated.transcript:
-            if focused:
-                self._set_status("telegram_action_failed")
-        elif request.language and focused:
-            self._request_telegram_translation(updated, transcript=True, language=request.language)
-        elif request.inline or (focused and not request.language):
-            self._present_telegram_transcript(updated, request.inline)
+        if transcriptions.enter_transcribes(self, message):
+            self._activate_message(message, transcribes=False)
         else:
-            self._set_status("telegram_transcription_ready")
+            self._transcribe_telegram_inline(message)
 
-    def _present_telegram_transcript(self, message, inline):
-        if not inline:
-            self._show_telegram_transcript(message)
+    def _transcribe_telegram_inline(self, message=None):
+        from .transcription_flow import transcribe_inline
+
+        if (message := message or self._selected_message()) is not None:
+            transcribe_inline(self, message)
+
+    def _transcribe_telegram_again(self):
+        from .transcription_flow import transcribe_again
+
+        if (message := self._selected_message()) is not None:
+            transcribe_again(self, message)
+
+    def _delete_telegram_transcription(self):
+        from .transcription_flow import delete_transcription
+
+        if (message := self._selected_message()) is None:
             return
-        self._inline_transcripts.add(message_identity(message))
-        if self._current_chat is not None and self._current_chat.key == message.key:
-            self._refresh_messages()
-        self._set_status("telegram_transcription_ready")
+        if not transcriptions.holds_transcription(self.main_window, message):
+            # Never a silent no-op, as in WhatsApp (transcription_delete.py).
+            self.main_window.output(self.i18n.t("transcription_none_to_delete"), interrupt=True)
+            return
+        delete_transcription(self, message)
+
+    def _transcribe_and_translate_telegram(self):
+        from .transcription_flow import transcribe_and_translate
+
+        message = self._selected_message()
+        if message is None or not telegram_translation_allowed(self._current_chat, message):
+            return
+        language = translation_target(self.main_window, self.i18n.language)
+        if not language:
+            self._set_status("telegram_translation_language_invalid")
+            return
+        text = transcriptions.transcript_text(self.main_window, message)
+        if text:
+            self._request_telegram_translation(message, transcript=text, language=language)
+        else:
+            transcribe_and_translate(self, message, language)

@@ -19,6 +19,7 @@ from .panel_dialogs import Choice, choose, restore_focus
 from .panel_groups import is_group_invite
 from .panel_links import TelegramLinksMixin, is_telegram_link
 from .panel_message_actions import copy_allowed, message_identity
+from .transcriptions import enter_transcribes
 
 
 #: What opens in WinZapp's own viewer, with its name there.
@@ -80,12 +81,17 @@ class TelegramContentMixin(TelegramLinksMixin, MessageLinksMixin):
     _saved_attachments = {}
     # finish(at_once) of the viewer that is open, or None.
     _viewing = None
+    # The file the open viewer shows (a transcription leaves it alone).
+    _viewing_file = None
 
-    def _enter_action(self, message):
+    def _enter_action(self, message, transcribes=True):
         """The command Enter gives on *message*: what it does in a WhatsApp
-        chat. "" where there is nothing to open, as with a sticker."""
+        chat. "" where there is nothing to open, as with a sticker.
+        *transcribes*: False for what Enter does when it does not transcribe."""
         if message is None:
             return ""
+        if transcribes and enter_transcribes(self, message):
+            return "transcribe_inline"
         if message.kind in ("messageVoiceNote", "messageAudio"):
             return "play"
         if message.kind in VIEWED_MEDIA:
@@ -100,8 +106,10 @@ class TelegramContentMixin(TelegramLinksMixin, MessageLinksMixin):
             return "open_content"
         return "show_text" if message.text or message.kind == "messageAnimatedEmoji" else ""
 
-    def _activate_message(self, message):
-        match self._enter_action(message):
+    def _activate_message(self, message, transcribes=True):
+        match self._enter_action(message, transcribes):
+            case "transcribe_inline":
+                self._transcribe_telegram_inline(message)
             case "play":
                 if self._voice_pending():
                     self.main_window.output(self.i18n.t(self._voice_busy_status()), interrupt=True)
@@ -258,7 +266,7 @@ class TelegramContentMixin(TelegramLinksMixin, MessageLinksMixin):
                     dialog._stop_current_media()  # Which holds the file.
                 self._drop_file(message.file_id, future, at_once)
 
-        self._viewing = finish
+        self._viewing, self._viewing_file = finish, message.file_id
         with MediaViewerDialog(self, self.main_window, [{
             "kind": kind,
             "loader": load,
@@ -271,7 +279,7 @@ class TelegramContentMixin(TelegramLinksMixin, MessageLinksMixin):
             show_modal(dialog)
         if self._service is service:
             self._finish_viewing()
-        self._viewing = None
+        self._viewing = self._viewing_file = None
         if self._selection_is("messages", *message_identity(message)):
             restore_focus(control)
 

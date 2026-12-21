@@ -140,12 +140,12 @@ class MessagePreview:
     forwarded: bool = False
     forward_author: str = ""
     links: tuple[str, ...] = ()
-    transcript: str = ""
-    transcription_state: str = ""
     bot_buttons: tuple[BotButton, ...] = ()
     played: bool = False
     call: CallRecord | None = None
     mime_type: str = ""
+    # TDLib's lasting name of the file (remote.unique_id): a new one when the media is replaced.
+    file_unique_id: str = ""
     membership_user_ids: tuple[int, ...] = ()
     chosen_reactions: tuple[str, ...] = ()
     reaction_details: tuple[ReactionDetail, ...] = ()
@@ -346,18 +346,18 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         "messageAnimation": ("animation", "animation", "file_name"),
     }.get(content_type)
     file_id = None
+    file_unique_id = ""
     media_name = ""
     mime_type = ""
     duration = None
-    transcription = {}
     if media:
         details = content.get(media[0]) or {}
-        file_id = (details.get(media[1]) or {}).get("id")
+        file = details.get(media[1]) or {}
+        file_id = file.get("id")
+        file_unique_id = str((file.get("remote") or {}).get("unique_id") or "")
         media_name = str(details.get(media[2]) or "") if media[2] else ""
         mime_type = str(details.get("mime_type") or "")
         duration = details.get("duration")
-        if content_type in ("messageVoiceNote", "messageVideoNote"):
-            transcription = details.get("speech_recognition_result") or {}
     elif content_type == "messagePhoto":
         sizes = (content.get("photo") or {}).get("sizes") or []
         file_id = ((sizes[-1].get("photo") or {}).get("id")) if sizes else None
@@ -397,6 +397,7 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         file_id=file_id if isinstance(file_id, int) and file_id > 0 else None,
         media_name=media_name,
         mime_type=mime_type,
+        file_unique_id=file_unique_id,
         reactions=reactions,
         sender_id=sender_id if isinstance(sender_id, int) else None,
         sender_is_chat=sender_is_chat,
@@ -410,8 +411,6 @@ def message_from_td(raw: dict, account_id: str, *, fallback_topic=None) -> Messa
         forwarded=bool(forward),
         forward_author=origin.get("sender_name") or origin.get("author_signature") or "",
         links=links,
-        transcript=transcription.get("text") or "",
-        transcription_state=transcription.get("@type") or "",
         bot_buttons=message_bot_buttons(raw.get("reply_markup"), formatted),
         played=bool((content_type == "messageVoiceNote" and content.get("is_listened"))
                     or (content_type == "messageVideoNote" and content.get("is_viewed"))),

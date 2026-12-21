@@ -52,7 +52,7 @@ class Panel(TelegramConnectionMixin, TelegramVoiceMixin):
         self.on_screen = on_screen
         for name in ("_connect", "_show_pane", "_clear_auth_controls", "_release_ui_resources", "_drop_selections",
                      "_cancel_history_refresh", "apply_offline_mode", "_refresh_unread_badge", "_schedule_unread_badge",
-                     "_refresh_chats", "_finish_viewing"):
+                     "_refresh_chats", "_finish_viewing", "_cancel_bulk_transcription_now"):
             setattr(self, name, Mock())
 
     def IsBeingDeleted(self):

@@ -18,6 +18,7 @@ import wx
 from core.combined_chats import ROW_TEXT_UNITS, shorten, utf16_units
 from core.utils import append_selected_marker
 from ui.conversation_panel.chat_list_selection import ChatListSelectionMixin
+from ui.conversation_panel.message_list import enter_transcribes_voice
 
 from .list_rows import focus_row, focused_index, say_new_row, sync_rows
 from .panel_action_catalog import Action
@@ -44,7 +45,10 @@ _REPLACED = {
                  ("messages.ID_CTRL_SHIFT_E", "forward_selected", False),
                  ("messages.ID_CTRL_SHIFT_S", "save_selected", False),
                  ("messages.ID_CTRL_SHIFT_P", "pin_selected", True),
-                 ("telegram_list.pin_message", "pin_selected", True)),
+                 ("telegram_list.pin_message", "pin_selected", True),
+                 ("messages.ID_ALT_SHIFT_T", "transcribe_selected", True),
+                 ("messages.ID_ALT_SHIFT_N", "transcribe_selected_inline", True),
+                 ("messages.ID_ALT_SHIFT_DELETE", "delete_selected_transcriptions", True)),
     "chats": (("chats.ID_DELETE_CONV", "delete_selected_chats", True),
               ("chats.ID_CLEAR_LIST", "clear_selected_chats", True),
               ("chats.ID_ARCHIVE_LIST", "archive_selected_chats", True),
@@ -326,6 +330,8 @@ class TelegramSelectionMixin:
                     name = "unpin_selected" if self._selection_all_pinned() else name
                 elif name == "read_selected_chats" and not self._selection_has_unread():
                     name = "unread_selected_chats"
+                elif name == "transcribe_selected_inline" and enter_transcribes_voice(self):
+                    return False  # Alt+Shift+N plays or opens then, as in WhatsApp.
                 self._run_action(view, name)
                 return True
         return False

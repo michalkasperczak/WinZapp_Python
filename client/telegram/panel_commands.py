@@ -128,6 +128,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
         can_reply = bool(can_send and selected and selected.can_reply and properties.get("can_be_replied", True))
         can_react = bool(selected and self._service and selected.message_id > 0
                          and not selected.send_state and not self._reaction_pending)
+        space_transcribes = self._enter_action(selected) == "transcribe_inline"
         return (
             *self._selection_actions(view), *self._bulk_message_actions(),
             Action("find_next", "search_next_result", "_find_next", self._current_chat is not None,
@@ -164,9 +165,14 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                    ("messages.ID_CTRL_SHIFT_A",), button=True, context=False, native=True),
             Action("download", "save_as", "_on_download", bool(self._service and can_copy and selected.file_id),
                    ("messages.ID_CTRL_SHIFT_S",), button=True),
+            # Space transcribes where Enter does (Settings > User interface), as in
+            # WhatsApp; Play is then in the menu as Alt+Shift+N's item.
             Action("play", "play_voice_message_menu", "_play_selected",
-                   self._can_play_selected() and not self._voice_pending(), ("message_list.play",),
-                   button=True, list_only=True),
+                   self._can_play_selected() and not self._voice_pending(),
+                   () if space_transcribes else ("message_list.play",),
+                   button=True, list_only=True, context=not space_transcribes),
+            Action("transcribe_space", "transcribe_inline_menu", "_transcribe_telegram_inline", space_transcribes,
+                   ("message_list.play",), list_only=True, context=False),
             Action("toggle_audio", "telegram_toggle_audio", "toggle_telegram_playback", playback is not None,
                    ("main.ID_CTRL_ALT_SHIFT_P",)),
             Action("speed", self._speed_label(), "_cycle_speed", self._speed_available(), button=True, context=False),
@@ -257,7 +263,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
     def _action_label_with_shortcut(self, action):
         label = self._action_label(action)
         names = self._action_shortcut_names(action)
-        if action.enter or action.name in ("play", "open", "view_media", "open_location", "open_contact", "open_poll"):
+        if (action.enter or action.name in ("play", "open", "view_media", "open_location", "open_contact", "open_poll")
+                and not (action.name in ("play", "view_media")
+                         and self._enter_action(self._selected_message()) == "transcribe_inline")):
             names.append(self.i18n.t("shortcut_key_enter"))
         return f"{label} ({', '.join(names)})" if names else label
 

@@ -16,11 +16,12 @@ from .panel_long_text import resend_kind
 from .panel_media_browser import media_sender
 from .panel_message_actions import EDITABLE, copy_allowed, message_delete_scopes, message_identity
 from .panel_profiles import profile_title
-from .panel_message_view import telegram_transcription_available
 from .panel_translation import configured_translation, telegram_translation_allowed, telegram_translation_available
 from .panel_timeline_navigation import can_follow_sender
 from .presentation import posted_by_channel
 from .reactions import reactions_left_unread
+from .transcriptions import (enter_transcribes, holds_transcription, inline_toggle_label, saved_value,
+                             transcribable as telegram_transcribable, transcript_text)
 
 
 SHARED_CHAT_ACTIONS = frozenset((
@@ -209,16 +210,23 @@ class TelegramActionCatalogMixin:
         channel_post = posted_by_channel(chat, selected)
         bot = bool(chat and chat.is_bot and self._service)
         sponsor = self._sponsor if chat and chat.shows_ads and self._service else None
-        transcribable = bool(self._service and telegram_transcription_available(selected, properties))
-        translatable = bool(self._service and telegram_translation_available(chat, selected))
+        transcribable = telegram_transcribable(selected)
+        saved_transcription = transcribable and saved_value(self.main_window, selected) is not None
+        # Alt+Shift+Delete deletes one of any model, and says when there is
+        # none, as in WhatsApp; the menu offers it only when there is one.
+        kept_transcription = transcribable and holds_transcription(self.main_window, selected)
+        translatable = bool(self._service and telegram_translation_available(
+            chat, selected, transcript_text(self.main_window, selected)))
         contact_view = "messages"
         contact_profile = profile if selected and not selected.is_outgoing else None
         if chat and chat.kind == "chatTypePrivate":
             contact_view = "current"
             contact_profile = self._profile_for(contact_view)
         return (
+            # Where Enter transcribes, Alt+Shift+N's item is the one that plays
+            # the video (WhatsApp's menu has it once).
             Action("view_media", "telegram_open_photo" if selected and selected.kind == "messagePhoto" else "open_video_menu",
-                   "_view_media", self._can_view_media(selected)),
+                   "_view_media", self._can_view_media(selected), context=not enter_transcribes(self, selected)),
             Action("open_location", "open_location", "_open_location", bool(selected and selected.location)),
             Action("open_contact", "converse", "_open_contact",
                    bool(self._service and selected and (selected.contact_user_id or selected.contact_phone))),
@@ -249,13 +257,17 @@ class TelegramActionCatalogMixin:
                    translatable and can_copy and bool(configured_translation(self.main_window).provider),
                    list_only=True),
             self._auto_translation_action(chat, "current"),
-            Action("transcribe", "transcription_view" if selected and selected.transcript else "telegram_transcribe",
-                   "_transcribe_telegram_voice", transcribable,
-                   ("messages.ID_ALT_SHIFT_T",), list_only=True),
-            Action("transcribe_inline", "telegram_transcribe_inline", "_transcribe_telegram_voice",
-                   transcribable, ("messages.ID_ALT_SHIFT_N",), list_only=True, args=(True,)),
-            Action("transcribe_translate", "telegram_transcribe_translate", "_transcribe_telegram_voice",
-                   transcribable and telegram_translation_allowed(chat, selected), list_only=True, args=(False, True)),
+            # WhatsApp's items: Alt+Shift+N does what Enter and Space do not.
+            Action("transcribe_inline", inline_toggle_label(self, selected), "_telegram_inline_toggle",
+                   transcribable, ("messages.ID_ALT_SHIFT_N",), list_only=True),
+            Action("transcribe", "transcription_view" if saved_transcription else "transcribe_message",
+                   "_transcribe_telegram_message", transcribable, ("messages.ID_ALT_SHIFT_T",), list_only=True),
+            Action("transcribe_again", "transcription_transcribe_again", "_transcribe_telegram_again",
+                   saved_transcription, list_only=True),
+            Action("transcription_delete", "transcription_delete", "_delete_telegram_transcription",
+                   transcribable, ("messages.ID_ALT_SHIFT_DELETE",), list_only=True, context=kept_transcription),
+            Action("transcribe_translate", "telegram_transcribe_translate", "_transcribe_and_translate_telegram",
+                   transcribable and telegram_translation_allowed(chat, selected), list_only=True),
             Action("reply_private", "reply_private", "_on_reply_privately", self._can_reply_privately(selected),
                    ("messages.ID_ALT_SHIFT_R",)),
             Action("save_telegram", "telegram_save_to_saved", "_save_in_telegram",

@@ -41,7 +41,7 @@ V3.0.1.0
 
 - În Telegram, Ctrl+P fixează sau anulează fixarea mesajului dacă ai permisiune, iar Ctrl+Shift+O îl redirecționează către Mesaje salvate. Ctrl+J adaugă sau elimină reacția de apreciere în ambele servicii. Scrie @ într-un grup și folosește săgeata jos pentru sugestii, Enter pentru alegere sau Escape pentru întoarcere. Fiecare mențiune inserată are sub câmpul de mesaj un buton „Eliminați mențiunea”. Poți adăuga o descriere înainte de trimiterea fișierului. Fișierele fără nume primesc data mesajului și un număr. Meniul conversației activează traducerea automată. Shift+Enter traduce un mesaj prin Telegram, iar meniul mesajului permite și folosirea serviciului configurat pentru traducere în setările IA.
 
-- Mesajele vocale și audio afișează direct durata. Comenzile pentru ascultarea audio în Telegram sunt aceleași ca în WhatsApp.
+- Mesajele vocale și audio afișează direct durata. Comenzile pentru ascultarea audio în Telegram sunt aceleași ca în WhatsApp. Mesajele vocale, mesajele video, fișierele audio și videoclipurile din Telegram sunt transcrise pe acest computer, cu aceleași comenzi rapide, elemente de meniu și setări ca în WhatsApp, inclusiv transcrierea automată când cuprinde toate conversațiile. Transcrierea integrată a Telegram nu mai este folosită.
 
 - Mesajele și previzualizările Telegram arată cine a intrat într-un grup, cine a ieșit și ce contact s-a alăturat Telegramului. Informația apare și în lista comună.
 

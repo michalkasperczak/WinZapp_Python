@@ -88,6 +88,10 @@ class KeyPanel(Panel):
     ("messages", "messages_list", SHIFT, wx.WXK_RETURN, HERE),
     ("messages", "messages_list", CTRL, wx.WXK_RETURN, HERE),
     ("messages", "messages_list", CTRL | SHIFT, "S", "save_as_nothing_to_save"),
+    # The transcription keys say what WhatsApp's say.
+    ("messages", "messages_list", ALT | SHIFT, "T", "transcription_no_audio"),
+    ("messages", "messages_list", ALT | SHIFT, "N", "transcription_no_audio"),
+    ("messages", "messages_list", ALT | SHIFT, wx.WXK_DELETE, "transcription_none_to_delete"),
     ("messages", "messages_list", ALT, wx.WXK_LEFT, None),
     ("messages", "messages_list", CTRL, wx.WXK_UP, HERE),  # No sender to follow.
 ])

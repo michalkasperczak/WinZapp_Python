@@ -60,6 +60,21 @@ def plan(messages, selected_ids, selection=None, is_separator=None) -> BulkPlan:
     return BulkPlan(tuple(to_run), tuple(already), skipped)
 
 
+def run_order(messages, the_plan, selection=None) -> list:
+    """(msg, saved text or None) for every message of `the_plan`, in the order
+    of `messages`: None for one to run, its saved text for one reused."""
+    running = {id(msg) for msg in the_plan.to_run}
+    already = {id(msg) for msg in the_plan.already}
+    order = []
+    for msg in messages or ():
+        if id(msg) in running:
+            order.append((msg, None))
+        elif id(msg) in already:
+            saved = stored_transcription.saved_transcription(msg, selection)
+            order.append((msg, (saved or {}).get("text") or None))
+    return order
+
+
 @dataclass
 class BulkTally:
     transcribed: int = 0

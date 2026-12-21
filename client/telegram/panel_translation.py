@@ -18,6 +18,7 @@ from ui.message_viewer import show_message_text
 
 from .panel_message_actions import copy_allowed, message_identity
 from .service import TelegramError
+from .transcriptions import transcript_text
 
 
 # WinZapp puts these together: they have no text translateMessageText would find.
@@ -34,8 +35,9 @@ def _message_text(message):
     return "" if message.kind == "messageContact" else message.text.strip()
 
 
-def telegram_translation_available(chat, message):
-    return telegram_translation_allowed(chat, message) and bool(_message_text(message) or message.transcript.strip())
+def telegram_translation_available(chat, message, transcript=""):
+    """*transcript*: the message's saved local transcription, translated where it has no text."""
+    return telegram_translation_allowed(chat, message) and bool(_message_text(message) or transcript.strip())
 
 
 def translation_target(window, locale):
@@ -72,14 +74,16 @@ def _translation_error_status(error):
 class TelegramTranslationMixin:
     def _translate_telegram_message(self):
         message = self._selected_message()
-        if telegram_translation_available(self._current_chat, message):
+        if message is not None and telegram_translation_available(
+                self._current_chat, message, transcript_text(self.main_window, message)):
             self._request_telegram_translation(message)
 
     def _translate_with_configured_provider(self):
         message = self._selected_message()
         chat = self._current_chat
         config = configured_translation(self.main_window)
-        if (not self._service or not config.provider or not telegram_translation_available(chat, message)
+        transcript = transcript_text(self.main_window, message) if message is not None else ""
+        if (not self._service or not config.provider or not telegram_translation_available(chat, message, transcript)
                 or not copy_allowed(chat, message, self._properties_for(message))):
             return
         if not translation_model_ready(config):
@@ -88,7 +92,7 @@ class TelegramTranslationMixin:
         if getattr(self, "_provider_translation_pending", False):
             self._set_status("ai_error_busy")
             return
-        text = _message_text(message) or message.transcript.strip()
+        text = _message_text(message) or transcript
         service = self._service
         generation, key = self._history_generation, message_identity(message)
         token = RequestToken()
@@ -113,7 +117,7 @@ class TelegramTranslationMixin:
                     or not self._selection_is("messages", *key)):
                 return
             current = self._selected_message()
-            if (not current or (_message_text(current) or current.transcript.strip()) != text
+            if (not current or (_message_text(current) or transcript_text(self.main_window, current)) != text
                     or not copy_allowed(self._current_chat, current, self._properties_for(current))):
                 return
             if error or not answer:
@@ -129,7 +133,9 @@ class TelegramTranslationMixin:
         else:
             self._set_status("translation_waiting")
 
-    def _request_telegram_translation(self, message, *, transcript=False, language=None):
+    def _request_telegram_translation(self, message, *, transcript=None, language=None):
+        """*transcript*: the text of the message's local transcription, to
+        translate instead of its own; the saved one where it has no text."""
         service = self._service
         if service is None or not telegram_translation_allowed(self._current_chat, message):
             return
@@ -137,8 +143,9 @@ class TelegramTranslationMixin:
         if not language:
             self._set_status("telegram_translation_language_invalid")
             return
-        transcript = transcript or not _message_text(message)
-        original = message.transcript.strip() if transcript else _message_text(message)
+        if transcript is None and not _message_text(message):
+            transcript = transcript_text(self.main_window, message)
+        original = transcript.strip() if transcript is not None else _message_text(message)
         if not original:
             return
         key = message_identity(message)
@@ -159,7 +166,8 @@ class TelegramTranslationMixin:
                     or not self._selection_is("messages", *key)):
                 return False
             selected = self._selected_message()
-            return bool(selected and original == (selected.transcript.strip() if transcript else _message_text(selected)))
+            # A transcription is the message's own, whatever text it carries.
+            return bool(selected and (transcript is not None or original == _message_text(selected)))
 
         def timeout():
             if not self.IsBeingDeleted() and self._service is service and finish_if_current():
@@ -170,7 +178,7 @@ class TelegramTranslationMixin:
             if not isinstance(translated, str) or not translated.strip():
                 self._set_status("telegram_translation_failed")
                 return
-            if transcript:
+            if transcript is not None:
                 t = self.i18n.t
                 translated = f"{t('translation_result').format(text=translated)}\n\n{t('telegram_original_transcript')}\n{original}"
             selected = self._selected_message()
@@ -178,7 +186,7 @@ class TelegramTranslationMixin:
                               allow_copy=copy_allowed(service.chat(message.key), selected,
                                                       self._properties_for(selected)))
 
-        if transcript or message.kind in ASSEMBLED:
+        if transcript is not None or message.kind in ASSEMBLED:
             future = service.request({"@type": "translateText", "to_language_code": language, "tone": "",
                                       "text": {"@type": "formattedText", "text": original, "entities": []}})
         else:

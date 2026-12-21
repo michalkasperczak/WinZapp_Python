@@ -205,6 +205,11 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     translate = getattr(panel, "_telegram_translated_body", None)
     if translate is not None:
         body = translate(chat, message, body)
+    # A local transcription put in the line, worded as in WhatsApp.
+    inline = getattr(panel, "_telegram_inline_transcription", None)
+    written = inline(message) if inline is not None else ""
+    if written:
+        body = f"{body}, {i18n.t('transcription_row_label')}: {written}"
     if message.kind == "messageText" and any(message.link_preview):
         title, description = message.link_preview
         body = link_preview_text({"title": title, "description": shorten(description, _LINK_DESCRIPTION_UNITS)}, body,
@@ -216,8 +221,6 @@ def message_label(panel, chat: ChatPreview | None, message: MessagePreview,
     failed = is_failed(message)
     if failed:
         parts[0] = f"{i18n.t('status_failed')}, {parts[0]}"
-    if message.transcript and (message.key, message.message_id) in getattr(panel, "_inline_transcripts", ()):
-        parts.append(i18n.t("transcription_inline_spoken").format(text=message.transcript))
     date = FormattingMixin._format_date(panel, message.date)
     if date:
         parts.append(date)

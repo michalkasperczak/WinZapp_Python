@@ -301,11 +301,16 @@ class TranscriptionStoreMixin:
         )
 
     def _clear_transcriptions(self, clear_on_disk, clear_in_memory, on_done) -> None:
+        from telegram import transcriptions as telegram_transcriptions
+
         db = getattr(self, "db", None)
         decided_at = time.time()
         # What memory holds now: a result stored while the clear waits in the
         # queue is saved after it, and must not be cleared in memory either.
         present = stored_transcription.values_on(self._all_transcription_copies())
+        # Telegram's are cleared by the same rule (telegram/transcriptions.py);
+        # with none there, this is exactly what it was.
+        telegram_present = telegram_transcriptions.present(self)
 
         def _finish(count):
             if count is None:
@@ -322,7 +327,11 @@ class TranscriptionStoreMixin:
                     except Exception as exc:
                         logging.warning("[transcription] repainting after clearing failed: %s",
                                         type(exc).__name__)
-            on_done(count)
+            # Telegram's part failing (logged there) does not undo WhatsApp's,
+            # which is done: its count is what was deleted.
+            telegram_transcriptions.clear(
+                self, clear_in_memory, decided_at, telegram_present,
+                lambda cleared: on_done(count + (cleared or 0)))
 
         def _bg_clear():
             count = None

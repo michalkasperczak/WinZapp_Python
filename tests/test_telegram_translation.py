@@ -2,6 +2,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from cryptography.fernet import Fernet
 import pytest
 import wx
 
@@ -14,6 +15,7 @@ from telegram.panel_auto_translation import SETTING, TelegramAutoTranslationMixi
 from telegram.panel_operations import TelegramOperationsMixin
 from telegram.panel_translation import TelegramTranslationMixin, telegram_translation_available
 from telegram.service import TelegramError, TelegramService
+from telegram.transcriptions import TelegramTranscriptions
 
 
 class TranslationPanel(TelegramTranslationMixin, TelegramMessageViewMixin, TelegramOperationsMixin,
@@ -30,7 +32,6 @@ class TranslationPanel(TelegramTranslationMixin, TelegramMessageViewMixin, Teleg
         self.messages_pane = SimpleNamespace(IsShown=lambda: True)
         self.messages_list = SimpleNamespace(HasFocus=lambda: self.focused)
         self._history_generation = 1
-        self._voice_recognition = {}
         self._telegram_translation_pending = None
         self._status_key = "telegram_connected"
         self.i18n = SimpleNamespace(t=lambda key: "Translation: {text}" if key == "translation_result" else key,
@@ -47,7 +48,7 @@ class TranslationPanel(TelegramTranslationMixin, TelegramMessageViewMixin, Teleg
         return self.selected
 
     def _properties_for(self, message):
-        return {"can_recognize_speech": True}
+        return {}
 
     def IsBeingDeleted(self):
         return False
@@ -140,32 +141,44 @@ def test_unrecognized_language_and_ineligible_messages_do_not_request_translatio
     viewer.assert_not_called()
 
 
-def test_transcribe_and_translate_reads_transcript_instead_of_caption(translation):
+def saved_transcription(panel, folder, text="Bonjour"):
+    """A local transcription kept for message 77, as a run would keep it."""
+    panel.main_window.settings = {}
+    panel.main_window._telegram_transcriptions = store = TelegramTranscriptions(folder, Fernet.generate_key())
+    store.put(panel.selected, {"text": text, "at": 1.0, "model_id": "small", "backend": "faster-whisper"})
+
+
+def test_transcribe_and_translate_reads_the_local_transcription_instead_of_caption(translation, tmp_path):
     panel, viewer, _ = translation
+    saved_transcription(panel, tmp_path)
     panel.selected = replace(panel.selected, kind="messageVoiceNote", text="Caption", file_id=7)
-    panel._transcribe_telegram_voice(translate=True)
-    assert panel.sent() == [{"@type": "recognizeSpeech", "chat_id": 20, "message_id": 77}]
-    panel.complete(**{"@type": "ok"})
-    panel.selected = replace(panel.selected, transcript="Bonjour", transcription_state="speechRecognitionResultText")
-    panel._observe_telegram_transcript(panel.selected)
-    assert panel.sent()[-1] == {"@type": "translateText", "to_language_code": "pl", "tone": "",
-                                "text": {"@type": "formattedText", "entities": [], "text": "Bonjour"}}
+    panel._transcribe_and_translate_telegram()
+    # Translated by Telegram, never transcribed by it.
+    assert panel.sent() == [{"@type": "translateText", "to_language_code": "pl", "tone": "",
+                             "text": {"@type": "formattedText", "entities": [], "text": "Bonjour"}}]
     panel.complete(**{"@type": "formattedText", "text": "Cześć", "entities": []})
     viewer.assert_called_once_with(panel.main_window, "Translation: Cześć\n\ntelegram_original_transcript\nBonjour",
                                   title="translation_message", allow_copy=True)
 
 
-def test_completed_transcript_does_not_translate_after_focus_moves(translation):
+def test_translated_transcription_is_not_shown_after_focus_moves(translation, tmp_path):
     panel, viewer, _ = translation
-    panel.selected = replace(panel.selected, kind="messageVideoNote", file_id=7)
-    panel._transcribe_telegram_voice(translate=True)
-    panel.complete(**{"@type": "ok"})
+    saved_transcription(panel, tmp_path)
+    panel.selected = replace(panel.selected, kind="messageVideoNote", text="", file_id=7)
+    panel._transcribe_and_translate_telegram()
     panel.focused = False
-    panel.selected = replace(panel.selected, transcript="Bonjour", transcription_state="speechRecognitionResultText")
-    panel._observe_telegram_transcript(panel.selected)
+    panel.complete(**{"@type": "formattedText", "text": "Cześć", "entities": []})
     panel.transport.send.assert_called_once()
     viewer.assert_not_called()
-    assert panel.announced[-1] == "telegram_transcription_ready"
+
+
+def test_shift_enter_on_a_voice_message_translates_its_local_transcription(translation, tmp_path):
+    panel, viewer, _ = translation
+    panel.selected = replace(panel.selected, kind="messageVoiceNote", text="", file_id=7)
+    assert not telegram_translation_available(panel._current_chat, panel.selected)
+    saved_transcription(panel, tmp_path, "Salut")
+    panel._translate_telegram_message()
+    assert panel.sent()[-1]["text"]["text"] == "Salut"
 
 
 @pytest.mark.parametrize("change", ["focus", "history", "edit", "timeout"])

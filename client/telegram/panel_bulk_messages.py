@@ -2,7 +2,8 @@
 
 The commands, keys and menu are those of the WhatsApp session
 (ui/conversation_panel/bulk_messages.py): one question where one is needed,
-and one spoken result however many messages there were.
+and one spoken result however many messages there were. Transcribing them, or
+deleting their transcriptions: panel_bulk_transcription.py.
 """
 
 from __future__ import annotations
@@ -25,13 +26,15 @@ from ui.message_viewer import show_message_text
 from .attachment_names import attachment_filename
 from .models import is_failed
 from .panel_action_catalog import Action
+from .panel_bulk_transcription import TelegramBulkTranscriptionMixin
 from .panel_downloads import copy_attachment
-from .panel_message_actions import copy_allowed, message_delete_scopes
+from .panel_message_actions import copy_allowed, message_delete_scopes, message_identity
 from .panel_selection import TelegramSelectionMixin, succeeded
 from .panel_translation import (
     _message_text, _translation_error_status, telegram_translation_available, translation_target,
 )
 from .presentation import sender_label
+from .transcriptions import transcript_text
 
 
 # TDLib's limit for one forwardMessages; deleting keeps to it too.
@@ -40,9 +43,7 @@ MESSAGES_PER_REQUEST = 100
 TRANSLATED_AT_ONCE = 50
 
 # WhatsApp's bulk commands without a Telegram equivalent.
-_UNAVAILABLE = Action("unavailable", "", "", keys=(
-    "messages.ID_BULK_TRANSCRIBE", "messages.ID_BULK_TRANSCRIBE_INLINE", "messages.ID_BULK_DELETE_TRANSCRIPTIONS",
-    "messages.ID_SUMMARIZE_SELECTED"))
+_UNAVAILABLE = Action("unavailable", "", "", keys=("messages.ID_SUMMARIZE_SELECTED",))
 
 
 def chunks(ids):
@@ -64,7 +65,7 @@ def unused_path(folder, name):
     return target
 
 
-class TelegramBulkMessagesMixin(TelegramSelectionMixin):
+class TelegramBulkMessagesMixin(TelegramBulkTranscriptionMixin, TelegramSelectionMixin):
     # {(chat id, message id): batch} of forwarded messages on their way; replaced on every change.
     _bulk_sends = {}
 
@@ -79,6 +80,10 @@ class TelegramBulkMessagesMixin(TelegramSelectionMixin):
             return Action(name, label, handler, True, keys, list_only=True, context=selected and context, args=args,
                           submenu="mass_actions", bulk=True)
 
+        # Cancel the bulk transcription under way, or show its texts together,
+        # whatever is selected, as in WhatsApp.
+        run_item = self._bulk_transcription_menu_key()
+
         return (
             action("copy_selected", "copy_selected", "_copy_selection", "messages.ID_BULK_COPY"),
             action("forward_selected", "forward_selected", "_forward_selection", "messages.ID_BULK_FORWARD"),
@@ -87,9 +92,17 @@ class TelegramBulkMessagesMixin(TelegramSelectionMixin):
             action("pin_selected", "pin_selected", "_pin_selection", "messages.ID_BULK_PIN", args=(True,)),
             action("unpin_selected", "unpin_selected", "_pin_selection", args=(False,)),
             action("save_selected", "save_selected", "_save_selection", "messages.ID_BULK_SAVE"),
+            action("transcribe_selected", "transcribe_selected", "_start_bulk_transcription",
+                   "messages.ID_BULK_TRANSCRIBE", args=(False,)),
+            action("transcribe_selected_inline", "transcribe_selected_inline", "_start_bulk_transcription",
+                   "messages.ID_BULK_TRANSCRIBE_INLINE", args=(True,)),
             action("translate_selected", "translate_selected", "_translate_selection",
                    "messages.ID_TRANSLATE_SELECTED"),
+            action("delete_selected_transcriptions", "transcription_bulk_delete_menu",
+                   "_delete_selected_transcriptions", "messages.ID_BULK_DELETE_TRANSCRIPTIONS"),
             action("delete_selected", "delete_selected", "_delete_selection", "messages.ID_BULK_DELETE"),
+            Action("bulk_transcription", run_item or "bulk_transcription_show_menu", "_bulk_transcription_menu_item",
+                   bool(run_item), list_only=True, context=bool(run_item), bulk=True),
         )
 
     def _is_unavailable_bulk_chord(self, chord):
@@ -385,7 +398,10 @@ class TelegramBulkMessagesMixin(TelegramSelectionMixin):
         """Telegram's own translation of the selected texts, in one window."""
         chat, service = self._current_chat, self._service
         selected = self._bulk_messages()
-        messages = [message for message in selected if telegram_translation_available(chat, message)]
+        # A voice message or video with no text: its saved local transcription.
+        transcripts = {message_identity(message): transcript_text(self.main_window, message) for message in selected}
+        messages = [message for message in selected
+                    if telegram_translation_available(chat, message, transcripts[message_identity(message)])]
         surplus = len(messages) - TRANSLATED_AT_ONCE
         messages = messages[:TRANSLATED_AT_ONCE]
         if not messages:
@@ -402,7 +418,7 @@ class TelegramBulkMessagesMixin(TelegramSelectionMixin):
                 return service.message_action(message.key, message.message_id, "translateMessageText",
                                               to_language_code=language, tone="")
             return service.request({"@type": "translateText", "to_language_code": language, "tone": "", "text": {
-                "@type": "formattedText", "text": message.transcript.strip(), "entities": []}})
+                "@type": "formattedText", "text": transcripts[message_identity(message)], "entities": []}})
 
         def translated(rights, futures):
             if self._status_key == "translation_waiting":

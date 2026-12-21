@@ -345,17 +345,17 @@ def test_ctrl_shift_a_stays_with_the_chat_where_one_cannot_attach(monkeypatch, c
     assert panel._on_attach.called == can_attach
 
 
-def test_transcribe_and_translate_uses_active_voice_capability_in_menu_and_help():
+def test_transcribe_and_translate_is_offered_on_any_voice_message_in_menu_and_help():
+    """Local transcription needs no capability from Telegram."""
     panel = Panel()
-    panel._transcribe_telegram_voice = Mock()
+    panel._transcribe_and_translate_telegram = Mock()
     panel.message = replace(panel.message, kind="messageVoiceNote", text="", file_id=7)
-    panel._message_capability_cache[panel.key, panel.message.message_id]["can_recognize_speech"] = True
     action = next(item for item in panel._actions("messages") if item.name == "transcribe_translate")
     assert action.enabled and action.context
     assert panel._action_label_with_shortcut(action) in panel.telegram_help_lines("messages")
     panel._run_action("messages", action.name)
-    panel._transcribe_telegram_voice.assert_called_once_with(False, True)
+    panel._transcribe_and_translate_telegram.assert_called_once_with()
     panel._current_chat = replace(panel._current_chat, kind="chatTypeSecret")
     assert action.label not in panel.telegram_help_lines("messages")
     panel._run_action("messages", action.name)
-    panel._transcribe_telegram_voice.assert_called_once_with(False, True)
+    panel._transcribe_and_translate_telegram.assert_called_once_with()

@@ -32,6 +32,11 @@ Alt+Shift+N when it transcribes).
 * At the end one sentence gives the tally, and the context menu offers every
   transcription of the run together in one window (copy all, save as text).
 
+Telegram's selected messages are transcribed by this same code
+(telegram/panel_bulk_transcription.py): what differs there is told by its run
+(_BulkRun's hidden(), gone() and shown_in()) and by the few methods that
+reach the messages, their store and their window.
+
 Nothing here logs the text, the contact or a message id.
 """
 
@@ -79,6 +84,68 @@ class _BulkRun:
             current = self.current
         if current is not None:
             current.cancel()
+
+    # What another session tells differently (telegram/panel_bulk_transcription.py).
+
+    #: Said when the run stops because its chat is hidden.
+    stopped_hidden_key = "bulk_transcription_stopped_locked"
+
+    def hidden(self, main_window) -> bool:
+        """Whether the run's chat is hidden now: the vault locked it."""
+        return main_window.is_chat_hidden_by_vault(self.jid)
+
+    def gone(self, msg) -> bool:
+        """Whether `msg` went for good before its turn: skipped, not run."""
+        return False
+
+    def shown_in(self, panel) -> bool:
+        """Whether `panel` shows the run's conversation now."""
+        conversation = panel.conversation if isinstance(panel.conversation, dict) else {}
+        return conversation.get("remoteJid", "") == self.jid
+
+
+def plan_agreed(panel, the_plan) -> bool:
+    """The plan said, and agreed to in the one question a bulk run asks (Yes
+    by default); with nothing to transcribe, that is said instead."""
+    i18n = panel.main_window.i18n
+    if not the_plan.total:
+        panel.main_window.output(i18n.t("bulk_transcription_none"), interrupt=True)
+        return False
+    text = i18n.t("bulk_transcription_confirm").format(
+        count=len(the_plan.to_run), already=len(the_plan.already),
+        skipped=the_plan.skipped)
+    return wx.MessageBox(text, i18n.t("bulk_transcription_title"),
+                         wx.YES_NO | wx.ICON_QUESTION, panel) == wx.YES
+
+
+def start_worker(panel, run):
+    """The run, one message after another, on a thread of its own."""
+    threading.Thread(target=panel._bulk_transcription_worker, args=(run,),
+                     daemon=True, name="winzapp-bulk-transcription").start()
+
+
+def stored_value(previous, result, inline_run):
+    """What a bulk run keeps for a message: `result` added to what it held
+    (`previous`). Into the line for the Alt+Shift+N form; for the Alt+Shift+T
+    form a message already showing its text in the line keeps doing so, as a
+    single run from the window does."""
+    inline = bool(inline_run) or stored_transcription.is_inline(previous)
+    return stored_transcription.with_result(previous, stored_transcription.record_from_result(
+        result, stored_transcription.next_decision_time(time.time(), previous), inline=inline))
+
+
+def note_answer(panel, item, answer):
+    """What became of `item`'s text, by storing's SAVE_* `answer`: what the
+    combined window may show of it later (bulk.shown_entries())."""
+    if item is None:
+        return
+    item["kept"] = (bulk.KEPT if answer == stored_transcription.SAVE_STORED
+                    else bulk.NOT_KEPT if answer == stored_transcription.SAVE_DISABLED
+                    else bulk.REFUSED)
+    if answer == stored_transcription.SAVE_DISABLED:
+        run = getattr(panel, "_bulk_transcription", None)
+        if run is not None:
+            run.not_kept += 1
 
 
 class BulkTranscriptionMixin:
@@ -138,25 +205,10 @@ class BulkTranscriptionMixin:
         selection = stored_transcription.selection_from_settings(self.main_window.settings)
         the_plan = bulk.plan(self._sorted_messages, self.selected_messages, selection,
                              self._is_separator)
-        if not the_plan.total:
-            self.main_window.output(i18n.t("bulk_transcription_none"), interrupt=True)
-            return
-        text = i18n.t("bulk_transcription_confirm").format(
-            count=len(the_plan.to_run), already=len(the_plan.already),
-            skipped=the_plan.skipped)
-        if wx.MessageBox(text, i18n.t("bulk_transcription_title"),
-                         wx.YES_NO | wx.ICON_QUESTION, self) != wx.YES:
+        if not plan_agreed(self, the_plan):
             return
         jid = self.conversation.get("remoteJid", "")
-        running = {id(m) for m in the_plan.to_run}
-        already = {id(m) for m in the_plan.already}
-        order = []
-        for msg in self._sorted_messages:
-            if id(msg) in running:
-                order.append((msg, None))
-            elif id(msg) in already:
-                saved = stored_transcription.saved_transcription(msg, selection)
-                order.append((msg, (saved or {}).get("text") or None))
+        order = bulk.run_order(self._sorted_messages, the_plan, selection)
         run = _BulkRun(jid, order, len(the_plan.to_run), the_plan.skipped, inline)
         self._bulk_transcription = run
         # Like the other bulk actions: the selection is spent.
@@ -165,8 +217,7 @@ class BulkTranscriptionMixin:
         self._refresh_message_rows_by_ids(done_ids)
         if inline:
             self._mark_bulk_saved_inline(jid, [msg for msg, saved in order if saved])
-        threading.Thread(target=self._bulk_transcription_worker, args=(run,),
-                         daemon=True, name="winzapp-bulk-transcription").start()
+        start_worker(self, run)
 
     def _mark_bulk_saved_inline(self, jid, messages):
         """Alt+Shift+N on a message that already has a transcription puts it in
@@ -196,8 +247,7 @@ class BulkTranscriptionMixin:
             return None
         if run.running:
             return "bulk_transcription_cancel_menu"
-        conversation = self.conversation if isinstance(self.conversation, dict) else {}
-        if run.entries and conversation.get("remoteJid", "") == run.jid:
+        if run.entries and run.shown_in(self):
             return "bulk_transcription_show_menu"
         return None
 
@@ -268,9 +318,12 @@ class BulkTranscriptionMixin:
                     continue
                 if run.cancelled.is_set():
                     break
-                if self.main_window.is_chat_hidden_by_vault(run.jid):
+                if run.hidden(self.main_window):
                     stop_sentence = _LOCKED
                     break
+                if run.gone(msg):
+                    run.tally.skipped += 1
+                    continue
                 run.index += 1
                 wx.CallAfter(self.main_window.output, i18n.t(
                     "bulk_transcription_progress").format(index=run.index, total=run.total))
@@ -354,28 +407,14 @@ class BulkTranscriptionMixin:
             # produced it, and a locked chat's text is not stored while it is hidden.
             return
         msg_id = (msg.get("key") or {}).get("id", "")
-        previous = msg.get(stored_transcription.TRANSCRIPTION_KEY)
-        # Into the line for the Alt+Shift+N form; for the Alt+Shift+T form a
-        # message already showing its text in the line keeps doing so, as a
-        # single run from the window does.
-        inline = bool(inline_run) or stored_transcription.is_inline(previous)
-        value = stored_transcription.with_result(previous, stored_transcription.record_from_result(
-            result, stored_transcription.next_decision_time(time.time(), previous), inline=inline))
+        value = stored_value(msg.get(stored_transcription.TRANSCRIPTION_KEY), result, inline_run)
         try:
             answer = self.main_window.store_message_transcription(jid, msg_id, value)
         except Exception as exc:
             logging.warning("[transcription] storing a bulk transcription failed: %s",
                             type(exc).__name__)
             answer = None
-        if item is not None:
-            # What the combined window may show of it later (bulk.shown_entries).
-            item["kept"] = (bulk.KEPT if answer == stored_transcription.SAVE_STORED
-                            else bulk.NOT_KEPT if answer == stored_transcription.SAVE_DISABLED
-                            else bulk.REFUSED)
-            if answer == stored_transcription.SAVE_DISABLED:
-                run = getattr(self, "_bulk_transcription", None)
-                if run is not None:
-                    run.not_kept += 1
+        note_answer(self, item, answer)
         if answer != stored_transcription.SAVE_STORED:
             return
         if self.main_window.is_chat_hidden_by_vault(jid):
@@ -394,7 +433,7 @@ class BulkTranscriptionMixin:
         if stop_sentence is _LOCKED:
             # Nothing about the messages: the chat is hidden now.
             run.entries = []
-            self.main_window.output(i18n.t("bulk_transcription_stopped_locked"))
+            self.main_window.output(i18n.t(run.stopped_hidden_key))
             return
         tally = run.tally
         done = tally.transcribed + sum(1 for _msg, saved in run.order if saved)

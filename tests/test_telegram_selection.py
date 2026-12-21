@@ -579,18 +579,18 @@ def test_the_shared_list_says_where_chats_can_be_selected():
 
 
 def test_bulk_keys_say_that_nothing_is_selected_and_never_act_in_a_field(chat):
-    for letter in "CEFXSY":
+    for letter in "CEFXSYTN":
         assert chat.press((BULK, ord(letter)))
-    assert chat.said() == ["No messages selected."] * 6
+    assert chat.press((BULK, wx.WXK_DELETE))
+    assert chat.said() == ["No messages selected."] * 9
     chat.focus = chat.panel.composer  # Ctrl+Alt+Shift+C is how AltGr types a capital letter
     for letter in "CEFXSYTNI":
         assert not chat.press((BULK, ord(letter)))
     assert chat.said() == []
 
 
-@pytest.mark.parametrize("letter", ["T", "N", "I"])
-def test_bulk_commands_telegram_lacks_say_so(chat, letter):
-    assert chat.press((BULK, ord(letter)))
+def test_bulk_commands_telegram_lacks_say_so(chat):
+    assert chat.press((BULK, ord("I")))  # Summarizing the selection.
     assert chat.said() == [STRINGS["telegram_bulk_unavailable"]]
 
 
@@ -678,7 +678,9 @@ def test_the_message_menu_starts_with_the_bulk_actions(chat, monkeypatch):
     assert menu[0][0] == "Bulk actions" and menu[1] == "-"
     assert names(menu[0][1]) == [
         "Copy selected", "Forward selected", "Save selected to Saved Messages", "Pin selected", "Unpin selected",
-        "Save selected", STRINGS["translate_selected"].replace("&", ""), "Delete selected"]
+        "Save selected", *(STRINGS[key].replace("&", "") for key in (
+            "transcribe_selected", "transcribe_selected_inline", "translate_selected",
+            "transcription_bulk_delete_menu")), "Delete selected"]
     assert STRINGS["unselect_message"] in names(menu[2:])
 
 

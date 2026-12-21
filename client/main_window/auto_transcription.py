@@ -117,6 +117,11 @@ class AutoTranscriptionMixin:
 
     def _run_auto_transcription(self, item) -> None:
         remote_jid, msg_id, msg = item
+        if callable(msg):
+            # A Telegram message shares this queue and nothing else: it runs
+            # itself (telegram/transcription_flow.py _AutoRun).
+            msg()
+            return
         if remote_jid == statuses.STATUS_JID:
             # A status update shares this queue (one transcription at a time)
             # and nothing else: its own setting, media and store.
@@ -201,11 +206,13 @@ class AutoTranscriptionMixin:
                 current.cancel()
                 running.append(current)
         panel = getattr(self, "conversations_panel", None)
-        cancel_bulk = getattr(panel, "_cancel_bulk_transcription_now", None)
-        if callable(cancel_bulk):
-            current = cancel_bulk()
-            if current is not None:
-                running.append(current)
+        # Telegram's selected messages too (telegram/panel_bulk_transcription.py).
+        for bulk_panel in (panel, getattr(self, "telegram_panel", None)):
+            cancel_bulk = getattr(bulk_panel, "_cancel_bulk_transcription_now", None)
+            if callable(cancel_bulk):
+                current = cancel_bulk()
+                if current is not None:
+                    running.append(current)
         cancel_summary = getattr(panel, "_cancel_summary_voice_now", None)
         if callable(cancel_summary):
             current = cancel_summary()

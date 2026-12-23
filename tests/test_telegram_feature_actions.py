@@ -48,7 +48,10 @@ class Panel(TelegramCommandsMixin, TelegramAudioSpeedMixin, TelegramMessageActio
             "can_be_deleted_for_all_users": True,
         }
         self.profile = Profile("Anna", 10, "Anna", "", "+48123456789", "example")
-        self.main_window = SimpleNamespace(settings={}, output=Mock(), save_settings=Mock())
+        # Online AI off: install-wide settings with nothing saved.
+        self.main_window = SimpleNamespace(settings={}, output=Mock(), save_settings=Mock(),
+                                           _app_settings=SimpleNamespace(get=lambda key, default=None: default,
+                                                                         get_snapshot=lambda key: None))
         self.i18n = SimpleNamespace(t=lambda key: key)
         self._forward_selected = Mock()
         self._copy_profile_field = Mock()
@@ -345,17 +348,16 @@ def test_ctrl_shift_a_stays_with_the_chat_where_one_cannot_attach(monkeypatch, c
     assert panel._on_attach.called == can_attach
 
 
-def test_transcribe_and_translate_uses_active_voice_capability_in_menu_and_help():
+def test_translate_message_is_offered_on_any_voice_message_in_menu_and_help():
+    """It transcribes on this computer first: no capability from Telegram is needed."""
     panel = Panel()
-    panel._transcribe_telegram_voice = Mock()
+    panel._on_telegram_translate = Mock()
     panel.message = replace(panel.message, kind="messageVoiceNote", text="", file_id=7)
-    panel._message_capability_cache[panel.key, panel.message.message_id]["can_recognize_speech"] = True
-    action = next(item for item in panel._actions("messages") if item.name == "transcribe_translate")
+    actions = panel._actions("messages")
+    action = next(item for item in actions if item.name == "translate")
     assert action.enabled and action.context
     assert panel._action_label_with_shortcut(action) in panel.telegram_help_lines("messages")
     panel._run_action("messages", action.name)
-    panel._transcribe_telegram_voice.assert_called_once_with(False, True)
-    panel._current_chat = replace(panel._current_chat, kind="chatTypeSecret")
-    assert action.label not in panel.telegram_help_lines("messages")
-    panel._run_action("messages", action.name)
-    panel._transcribe_telegram_voice.assert_called_once_with(False, True)
+    panel._on_telegram_translate.assert_called_once_with()
+    # Telegram's own "Transcribe and translate" and "Translate with configured provider" are gone.
+    assert not {"transcribe_translate", "translate_with_provider"} & {item.name for item in actions}

@@ -887,7 +887,7 @@ class MessageTranscriptionFlow:
             # quiet ending, "no speech", is the recording's answer about
             # itself; here the user asked, waited, and gets nothing to read,
             # and the sound is what says so before the sentence does.
-            self._say_after_focus(i18n.t(WITHDRAWN_I18N_KEY), failed=True)
+            self._say_after_focus(i18n.t(self._withdrawn_i18n_key), failed=True)
             return
         not_saved = NOT_SAVED_I18N_KEYS.get(answer)
         if not_saved:
@@ -979,6 +979,8 @@ class MessageTranscriptionFlow:
     #: The question delete_saved() asks. It says what stays (the message and
     #: its audio), which is not what stays when the thing is a status.
     _delete_question_key = "transcription_delete_question"
+    #: What is said instead of the result for a message deleted meanwhile (SAVE_WITHDRAWN).
+    _withdrawn_i18n_key = WITHDRAWN_I18N_KEY
 
     def _save(self, value, existing=False):
         """Storing's SAVE_* answer for `value`. `existing`: a text already

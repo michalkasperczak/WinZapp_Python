@@ -68,7 +68,6 @@ class KeyPanel(Panel):
 @pytest.mark.parametrize("view, focus, mod, key, said", [
     ("messages", "messages_list", ALT | SHIFT, "P", TELEGRAM),  # Opened File in some languages.
     ("messages", "composer", ALT | SHIFT, "P", TELEGRAM),
-    ("messages", "composer", ALT | SHIFT, "Y", TELEGRAM),
     ("messages", "composer", ALT, "U", TELEGRAM),
     ("messages", "button", CTRL | SHIFT, "H", TELEGRAM),
     ("chats", "chats_list", CTRL | SHIFT, "T", TELEGRAM),
@@ -82,12 +81,18 @@ class KeyPanel(Panel):
     ("chats", "chats_list", CTRL, "V", HERE),
     ("messages", "composer", CTRL | SHIFT, "D", HERE),  # Nothing is known of the contact.
     ("messages", "composer", ALT | SHIFT, "D", HERE),  # A command of the message list.
+    ("messages", "composer", ALT | SHIFT, "Y", HERE),  # Translating from here, too.
     ("messages", "composer", CTRL | SHIFT, "1", HERE),  # So is removing a bookmark.
     ("messages", "messages_list", 0, wx.WXK_DELETE, HERE),
     ("messages", "messages_list", CTRL, "O", HERE),
     ("messages", "messages_list", SHIFT, wx.WXK_RETURN, HERE),
     ("messages", "messages_list", CTRL, wx.WXK_RETURN, HERE),
     ("messages", "messages_list", CTRL | SHIFT, "S", "save_as_nothing_to_save"),
+    # The transcription keys say what WhatsApp's say.
+    ("messages", "messages_list", ALT | SHIFT, "T", "transcription_no_audio"),
+    ("messages", "messages_list", ALT | SHIFT, "N", "transcription_no_audio"),
+    # Alt+Shift+Delete is on for any message and says so itself, as in WhatsApp
+    # (test_telegram_local_transcription.py).
     ("messages", "messages_list", ALT, wx.WXK_LEFT, None),
     ("messages", "messages_list", CTRL, wx.WXK_UP, HERE),  # No sender to follow.
 ])

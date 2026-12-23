@@ -92,6 +92,8 @@ def test_telegram_chat_paste_action_uses_same_setting_for_execution_menu_and_hel
     panel._navigation_actions = lambda view: ()
     selection = ChatPreview(ChatKey("telegram", "one", 4), "Example", "", 0, 0, True, "chatTypePrivate")
     panel._selected_chat = lambda: selection
+    # What the AI and translation items' settings are read again for (panel_ai_media.py).
+    panel._current_chat, panel._selected_message = None, lambda: None
     panel._paste_selected_chat_text = Mock()
     action = next(a for a in panel._actions("chats") if a.name == "paste_chat_text")
     assert action.enabled and action.context

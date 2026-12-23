@@ -25,8 +25,9 @@ class Viewer:
 
     shown = True
 
-    def __init__(self, parent, main_window, items, *, on_item_opened):
+    def __init__(self, parent, main_window, items, *, on_item_opened, describe_label, on_describe):
         (self.item,), self.opened = items, on_item_opened
+        self.describe_label, self.on_describe = describe_label, on_describe
         Viewer.last = self
 
     __enter__ = lambda self: self
@@ -42,7 +43,7 @@ class Panel(TelegramContentMixin, TelegramDownloadsMixin, TelegramMediaBrowserMi
     account_id = "test"
 
     def __init__(self):
-        self.said, self.requests, self.seen = [], [], []
+        self.said, self.requests, self.seen, self.described = [], [], [], []
         self.busy = False
         self.chat = CHAT
         self.properties = {}
@@ -58,6 +59,8 @@ class Panel(TelegramContentMixin, TelegramDownloadsMixin, TelegramMediaBrowserMi
         self._init_downloads()
 
     _properties_for = lambda self, message: self.properties
+    _ai_viewer_label = lambda self, message: f"Describe {message.message_id}"
+    _on_telegram_ai_action = lambda self, message=None, parent=None: self.described.append((message, parent))
     _voice_pending = lambda self: self.busy
     _voice_busy_status = lambda self: "recording_in_progress"
     _selection_is = lambda self, view, key, message_id=None: True
@@ -179,6 +182,17 @@ def test_a_viewer_of_a_closed_account_leaves_nothing_for_the_next_one(panel, mon
     panel._view_media(media())
     panel._finish_viewing(at_once=True)
     assert not panel.requests
+
+
+def test_the_viewer_has_whatsapps_describe_button_and_key_for_the_message(panel):
+    arrived(panel)
+    message = media()
+    panel._view_media(message)
+    viewer = Viewer.last
+    assert viewer.describe_label(viewer.item) == "Describe 10"
+    viewer.on_describe(viewer.item, viewer)
+    # Its window opens over the viewer (panel_ai_media.py: the AI action's parent).
+    assert panel.described == [(message, viewer)]
 
 
 def test_a_file_that_does_not_come_is_said_while_the_viewer_is_open(panel):

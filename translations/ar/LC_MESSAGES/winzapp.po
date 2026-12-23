@@ -2648,6 +2648,7 @@ msgstr ""
 "النصية."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_transcription.py
 #: client/ui/conversation_panel/bulk_transcription.py
 msgctxt "bulk_transcription_nothing_to_show"
 msgid "None of these transcriptions is kept any more."
@@ -2677,7 +2678,6 @@ msgid "Show the transcriptions of the selected messages together"
 msgstr "إظهار التفريغات النصية للرسائل المحددة معاً"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/ui/conversation_panel/bulk_transcription.py
 msgctxt "bulk_transcription_stopped_locked"
 msgid "The bulk transcription stopped because the chat was locked."
 msgstr "توقف التفريغ النصي الجماعي لأن الدردشة مقفلة."
@@ -2689,6 +2689,7 @@ msgid "Transcribe selected messages"
 msgstr "تفريغ الرسائل المحددة نصياً"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_transcription.py
 #: client/ui/conversation_panel/bulk_transcription.py
 msgctxt "bulk_transcription_window_title"
 msgid "Bulk transcription"
@@ -7042,6 +7043,7 @@ msgstr "%m/%d/%Y"
 #: translations/en-US/LC_MESSAGES/winzapp.po client/core/events.py
 #: client/core/locale_format.py client/main_window/chat_events.py
 #: client/main_window/chat_list.py client/main_window/whats_new_since.py
+#: client/telegram/panel_bulk_transcription.py
 #: client/ui/conversation_panel/bulk_messages.py
 #: client/ui/conversation_panel/bulk_transcription.py
 #: client/ui/conversation_panel/formatting.py
@@ -17874,6 +17876,28 @@ msgctxt "telegram_ad_reported"
 msgid "Ad report accepted."
 msgstr "تم قبول الإبلاغ عن الإعلان."
 
+#. Telegram: said by an AI or translation item (describe, transcribe with
+#. online AI, summarize, translate) in a chat whose content Telegram does not
+#. let be saved or copied
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_ai_protected"
+msgid ""
+"Telegram does not allow content from this chat to be sent to AI or "
+"translation services."
+msgstr ""
+"لا يسمح تيليغرام بإرسال محتوى هذه الدردشة إلى خدمات الذكاء الاصطناعي أو "
+"الترجمة."
+
+#. Telegram: in an AI summary's window, how many messages were left out
+#. because Telegram does not let them be saved (protected content); {count} is
+#. a number
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#, python-brace-format
+msgctxt "telegram_ai_summary_unsaved"
+msgid ""
+"Messages left out because Telegram does not allow them to be saved: {count}."
+msgstr "عدد الرسائل التي لم تُشمل لأن تيليغرام لا يسمح بحفظها: {count}."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_animation"
 msgid "Animation"
@@ -17954,16 +17978,6 @@ msgstr "تم إيقاف الحذف التلقائي للرسائل"
 msgctxt "telegram_auto_delete_on"
 msgid "Automatic deletion of messages turned on, days: {days}"
 msgstr "تم تفعيل الحذف التلقائي للرسائل، عدد الأيام: {days}"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_auto_translation_off"
-msgid "Automatic translation disabled for this Telegram chat."
-msgstr "تم إيقاف الترجمة التلقائية في دردشة تيليجرام هذه."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_auto_translation_on"
-msgid "Automatic translation enabled for this Telegram chat."
-msgstr "تم تفعيل الترجمة التلقائية في دردشة تيليجرام هذه."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_back"
@@ -18137,7 +18151,7 @@ msgstr "الرسائل المحذوفة: {count}."
 #. After the result of a Telegram bulk action, for example: Messages deleted:
 #. 3. Could not be done: 1.
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py client/telegram/panel_selection.py
+#: client/telegram/panel_selection.py
 #, python-brace-format
 msgctxt "telegram_bulk_failed"
 msgid "Could not be done: {count}."
@@ -18196,22 +18210,12 @@ msgctxt "telegram_bulk_saved_left"
 msgid "Saved Messages are left alone."
 msgstr "تبقى الرسائل المحفوظة كما هي."
 
-#. Below the translations, when too many Telegram messages were selected
+#. Telegram: said when the transcription of several selected messages stopped
+#. because you blocked the person whose chat they are in
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py
-#, python-brace-format
-msgctxt "telegram_bulk_translate_limit"
-msgid ""
-"At most {limit} messages are translated at a time. Not translated: {count}."
-msgstr "تُترجم {limit} رسالة على الأكثر في المرة الواحدة. لم تُترجم: {count}."
-
-#. A WhatsApp shortcut for several messages (transcribe, summarize) pressed in
-#. Telegram
-#: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_selection.py
-msgctxt "telegram_bulk_unavailable"
-msgid "This bulk action is not available in Telegram."
-msgstr "هذا الإجراء الجماعي غير متاح في Telegram."
+msgctxt "telegram_bulk_transcription_stopped_blocked"
+msgid "The bulk transcription stopped because you blocked this account."
+msgstr "توقف التفريغ النصي الجماعي لأنك حظرت هذا الحساب."
 
 #. Line of a question about selected Telegram chats or messages: how many of
 #. them the list does not show, for example because of a search
@@ -19240,6 +19244,17 @@ msgctxt "telegram_marked_unread"
 msgid "Chat marked as unread."
 msgstr "تم وضع علامة غير مقروء على المحادثة."
 
+#. Telegram: said when the voice message or video to transcribe could not be
+#. downloaded from Telegram
+#: translations/en-US/LC_MESSAGES/winzapp.po
+msgctxt "telegram_media_download_failed"
+msgid ""
+"This media file could not be downloaded. It may no longer be available, or "
+"the connection to Telegram may be down."
+msgstr ""
+"تعذّر تنزيل ملف الوسائط هذا. ربما لم يعد متاحًا، أو ربما الاتصال بتيليجرام "
+"لا يعمل."
+
 #: translations/en-US/LC_MESSAGES/winzapp.po
 msgctxt "telegram_member_add_failed"
 msgid "Telegram could not add this contact."
@@ -19477,11 +19492,6 @@ msgstr "فتح الرابط أو المرفق"
 msgctxt "telegram_open_photo"
 msgid "Open photo"
 msgstr "فتح الصورة"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_original_transcript"
-msgid "Original transcript"
-msgstr "النص الأصلي للتسجيل"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
 msgctxt "telegram_other_message"
@@ -20359,55 +20369,34 @@ msgctxt "telegram_topic_shown"
 msgid "Topic no longer hidden"
 msgstr "لم يعد الموضوع مخفيًا"
 
+#. Telegram: said when a local transcription finished after you blocked the
+#. person, whose chat is now hidden; the text was kept
 #: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_transcribe"
-msgid "Transcribe with Telegram"
-msgstr "التفريغ النصي عبر تيليغرام"
+msgctxt "telegram_transcription_hidden_blocked"
+msgid ""
+"The transcription finished, but you blocked this account, so its chat is "
+"hidden. Unblock it to see the transcription."
+msgstr ""
+"انتهى التفريغ النصي، لكنك حظرت هذا الحساب، لذا فإن دردشته مخفية. ألغِ الحظر "
+"لرؤية التفريغ النصي."
 
+#. Telegram: said when a local transcription finished after you blocked the
+#. person, whose chat is now hidden; the text was not kept
 #: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_transcribe_inline"
-msgid "Show transcription in the message line"
-msgstr "عرض النسخ النصي في سطر الرسالة"
+msgctxt "telegram_transcription_hidden_blocked_not_saved"
+msgid ""
+"The transcription finished, but you blocked this account, and the "
+"transcription was not saved."
+msgstr "انتهى التفريغ النصي، لكنك حظرت هذا الحساب، ولم يتم حفظ التفريغ النصي."
 
+#. Telegram: said when Insert into the message was chosen in the transcription
+#. window after the person was blocked
 #: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_transcribe_translate"
-msgid "Transcribe and translate"
-msgstr "نسخ الكلام وترجمته"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_transcribing"
-msgid "Telegram is transcribing the voice message."
-msgstr "يجري تيليغرام تفريغ الرسالة الصوتية نصيًا."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_transcription_ready"
-msgid "Telegram transcription ready."
-msgstr "اكتمل التفريغ النصي عبر تيليغرام."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translate_with_provider"
-msgid "Translate with configured provider"
-msgstr "الترجمة باستخدام الخدمة المحددة"
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_failed"
-msgid "Telegram could not translate this message."
-msgstr "تعذر على Telegram ترجمة هذه الرسالة."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_language_invalid"
-msgid "The selected translation language is unavailable in Telegram."
-msgstr "لغة الترجمة المختارة غير متاحة في Telegram."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_timeout"
-msgid "The Telegram translation timed out."
-msgstr "انتهت مهلة انتظار الترجمة في Telegram."
-
-#: translations/en-US/LC_MESSAGES/winzapp.po
-msgctxt "telegram_translation_unavailable"
-msgid "Translation is currently unavailable in Telegram."
-msgstr "الترجمة غير متاحة حاليًا في Telegram."
+msgctxt "telegram_transcription_insert_refused_blocked"
+msgid ""
+"You blocked this account, and the transcription was not inserted into the "
+"message."
+msgstr "لقد حظرت هذا الحساب، ولم يتم إدراج التفريغ النصي في الرسالة."
 
 #. Telegram: spoken once the person or bot {name} has been unblocked
 #: translations/en-US/LC_MESSAGES/winzapp.po
@@ -20761,6 +20750,7 @@ msgid "Delete the saved local transcriptions of the selected messages"
 msgstr "حذف التفريغات النصية المحلية المحفوظة للرسائل المحددة"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_transcription.py
 #: client/ui/conversation_panel/transcription_delete.py
 msgctxt "transcription_bulk_delete_none"
 msgid "None of the selected messages has a saved local transcription."
@@ -20774,6 +20764,7 @@ msgid "Local transcriptions deleted: {count}. Could not be deleted: {failed}."
 msgstr "تم حذف التفريغات النصية المحلية: {count}. لم يمكن حذف: {failed}."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_transcription.py
 #: client/ui/conversation_panel/transcription_delete.py
 #, python-brace-format
 msgctxt "transcription_bulk_delete_question"
@@ -21963,7 +21954,7 @@ msgstr ""
 "انتهى التفريغ النصي، لكن خزنة الدردشات المقفلة أُغلقت، ولم يتم حفظ التفريغ "
 "النصي."
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/telegram/presentation.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
 #, python-brace-format
 msgctxt "transcription_inline_spoken"
 msgid "Transcription: {text}"
@@ -22354,6 +22345,7 @@ msgstr ""
 #: translations/en-US/LC_MESSAGES/winzapp.po
 #: client/status_tab/my_status_transcription.py
 #: client/status_tab/status_transcription.py
+#: client/telegram/panel_message_view.py
 #: client/ui/conversation_panel/transcription_delete.py
 msgctxt "transcription_none_to_delete"
 msgid "There is no saved local transcription to delete here."
@@ -22634,6 +22626,8 @@ msgid "Installing the whisper.cpp program ({build}) again..."
 msgstr "جاري تثبيت برنامج whisper.cpp ({build}) مرة أخرى…"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/panel_bulk_transcription.py
+#: client/telegram/transcription_flow.py
 #: client/ui/conversation_panel/transcription_delete.py
 #: client/ui/dialogs/transcription_progress.py
 #: client/ui/dialogs/transcription_result.py client/ui/transcription_flow.py
@@ -22753,7 +22747,8 @@ msgctxt "transcription_result_text_label"
 msgid "&Transcribed text"
 msgstr "ال&نص المسجل نصيًا"
 
-#: translations/en-US/LC_MESSAGES/winzapp.po client/ui/transcription_flow.py
+#: translations/en-US/LC_MESSAGES/winzapp.po
+#: client/telegram/transcription_flow.py client/ui/transcription_flow.py
 #, python-brace-format
 msgctxt "transcription_result_title"
 msgid "Transcription — {name}"
@@ -23119,7 +23114,6 @@ msgstr ""
 "احذفها في مستكشف الملفات إذا لم تعد تحتاج إليها."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_message_view.py
 #: client/ui/conversation_panel/message_menu.py
 msgctxt "transcription_view"
 msgid "View transcription"
@@ -23362,7 +23356,6 @@ msgid "Translation finished: {count} messages translated."
 msgstr "اكتملت الترجمة: تمت ترجمة {count} رسالة."
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py
 msgctxt "translation_bulk_none"
 msgid "None of the selected messages has text to translate."
 msgstr "لا توجد في الرسائل المختارة أي رسالة نصية للترجمة."
@@ -23509,7 +23502,6 @@ msgstr ""
 "هذه الرسالة من دردشة مقفلة. هل تريد إرسال نصها إلى {provider} للترجمة؟"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_bulk_messages.py client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 msgctxt "translation_message"
 msgid "Translate message"
@@ -23550,7 +23542,7 @@ msgid "Microsoft resource regio&n, blank for a global resource"
 msgstr "منط&قة مورد Microsoft، اتركها فارغة للمورد العام"
 
 #: translations/en-US/LC_MESSAGES/winzapp.po
-#: client/telegram/panel_auto_translation.py
+#: client/telegram/panel_translation.py
 #: client/ui/conversation_panel/translation_actions.py
 #, python-brace-format
 msgctxt "translation_result"
@@ -26023,6 +26015,68 @@ msgstr "&نعم"
 msgctxt "yesterday_at"
 msgid "Yesterday at {time}"
 msgstr "أمس في {time}"
+
+#~ msgctxt "telegram_auto_translation_off"
+#~ msgid "Automatic translation disabled for this Telegram chat."
+#~ msgstr "تم إيقاف الترجمة التلقائية في دردشة تيليجرام هذه."
+
+#~ msgctxt "telegram_auto_translation_on"
+#~ msgid "Automatic translation enabled for this Telegram chat."
+#~ msgstr "تم تفعيل الترجمة التلقائية في دردشة تيليجرام هذه."
+
+#, python-brace-format
+#~ msgctxt "telegram_bulk_translate_limit"
+#~ msgid ""
+#~ "At most {limit} messages are translated at a time. Not translated: {count}."
+#~ msgstr "تُترجم {limit} رسالة على الأكثر في المرة الواحدة. لم تُترجم: {count}."
+
+#~ msgctxt "telegram_original_transcript"
+#~ msgid "Original transcript"
+#~ msgstr "النص الأصلي للتسجيل"
+
+#~ msgctxt "telegram_transcribe_translate"
+#~ msgid "Transcribe and translate"
+#~ msgstr "نسخ الكلام وترجمته"
+
+#~ msgctxt "telegram_translate_with_provider"
+#~ msgid "Translate with configured provider"
+#~ msgstr "الترجمة باستخدام الخدمة المحددة"
+
+#~ msgctxt "telegram_translation_failed"
+#~ msgid "Telegram could not translate this message."
+#~ msgstr "تعذر على Telegram ترجمة هذه الرسالة."
+
+#~ msgctxt "telegram_translation_language_invalid"
+#~ msgid "The selected translation language is unavailable in Telegram."
+#~ msgstr "لغة الترجمة المختارة غير متاحة في Telegram."
+
+#~ msgctxt "telegram_translation_timeout"
+#~ msgid "The Telegram translation timed out."
+#~ msgstr "انتهت مهلة انتظار الترجمة في Telegram."
+
+#~ msgctxt "telegram_translation_unavailable"
+#~ msgid "Translation is currently unavailable in Telegram."
+#~ msgstr "الترجمة غير متاحة حاليًا في Telegram."
+
+#~ msgctxt "telegram_bulk_unavailable"
+#~ msgid "This bulk action is not available in Telegram."
+#~ msgstr "هذا الإجراء الجماعي غير متاح في Telegram."
+
+#~ msgctxt "telegram_transcribe"
+#~ msgid "Transcribe with Telegram"
+#~ msgstr "التفريغ النصي عبر تيليغرام"
+
+#~ msgctxt "telegram_transcribe_inline"
+#~ msgid "Show transcription in the message line"
+#~ msgstr "عرض النسخ النصي في سطر الرسالة"
+
+#~ msgctxt "telegram_transcribing"
+#~ msgid "Telegram is transcribing the voice message."
+#~ msgstr "يجري تيليغرام تفريغ الرسالة الصوتية نصيًا."
+
+#~ msgctxt "telegram_transcription_ready"
+#~ msgid "Telegram transcription ready."
+#~ msgstr "اكتمل التفريغ النصي عبر تيليغرام."
 
 #~ msgctxt "telegram_attachment_caption"
 #~ msgid "Attachment caption (optional)"

@@ -8,7 +8,6 @@ import wx
 from core.keyboard_shortcuts import binding_for, conflicts
 from core.shortcut_catalog import SHORTCUTS
 from telegram.models import ChatKey, ChatPreview, message_from_td
-from telegram.panel_auto_translation import automatic_candidates, translation_cache_key, translation_chat_setting
 from telegram.panel_commands import TelegramCommandsMixin
 from telegram.panel_mentions import Mention, TelegramMentionsMixin, mention_entities, mention_query, move_mentions
 from telegram.presentation import chat_preview_label, message_body, message_label
@@ -30,21 +29,6 @@ def test_previews_and_message_rows_share_content(kind, details, spoken):
     assert message_body(panel, message, chat=chat) == spoken
     assert spoken in message_label(panel, chat, message)
     assert spoken in chat_preview_label(panel, chat)
-
-
-def test_native_auto_selection_is_bounded_and_excludes_other_topics_and_outgoing_messages():
-    key = ChatKey("telegram", "test", -100)
-    chat = ChatPreview(key, "Test", "", 0, 0, True, "chatTypeSupergroup")
-    message = message_from_td({"id": 1, "chat_id": -100, "content": {
-        "@type": "messageText", "text": {"text": "Bonjour"},
-    }}, "test")
-    messages = [replace(message, message_id=n) for n in range(1, 21)]
-    messages += [replace(message, is_outgoing=True), replace(message, key=replace(key, topic_id=2))]
-    assert [row.message_id for row in automatic_candidates(chat, messages)] == list(range(20, 10, -1))
-    assert automatic_candidates(replace(chat, kind="chatTypeSecret"), messages) == []
-    assert translation_chat_setting(chat) == "test:-100"
-    assert translation_cache_key(message, "en") != translation_cache_key(message, "pl")
-    assert translation_cache_key(message, "pl") != translation_cache_key(replace(message, text="Salut"), "pl")
 
 
 def test_mention_search_ignores_email_and_encodes_utf16_offsets_after_a_draft_edit():

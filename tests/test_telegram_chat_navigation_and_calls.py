@@ -6,7 +6,7 @@ from unittest.mock import Mock
 import wx
 
 from main_window.quick_chats import QuickChatsMixin
-from telegram import panel_groups, panel_message_view
+from telegram import panel_groups, transcriptions
 from telegram.call_history import CallRecord, call_record
 from telegram.models import ChatKey, ChatPreview, MessagePreview, message_from_td
 from telegram.panel_chats import TelegramChatsMixin
@@ -134,20 +134,18 @@ def test_call_kind_and_direction_keep_missed_declined_and_group_semantics():
     assert call_record(group, True) == CallRecord(False, True, 12, "made")
 
 
-def test_video_note_transcript_uses_capability_and_inline_only_after_choosing_it():
+def test_video_note_transcription_is_local_and_in_the_row_only_once_put_there():
     active = chat(20, "Anna")
     item = {"id": 77, "chat_id": 20, "date": 0, "content": {"@type": "messageVideoNote", "video_note": {
         "video": {"id": 21}, "speech_recognition_result": {"@type": "speechRecognitionResultText", "text": "Hello"}}}}
     message = message_from_td(item, "local")
-    eligible = panel_message_view.telegram_transcription_available
-    assert message.transcript == "Hello" and eligible(message, {})
-    assert not eligible(replace(message, transcript=""), {})
-    assert eligible(replace(message, transcript=""), {"can_recognize_speech": True})
-    i18n = SimpleNamespace(t=lambda key: "Transcription: {text}" if key == "transcription_inline_spoken" else key)
-    panel = SimpleNamespace(_current_chat=active, _service=None, _inline_transcripts=set(),
-                            i18n=i18n, main_window=SimpleNamespace(settings={}, i18n=i18n),
-                            _refresh_messages=Mock(), _set_status=Mock())
+    # Telegram's own transcription is not read at all; WinZapp's local one is.
+    assert not hasattr(message, "transcript") and transcriptions.transcribable(message)
+    i18n = SimpleNamespace(t=lambda key: "transcription" if key == "transcription_row_label" else key)
+    texts = {}
+    panel = SimpleNamespace(_current_chat=active, _service=None, i18n=i18n,
+                            main_window=SimpleNamespace(settings={}, i18n=i18n),
+                            _telegram_inline_transcription=lambda shown: texts.get(shown.message_id, ""))
     assert "Hello" not in message_label(panel, active, message)
-    panel_message_view.TelegramMessageViewMixin._present_telegram_transcript(panel, message, True)
-    assert "Transcription: Hello" in message_label(panel, active, message)
-    panel._refresh_messages.assert_called_once_with()
+    texts[77] = "Hello"
+    assert ", transcription: Hello" in message_label(panel, active, message)

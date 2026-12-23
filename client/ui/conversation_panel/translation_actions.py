@@ -57,6 +57,26 @@ class TranslationActionsMixin:
         self._translation_last_settings = config
         return config
 
+    # ── Whose messages (Telegram's say otherwise: telegram/panel_translation.py) ──
+
+    def _translation_open_jid(self):
+        """The open chat, whose messages translation answers go to."""
+        return (self.conversation or {}).get("remoteJid", "")
+
+    def _translation_messages(self):
+        """The open chat's messages, oldest first."""
+        return self._sorted_messages
+
+    def _translation_message(self, key):
+        """The open chat's message *key* (message_identity()) now, or None."""
+        return next((row for row in self._translation_messages() if message_identity(row) == key), None)
+
+    def _save_translation_chats(self, saved):
+        """Store the chats' choices; what is stored now (Telegram's keeps
+        what other account processes chose meanwhile: telegram/panel_translation.py)."""
+        self.main_window.db.set_metadata_json(_OPT_IN, saved)
+        return saved
+
     def _translation_chats(self):
         if not hasattr(self, "_translation_opt_in"):
             saved = self.main_window.db.get_metadata_json(_OPT_IN, {})
@@ -129,8 +149,7 @@ class TranslationActionsMixin:
         for address in (key, jid, getattr(mw, "_phone_to_lid", {}).get(key)):
             saved.pop(address, None)
         saved[key] = {"provider": credential_id(config), "enabled": not enabled}
-        mw.db.set_metadata_json(_OPT_IN, saved)
-        self._translation_opt_in = saved
+        self._translation_opt_in = self._save_translation_chats(saved)
         mw.output(t("translation_auto_chat_enabled" if not enabled else "translation_auto_chat_disabled"))
         if not enabled:
             self._translate_chat_backlog(jid)
@@ -156,7 +175,7 @@ class TranslationActionsMixin:
         if not translation_model_ready(config):
             mw.output(t(not_ready_key(config)))
             return
-        jid = (self.conversation or {}).get("remoteJid", "")
+        jid = self._translation_open_jid()
         if not jid or self._translation_chat_hidden(jid):
             return
         key = message_identity(message)
@@ -180,18 +199,18 @@ class TranslationActionsMixin:
             # The vault's timer fires inside the box's modal loop too: a Yes
             # given to a chat that closed meanwhile sends nothing.
             if (answer != wx.YES or self._translation_chat_hidden(jid)
-                    or (self.conversation or {}).get("remoteJid") != jid):
+                    or self._translation_open_jid() != jid):
                 return
         token = self._manual_translation = RequestToken()
 
         def complete(answer, error):
             self._manual_translation = None
             if (getattr(mw, "_shutting_down", False)
-                    or (self.conversation or {}).get("remoteJid") != jid
+                    or self._translation_open_jid() != jid
                     or self._translation_chat_hidden(jid)
                     or self._translation_settings() != config):
                 return
-            current = next((row for row in self._sorted_messages if message_identity(row) == key), None)
+            current = self._translation_message(key)
             if current is None or message_text(current) != text:
                 return
             if error:
@@ -294,7 +313,7 @@ class TranslationActionsMixin:
                 self._show_translation(shown, original=original, same=answer.strip() == original,
                                        jid=jid)
             return
-        active = (self.conversation or {}).get("remoteJid", "")
+        active = self._translation_open_jid()
         if self._translation_chat_key(active) != self._translation_chat_key(jid):
             return
         if answer.strip() == original:

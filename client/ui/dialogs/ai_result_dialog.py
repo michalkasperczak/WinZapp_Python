@@ -453,12 +453,9 @@ class AIResultDialog(wx.Dialog):
         from types import SimpleNamespace
         from core.transcription import stored as stored_transcription
         from ui import transcription_flow
-        mw = self.main_window
         _, jid, msg_id = self.session.identity
         text = self._inline_text()
-        copies = mw._transcription_copies(jid, msg_id)
-        current = stored_transcription.find_record(copies, msg_id)
-        previous = current.get(stored_transcription.TRANSCRIPTION_KEY) if current else None
+        previous = self._kept_value(jid, msg_id)
         now = stored_transcription.next_decision_time(time.time(), previous)
         described = self.kind != "audio"
         record = stored_transcription.record_from_result(
@@ -467,14 +464,9 @@ class AIResultDialog(wx.Dialog):
                             backend=stored_transcription.ONLINE_BACKEND, vad_used=True),
             now, inline=True,
             kind=stored_transcription.DESCRIPTION_KIND if described else None)
-        answer = mw.store_message_transcription(
-            jid, msg_id, stored_transcription.with_result(previous, record))
+        answer = self._keep_value(jid, msg_id, stored_transcription.with_result(previous, record))
         if answer == stored_transcription.SAVE_STORED:
-            repaint = getattr(self.panel, "_repaint_or_repopulate", None)
-            conversation = getattr(self.panel, "conversation", None)
-            if (repaint is not None and isinstance(conversation, dict)
-                    and conversation.get("remoteJid", "") == jid):
-                repaint([msg_id])
+            self._redraw_line(jid, msg_id)
             if described:
                 self._speak(self.i18n.t("description_inline_spoken").format(text=text))
             else:
@@ -486,6 +478,27 @@ class AIResultDialog(wx.Dialog):
             if key:
                 self.status.ChangeValue(self.i18n.t(key))
                 self._speak(self.i18n.t(key))
+
+    # Where "Put in the message line" keeps the text: the WhatsApp account's
+    # own store here; Telegram's window keeps it in Telegram's
+    # (telegram/panel_ai_media.py).
+
+    def _kept_value(self, jid, msg_id):
+        """What is stored for the message now, or None."""
+        from core.transcription import stored as stored_transcription
+        current = stored_transcription.find_record(self.main_window._transcription_copies(jid, msg_id), msg_id)
+        return current.get(stored_transcription.TRANSCRIPTION_KEY) if current else None
+
+    def _keep_value(self, jid, msg_id, value):
+        """Store *value* for the message; a SAVE_* answer."""
+        return self.main_window.store_message_transcription(jid, msg_id, value)
+
+    def _redraw_line(self, jid, msg_id):
+        repaint = getattr(self.panel, "_repaint_or_repopulate", None)
+        conversation = getattr(self.panel, "conversation", None)
+        if (repaint is not None and isinstance(conversation, dict)
+                and conversation.get("remoteJid", "") == jid):
+            repaint([msg_id])
 
     def _copy(self, event):
         if self._latest and wx.TheClipboard.Open():

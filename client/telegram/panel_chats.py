@@ -31,6 +31,9 @@ from ui.unread_navigation import adjacent_unread, move_to_unread, play_unread_bo
 
 class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, TelegramQuotesMixin, TelegramReadStateMixin,
                          TelegramSelectionMixin):
+    #: (chat, its unread start) once the focus stepped past the unread row.
+    _unread_passed = None
+
     def _init_chat_view(self):
         self._chat_rows = []
         self._shown_view = None  # the list, filter and search those are of
@@ -40,6 +43,7 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
         self._unread_row = None
         self._unread_after = None
         self._unread_hint = 0
+        self._unread_passed = None
         self._reset_history()
         self._changing_message_rows = False
         self._drafts = {}
@@ -246,6 +250,22 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
         move_to_unread(self.main_window, self.chats_list, self._chats, direction,
                        lambda chat, index: bool(chat.unread_count or chat.is_marked_as_unread))
 
+    def _note_unread_passed(self, index):
+        """The focus stepped past the unread row, into the messages: they are
+        read, as WhatsApp's once its focus passes the separator, and no longer
+        what "Summarize unread messages" reads (panel_ai_summary.py)."""
+        if self._unread_row is not None and index > self._unread_row and self._current_chat is not None:
+            self._unread_passed = (self._current_chat.key, self._unread_after)
+
+    def _note_unread_arrived(self, message_id):
+        """A message arriving in the open chat once the focus stepped past
+        the unread row: the row moves to it and counts from one, as WhatsApp's
+        separator does (ui/conversation_panel/unread_separator.py)."""
+        chat = self._current_chat
+        if (type(message_id) is int and chat is not None and self._unread_after is not None
+                and self._unread_passed == (chat.key, self._unread_after)):
+            self._unread_after, self._unread_hint = message_id - 1, 1
+
     def _play_unread_cue(self, index):
         rows = self._message_rows
         identity = rows[index].key if 0 <= index < len(rows) else None
@@ -386,7 +406,6 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
 
     def _refresh_messages(self):
         self._membership_name_revision = getattr(self._service, "membership_name_revision", None)
-        self._telegram_auto_language = self._telegram_auto_target(self._current_chat)
         if self._current_chat is None:
             rows, first_unread = [], None
         else:
@@ -404,7 +423,6 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
         self._request_quotes()
         self._update_message_actions()
         self._view_focused_message(focused_index(self.messages_list))
-        self._apply_telegram_auto_translation(self._current_chat)
 
     def _update_message_actions(self):
         self._refresh_action_buttons()
@@ -440,6 +458,7 @@ class TelegramChatsMixin(TelegramAttachmentsMixin, TelegramLongTextMixin, Telegr
         if self._changing_message_rows:
             return
         self._play_unread_cue(event.GetIndex())
+        self._note_unread_passed(event.GetIndex())
         self._release_held_reply(event.GetIndex())
         self._sound_selected_row("messages", event.GetIndex())
         self._view_focused_message(event.GetIndex())

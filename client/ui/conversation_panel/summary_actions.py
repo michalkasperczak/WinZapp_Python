@@ -39,6 +39,26 @@ from ui.shortcut_bindings import popup_item_label
 
 
 class SummaryActionsMixin:
+    #: The result window's class: WhatsApp's AIResultDialog when None;
+    #: Telegram's summaries open it as Telegram's (telegram/panel_ai_summary.py).
+    _summary_dialog_type = None
+
+    # ── Whose messages (Telegram's say otherwise) ────────────────────────
+
+    def _summary_open_jid(self):
+        """The open chat's address, "" when none is open."""
+        return (self.conversation or {}).get("remoteJid", "")
+
+    def _summary_hidden(self, jid):
+        """Whether *jid*'s messages must stay off the screen now: a locked
+        chat while the vault is closed."""
+        return self.main_window.is_chat_hidden_by_vault(jid)
+
+    def _summary_extra_notices(self):
+        """More of what the window says about the summary's input: none
+        here; Telegram's names the messages it may not send."""
+        return ()
+
     # ── Is it offered ────────────────────────────────────────────────────
 
     def _summary_ready(self, config) -> bool:
@@ -275,7 +295,7 @@ class SummaryActionsMixin:
             # about sending: the dialog sends and transcribes nothing.
             choice = self._summary_voice_decide(app, config, jid, len(to_run))
             if choice is None:
-                if not (getattr(mw, "_shutting_down", False) or mw.is_chat_hidden_by_vault(jid)):
+                if not (getattr(mw, "_shutting_down", False) or self._summary_hidden(jid)):
                     mw.output(t("ai_summary_cancelled"), interrupt=True)
                 return
             # Another local transcription running refuses before any consent
@@ -287,7 +307,7 @@ class SummaryActionsMixin:
         if not self._summary_consent(app, config, jid) or (
                 choice is not None and choice.mode == MODE_ONLINE
                 and not self._summary_voice_online_consent(app, config, jid, choice, len(to_run))):
-            if not (getattr(mw, "_shutting_down", False) or mw.is_chat_hidden_by_vault(jid)):
+            if not (getattr(mw, "_shutting_down", False) or self._summary_hidden(jid)):
                 mw.output(t("ai_summary_cancelled"), interrupt=True)  # the person said no
             return
         self._summary_voice_step(
@@ -308,7 +328,7 @@ class SummaryActionsMixin:
             self._summary_consent_jid = jid
         return ask_consent(
             self, mw.i18n, app, config, providers, "text", mw.is_chat_locked(jid),
-            valid=lambda: not getattr(mw, "_shutting_down", False) and not mw.is_chat_hidden_by_vault(jid),
+            valid=lambda: not getattr(mw, "_shutting_down", False) and not self._summary_hidden(jid),
             track=track)
 
     def close_summary_consent(self, *, locked_only=False):
@@ -329,8 +349,8 @@ class SummaryActionsMixin:
         messages have their words (or stay markers)."""
         mw = self.main_window
         t = mw.i18n.t
-        if (getattr(mw, "_shutting_down", False) or mw.is_chat_hidden_by_vault(jid)
-                or (follows_open_chat and (self.conversation or {}).get("remoteJid") != jid)):
+        if (getattr(mw, "_shutting_down", False) or self._summary_hidden(jid)
+                or (follows_open_chat and self._summary_open_jid() != jid)):
             return  # The vault closed or the chat changed while voice was transcribed.
         if getattr(self, "_ai_dialog", None) is not None:
             return
@@ -350,6 +370,7 @@ class SummaryActionsMixin:
         notices = []
         if built.left_out:
             notices.append(t("ai_summary_left_out").format(count=built.included, left_out=built.left_out))
+        notices.extend(self._summary_extra_notices())
         if built.voice_markers:
             notices.append(t("ai_summary_voice_missing").format(count=built.voice_markers))
         if getattr(voice, "failed", 0):
@@ -361,9 +382,10 @@ class SummaryActionsMixin:
         identity = (active_account_id(), jid, "summary")
         locked = mw.is_chat_locked(jid)
         from ui.dialogs.ai_result_dialog import AIResultDialog
-        dialog = AIResultDialog(self, identity, "text", locked, config, app,
-                                lambda operation: data, "text/plain", notice="\n".join(notices),
-                                preconsented=True)
+        dialog_type = self._summary_dialog_type or AIResultDialog
+        dialog = dialog_type(self, identity, "text", locked, config, app,
+                             lambda operation: data, "text/plain", notice="\n".join(notices),
+                             preconsented=True)
         self._ai_dialog = dialog
         try:
             dialog.ShowModal()

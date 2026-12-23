@@ -276,9 +276,10 @@ class WindowLifecycleMixin:
         """
         stop_typing_sound(self)
         self.lock_chat_vault(silent=True, show_conversations=False)
-        cp = getattr(self, "conversations_panel", None)
-        if cp is not None and hasattr(cp, "close_ai_media"):
-            cp.close_ai_media()
+        # Telegram's AI window too (telegram/panel_ai_media.py).
+        for cp in (getattr(self, "conversations_panel", None), getattr(self, "telegram_panel", None)):
+            if cp is not None and hasattr(cp, "close_ai_media"):
+                cp.close_ai_media()
         if self.tray_icon is not None:
             try:
                 import ctypes
@@ -312,9 +313,10 @@ class WindowLifecycleMixin:
             return
         stop_typing_sound(self)
         self.lock_chat_vault(silent=True, show_conversations=False)
-        cp = getattr(self, "conversations_panel", None)
-        if cp is not None and hasattr(cp, "close_ai_media"):
-            cp.close_ai_media()
+        # Telegram's AI window too (telegram/panel_ai_media.py).
+        for cp in (getattr(self, "conversations_panel", None), getattr(self, "telegram_panel", None)):
+            if cp is not None and hasattr(cp, "close_ai_media"):
+                cp.close_ai_media()
         try:
             import ctypes
             ctypes.windll.user32.ShowWindow(self.GetHandle(), 0)  # SW_HIDE
@@ -540,9 +542,10 @@ class WindowLifecycleMixin:
         off the UI thread and needs the teardown to complete before it replies.
         See tests/test_shutdown_wait.py.
         """
-        cp = getattr(self, "conversations_panel", None)
-        if cp is not None and hasattr(cp, "close_ai_media"):
-            cp.close_ai_media()
+        # Telegram's AI window too (telegram/panel_ai_media.py).
+        for cp in (getattr(self, "conversations_panel", None), getattr(self, "telegram_panel", None)):
+            if cp is not None and hasattr(cp, "close_ai_media"):
+                cp.close_ai_media()
         # Let any live incremental noise-reduction session cancel itself and
         # clean its own spool while the teardown runs; the drain threads are
         # daemonic and end with the process regardless.
@@ -621,9 +624,9 @@ class WindowLifecycleMixin:
         from main_window.storage_runtime import stop as stop_storage_runtime
         stop_storage_runtime(self)
         stop_typing_sound(self)
-        cp = getattr(self, "conversations_panel", None)
-        if cp is not None and hasattr(cp, "close_ai_media"):
-            wx.CallAfter(cp.close_ai_media)
+        for cp in (getattr(self, "conversations_panel", None), getattr(self, "telegram_panel", None)):
+            if cp is not None and hasattr(cp, "close_ai_media"):
+                wx.CallAfter(cp.close_ai_media)
         try:
             getattr(self, "_stop_away", lambda: None)()
             # Stop the presence keep-alive timer before tearing down

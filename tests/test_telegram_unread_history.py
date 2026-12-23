@@ -188,7 +188,7 @@ class Panel(TelegramChatsMixin, TelegramForumMixin, TelegramHistoryMixin, Telegr
         self.auth_pane = SimpleNamespace(IsShown=lambda: False)
         self.composer = Mock(GetValue=lambda: "")
         self.reply_status = Mock()
-        for name in ("_update_message_actions", "_view_focused_message", "_apply_telegram_auto_translation",
+        for name in ("_update_message_actions", "_view_focused_message",
                      "_observe_call_history_change", "_clear_search_after_open", "_refresh_mention_buttons",
                      "_refresh_chat_heading", "_refresh_action_buttons", "_show_pane", "_focus_opened_chat",
                      "_dismiss_telegram_mentions", "_dismiss_inline_bot", "_stop_sending_activity", "_stop_playback",
@@ -197,7 +197,6 @@ class Panel(TelegramChatsMixin, TelegramForumMixin, TelegramHistoryMixin, Telegr
         self._set_status = Mock(side_effect=lambda key, **options: setattr(self, "_status_key", key))
         self._voice_pending = lambda: False
         self._selected_chat = lambda: None
-        self._telegram_auto_target = lambda chat: None
         self.typing = ""
         self._activity_text = lambda chat: self.typing
         self.in_front = True

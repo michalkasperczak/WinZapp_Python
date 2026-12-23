@@ -215,6 +215,7 @@ def test_topic_shortcuts_dispatch_from_composer_and_appear_in_help():
     panel._action_shortcut_names = lambda action: TelegramCommandsMixin._action_shortcut_names(panel, action)
     panel._action_label = lambda action: TelegramCommandsMixin._action_label(panel, action)
     panel._action_label_with_shortcut = lambda action: TelegramCommandsMixin._action_label_with_shortcut(panel, action)
+    panel._forget_offers = lambda: None  # The AI items' settings (panel_ai_media.py).
     topic_picker = (wx.ACCEL_CTRL | wx.ACCEL_ALT, wx.WXK_PAGEDOWN)
     keys = (topic_picker, (wx.ACCEL_CTRL, wx.WXK_PAGEUP), (wx.ACCEL_CTRL, wx.WXK_PAGEDOWN))
     for action, chord in zip(actions, keys, strict=True):

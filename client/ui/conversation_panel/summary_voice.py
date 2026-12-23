@@ -115,6 +115,15 @@ class _VoiceRun:
         if current is not None:
             current.cancel()
 
+    def hidden(self, main_window) -> bool:
+        """Whether the chat's messages must stay off the screen now: a
+        locked chat while the vault is closed."""
+        return main_window.is_chat_hidden_by_vault(self.jid)
+
+    def keep(self, panel, msg, result):
+        """On the wx thread: *msg*'s transcription kept as a bulk run keeps it."""
+        panel._store_bulk_transcription(self.jid, msg, result, False, None)
+
 
 class SummaryVoiceMixin:
     """Transcribe a summary's voice messages, for ConversationsPanel."""
@@ -177,7 +186,7 @@ class SummaryVoiceMixin:
             return
         if mode == MODE_LOCAL and self._summary_voice_blocked(to_run):
             return
-        run = _VoiceRun(jid, to_run, outcome, on_done, follows_open_chat, choice)
+        run = self._summary_voice_new_run(jid, to_run, outcome, on_done, follows_open_chat, choice)
         if mode != MODE_LOCAL:
             _app, config = self._ai_settings()
             run.profile = config["profile"]
@@ -188,6 +197,10 @@ class SummaryVoiceMixin:
         finally:
             run.running = False
         self._finish_summary_voice(run, stop_sentence)
+
+    def _summary_voice_new_run(self, jid, to_run, outcome, on_done, follows_open_chat, choice):
+        """The state of one voice step (Telegram's knows its messages)."""
+        return _VoiceRun(jid, to_run, outcome, on_done, follows_open_chat, choice)
 
     def _run_summary_voice(self, run):
         """Run the worker inside the progress window's modal loop; the
@@ -254,7 +267,7 @@ class SummaryVoiceMixin:
             for msg in run.order:
                 if run.cancelled.is_set():
                     break
-                if mw.is_chat_hidden_by_vault(run.jid):
+                if run.hidden(mw):
                     stop_sentence = _LOCKED
                     break
                 run.index += 1
@@ -277,7 +290,7 @@ class SummaryVoiceMixin:
                 if result is None or result.is_empty:
                     continue  # No speech in it: it stays the marker.
                 run.outcome.texts[(msg.get("key") or {}).get("id", "")] = result.text
-                wx.CallAfter(self._store_bulk_transcription, run.jid, msg, result, False, None)
+                wx.CallAfter(run.keep, self, msg, result)
         except Exception as exc:
             logging.error("[transcription] the summary voice step stopped: %s", type(exc).__name__)
             stop_sentence = i18n.t(errors.error_i18n_key(errors.BACKEND_ERROR))
@@ -287,7 +300,7 @@ class SummaryVoiceMixin:
         mw = self.main_window
         if getattr(mw, "_shutting_down", False):
             return
-        if mw.is_chat_hidden_by_vault(run.jid):
+        if run.hidden(mw):
             return  # The vault locked meanwhile: nothing said about its messages.
         if run.cancelled.is_set():
             mw.output(mw.i18n.t("ai_summary_cancelled"), interrupt=True)

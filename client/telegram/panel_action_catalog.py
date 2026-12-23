@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from core.quick_chats import QUICK_CHAT_DIGITS, quick_chat_assignment_id
 from core.shortcut_catalog import UNREAD_CHAT_SHORTCUTS
 
-from .panel_auto_translation import automatic_translation_label
+from .ai_messages import ai_kind
 from .panel_bot_buttons import available_bot_buttons
 from .panel_chat_filters import available_filters
 from .long_text import length_limit
@@ -16,18 +16,18 @@ from .panel_long_text import resend_kind
 from .panel_media_browser import media_sender
 from .panel_message_actions import EDITABLE, copy_allowed, message_delete_scopes, message_identity
 from .panel_profiles import profile_title
-from .panel_message_view import telegram_transcription_available
-from .panel_translation import configured_translation, telegram_translation_allowed, telegram_translation_available
 from .panel_timeline_navigation import can_follow_sender
 from .presentation import posted_by_channel
 from .reactions import reactions_left_unread
+from .transcriptions import (enter_transcribes, holds_transcription, inline_toggle_label, saved_value,
+                             transcribable as telegram_transcribable)
 
 
 SHARED_CHAT_ACTIONS = frozenset((
     "profile", "group_members", "chat_media", "add_contact", "copy_title",
     "copy_mention", "copy_phone", "copy_link", "share_link", "share_contact", "chat_pin",
     "chat_read", "chat_mute", "chat_block", "chat_archive", "chat_clear", "chat_delete", "add_member", "group_membership",
-    "auto_translation",
+    "auto_translation", "summarize_unread_chat",
 ))
 
 
@@ -51,6 +51,9 @@ class Action:
     bulk: bool = False
     # What Enter on the row does, so its label names that key.
     enter: bool = False
+    # What the menu item does where it differs from the key's (WhatsApp's
+    # "Translate the selected messages" starts a run; its key also cancels one).
+    menu_handler: str = ""
 
 
 def quick_chat_assignment_actions(chat, *, enabled, menu=False):
@@ -125,11 +128,6 @@ class TelegramActionCatalogMixin:
                    ("telegram_list.next_topic",), args=(1,)),
         )
 
-    def _auto_translation_action(self, chat, view):
-        label = automatic_translation_label(self.main_window, chat)
-        return Action("auto_translation", label or "translation_auto_on", "_toggle_telegram_auto_translation",
-                      bool(label and self._service), args=(view,))
-
     def _chat_list_actions(self, ready):
         # About the whole list, so by its controls rather than in a chat's menu.
         # In an open chat too, as in WhatsApp.
@@ -141,6 +139,8 @@ class TelegramActionCatalogMixin:
         )
 
     def _chat_actions(self, view="chats"):
+        if view == "shared_chats":
+            self._forget_offers()  # Not among what _offers() follows: read when asked.
         chat = self._selected_chat() if view == "chats" else self._chat_in_view(view)
         profile = self._profile_for(view)
         ready = bool(self._service and self._service.authorization_state == "authorizationStateReady")
@@ -173,6 +173,8 @@ class TelegramActionCatalogMixin:
             Action("chat_read", "mark_as_read" if chat and (chat.unread_count or chat.is_marked_as_unread
                                                             or reactions_left_unread(self._service, chat.key))
                    else "mark_as_unread", "_toggle_chat_read", idle, ("chats.ID_TOGGLE_READ_LIST",), args=(view,)),
+            # WhatsApp's chat item (panel_ai_summary.py): the chat is not opened.
+            self._summary_chat_action(chat, view),
             self._mute_action(chat, view),
             self._block_action(chat, view),
             Action("chat_archive", "unarchive_chat" if chat and chat.archived else "archive_chat", "_move_chat_archive",
@@ -209,16 +211,25 @@ class TelegramActionCatalogMixin:
         channel_post = posted_by_channel(chat, selected)
         bot = bool(chat and chat.is_bot and self._service)
         sponsor = self._sponsor if chat and chat.shows_ads and self._service else None
-        transcribable = bool(self._service and telegram_transcription_available(selected, properties))
-        translatable = bool(self._service and telegram_translation_available(chat, selected))
+        transcribable = telegram_transcribable(selected)
+        saved_transcription = transcribable and saved_value(self.main_window, selected) is not None
+        # Alt+Shift+Delete deletes what is kept of any model, a picture's
+        # description too, and says when there is none, as in WhatsApp; the
+        # menu offers it only when there is one.
+        kept_transcription = holds_transcription(self.main_window, selected)
+        # WhatsApp's AI item and its name for the kind (ui/conversation_panel/ai_actions.py).
+        offers = self._offers()
+        ai_label = self._ai_action_label(selected, offers)
         contact_view = "messages"
         contact_profile = profile if selected and not selected.is_outgoing else None
         if chat and chat.kind == "chatTypePrivate":
             contact_view = "current"
             contact_profile = self._profile_for(contact_view)
         return (
+            # Where Enter transcribes, Alt+Shift+N's item is the one that plays
+            # the video (WhatsApp's menu has it once).
             Action("view_media", "telegram_open_photo" if selected and selected.kind == "messagePhoto" else "open_video_menu",
-                   "_view_media", self._can_view_media(selected)),
+                   "_view_media", self._can_view_media(selected), context=not enter_transcribes(self, selected)),
             Action("open_location", "open_location", "_open_location", bool(selected and selected.location)),
             Action("open_contact", "converse", "_open_contact",
                    bool(self._service and selected and (selected.contact_user_id or selected.contact_phone))),
@@ -229,6 +240,10 @@ class TelegramActionCatalogMixin:
                    enter=self._enter_action(selected) == "open_content"),
             Action("open_attachment", "telegram_open_attachment", "_open_selected_attachment",
                    open_file, button=True, context=False),
+            # WhatsApp's Describe/Transcribe and Summarize buttons beside the messages.
+            Action("ai_button", ai_label or "ai_describe_image_menu", "_on_telegram_ai_action",
+                   self._ai_button_shown(ai_label, offers), button=True, context=False),
+            self._summary_button_action(),
             Action("show_folder", "show_in_folder", "_show_saved_attachment", file_copy,
                    ("message_list.show_folder",), list_only=True,
                    context=message_identity(selected) in self._saved_attachments),
@@ -243,19 +258,25 @@ class TelegramActionCatalogMixin:
                    ("messages.ID_ALT_C",)),
             Action("message_data", "message_data", "_show_telegram_message_data", bool(selected and self._service),
                    ("messages.ID_ALT_SHIFT_D",), list_only=True),
-            Action("translate", "translation_message", "_translate_telegram_message",
-                   translatable, ("message_list.translate",), list_only=True),
-            Action("translate_with_provider", "telegram_translate_with_provider", "_translate_with_configured_provider",
-                   translatable and can_copy and bool(configured_translation(self.main_window).provider),
-                   list_only=True),
+            # WhatsApp's translation items (panel_translation.py).
+            *self._translation_actions(selected),
             self._auto_translation_action(chat, "current"),
-            Action("transcribe", "transcription_view" if selected and selected.transcript else "telegram_transcribe",
-                   "_transcribe_telegram_voice", transcribable,
-                   ("messages.ID_ALT_SHIFT_T",), list_only=True),
-            Action("transcribe_inline", "telegram_transcribe_inline", "_transcribe_telegram_voice",
-                   transcribable, ("messages.ID_ALT_SHIFT_N",), list_only=True, args=(True,)),
-            Action("transcribe_translate", "telegram_transcribe_translate", "_transcribe_telegram_voice",
-                   transcribable and telegram_translation_allowed(chat, selected), list_only=True, args=(False, True)),
+            # WhatsApp's AI summaries (panel_ai_summary.py).
+            *self._ai_summary_actions(selected),
+            # Where WhatsApp has it, named for the message's kind also while
+            # Online AI is off (the key list).
+            Action("ai_action", self._ai_action_name(selected, ai_label), "_on_telegram_ai_action",
+                   ai_kind(selected) is not None, ("messages.ID_AI_ACTION",), list_only=True, context=bool(ai_label)),
+            # WhatsApp's items: Alt+Shift+N does what Enter and Space do not.
+            Action("transcribe_inline", inline_toggle_label(self, selected), "_telegram_inline_toggle",
+                   transcribable, ("messages.ID_ALT_SHIFT_N",), list_only=True),
+            Action("transcribe", "transcription_view" if saved_transcription else "transcribe_message",
+                   "_transcribe_telegram_message", transcribable, ("messages.ID_ALT_SHIFT_T",), list_only=True),
+            Action("transcribe_again", "transcription_transcribe_again", "_transcribe_telegram_again",
+                   saved_transcription, list_only=True),
+            Action("transcription_delete", "transcription_delete", "_delete_telegram_transcription",
+                   selected is not None, ("messages.ID_ALT_SHIFT_DELETE",), list_only=True,
+                   context=kept_transcription),
             Action("reply_private", "reply_private", "_on_reply_privately", self._can_reply_privately(selected),
                    ("messages.ID_ALT_SHIFT_R",)),
             Action("save_telegram", "telegram_save_to_saved", "_save_in_telegram",

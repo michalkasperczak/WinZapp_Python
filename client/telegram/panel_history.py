@@ -340,7 +340,6 @@ class TelegramHistoryMixin(TelegramQuotesMixin, TelegramReadStateMixin, Telegram
                 return
             self._messages = merge_history(self._messages, (updated,), self._removed_message_ids)
             self._refresh_messages()
-            self._observe_telegram_transcript(updated)
             if updated.bot_buttons:
                 self._follow_updated_bot_menu()
 

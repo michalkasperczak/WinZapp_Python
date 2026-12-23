@@ -45,13 +45,13 @@ class TranslationBacklogMixin:
     def _translate_chat_backlog(self, jid):
         """Automatic translation was just turned on for *jid*: translate its
         latest received messages, however old."""
-        active = (self.conversation or {}).get("remoteJid")
+        active = self._translation_open_jid()
         if not active or self._translation_chat_key(jid) != self._translation_chat_key(active):
             return
         config = self._translation_settings()
         if not translation_model_ready(config):
             return
-        rows = backlog_messages(self._sorted_messages, config, is_separator=self._is_separator)
+        rows = backlog_messages(self._translation_messages(), config, is_separator=self._is_separator)
         keys = self.__dict__.setdefault("_translation_backlog_keys", set())
         if len(keys) > _REMEMBERED_KEYS:
             keys.clear()
@@ -75,7 +75,7 @@ class TranslationBacklogMixin:
         if not translation_model_ready(config):
             mw.output(t(not_ready_key(config)), interrupt=True)
             return
-        jid = (self.conversation or {}).get("remoteJid", "")
+        jid = self._translation_open_jid()
         if not jid or self._translation_chat_hidden(jid):
             return
         if getattr(self, "_bulk_translation", None) is not None or getattr(
@@ -93,7 +93,7 @@ class TranslationBacklogMixin:
         if wx.MessageBox(prompt, t("translation_message"), wx.YES_NO | wx.NO_DEFAULT, self) != wx.YES:
             return
         # The vault's timer fires inside the box's modal loop too.
-        if self._translation_chat_hidden(jid) or (self.conversation or {}).get("remoteJid") != jid:
+        if self._translation_chat_hidden(jid) or self._translation_open_jid() != jid:
             return
         run = self._bulk_translation = {"jid": jid, "rows": rows, "done": 0, "config": config, "texts": []}
         mw.output(t("translation_sending").format(provider=provider))
@@ -115,7 +115,7 @@ class TranslationBacklogMixin:
         mw = self.main_window
         jid = run["jid"]
         if (getattr(mw, "_shutting_down", False) or self._translation_chat_hidden(jid)
-                or (self.conversation or {}).get("remoteJid") != jid
+                or self._translation_open_jid() != jid
                 or self._translation_settings() != run["config"]):
             self._bulk_translation = None
             return

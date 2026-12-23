@@ -447,6 +447,7 @@ class TelegramService(TelegramDirectoryMixin, TelegramMuteServiceMixin, Telegram
             if kind == "updateDeleteMessages":
                 data["message_ids"] = response.get("message_ids")
                 data["from_cache"] = bool(response.get("from_cache"))
+                data["is_permanent"] = bool(response.get("is_permanent"))
             self._emit(TelegramEvent("message_changed", data))
         elif kind == "updateFile":
             file = response.get("file") or {}

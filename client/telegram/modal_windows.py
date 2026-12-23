@@ -32,12 +32,13 @@ def _open(window):
             _end_top()
 
 
-def show_modal(dialog):
-    """dialog.ShowModal(), counted among the open windows."""
+def show_modal(dialog, show=None):
+    """dialog.ShowModal() (or *show()*, a class's own), counted among the
+    open windows."""
     if _ending:
         return wx.ID_CANCEL
     with _open(dialog):
-        return dialog.ShowModal()
+        return (show or dialog.ShowModal)()
 
 
 def native_window():

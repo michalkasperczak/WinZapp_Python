@@ -43,7 +43,7 @@ class SummaryVoiceOnlineMixin:
             for msg in run.order:
                 if run.cancelled.is_set():
                     break
-                if mw.is_chat_hidden_by_vault(run.jid):
+                if run.hidden(mw):
                     stop_sentence = _LOCKED
                     break
                 run.index += 1
@@ -78,7 +78,7 @@ class SummaryVoiceOnlineMixin:
                 result = SimpleNamespace(
                     text=text, language=None, language_probability=None, model_id=run.choice.provider,
                     backend=stored_transcription.ONLINE_BACKEND, vad_used=True)
-                wx.CallAfter(self._store_bulk_transcription, run.jid, msg, result, False, None)
+                wx.CallAfter(run.keep, self, msg, result)
         except Exception as exc:
             logging.error("[ai-media] the summary online voice step stopped: %s", type(exc).__name__)
             run.outcome.failed += 1
@@ -87,13 +87,9 @@ class SummaryVoiceOnlineMixin:
 
     def _summary_voice_online_one(self, msg, run, store, operation) -> str:
         """The transcription of one voice message ("" when it has no speech)."""
-        mw = self.main_window
-        snapshot = copy.deepcopy(msg)
-        msg_id = (snapshot.get("key") or {}).get("id", "")
-        info = (snapshot.get("message") or {}).get("audioMessage") or {}
-        loader = self._ai_loader(snapshot, "audio", cached_media_path("audioMessage", msg_id), mw.key)
+        loader, mime = self._summary_voice_loader(msg, run)
         operation.check()
-        prepared = prepare_media("audio", loader(operation), str(info.get("mimetype") or ""), run.profile)
+        prepared = prepare_media("audio", loader(operation), mime, run.profile)
         operation.check()
         provider = run.choice.provider
         models = {provider: ai_config.transcribe_model(provider, run.choice.model)}
@@ -101,3 +97,13 @@ class SummaryVoiceOnlineMixin:
             operation, [provider], models, store.get, prepared, (), first_question("audio"),
             instructions(run.language, run.profile, "audio"), run.profile)
         return spoken_answer(answer or "")
+
+    def _summary_voice_loader(self, msg, run):
+        """(the loader of a voice message's audio, its MIME type); Telegram's
+        reads TDLib's file (telegram/panel_ai_summary.py)."""
+        mw = self.main_window
+        snapshot = copy.deepcopy(msg)
+        msg_id = (snapshot.get("key") or {}).get("id", "")
+        info = (snapshot.get("message") or {}).get("audioMessage") or {}
+        loader = self._ai_loader(snapshot, "audio", cached_media_path("audioMessage", msg_id), mw.key)
+        return loader, str(info.get("mimetype") or "")

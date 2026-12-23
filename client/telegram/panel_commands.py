@@ -13,6 +13,9 @@ from ui.shortcut_names import shortcut_name
 
 from .list_rows import focus_row, focused_index
 from .panel_action_catalog import Action, TelegramActionCatalogMixin
+from .panel_ai_media import TelegramAIMediaMixin
+from .panel_ai_summary import TelegramAISummaryMixin
+from .panel_translation import TelegramTranslationMixin
 from .panel_attachments import attachable_kinds
 from .panel_block import TelegramBlockMixin
 from .panel_bulk_chats import TelegramBulkChatsMixin
@@ -30,7 +33,9 @@ from .panel_unavailable_keys import TelegramUnavailableKeysMixin
 
 # In Tab order after the message list and its links; Reactions first, as it
 # belongs to the message rather than to what it contains.
-MESSAGE_ROW_BUTTONS = ("reactions", "bot_buttons", "open_attachment", "speed")
+MESSAGE_ROW_BUTTONS = ("reactions", "bot_buttons", "open_attachment", "ai_button", "summary_button", "speed")
+#: Buttons whose item and key are other actions' (the key list names those).
+_BUTTONS_ONLY = frozenset(("ai_button", "summary_button"))
 _LIST_KEYS = (wx.WXK_UP, wx.WXK_DOWN, wx.WXK_LEFT, wx.WXK_RIGHT, wx.WXK_HOME, wx.WXK_END,
               wx.WXK_PAGEUP, wx.WXK_PAGEDOWN)
 
@@ -58,7 +63,8 @@ def _keeps_to_list(chord):
 class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, TelegramReactionsMixin,
                             TelegramMuteMixin, TelegramBlockMixin, TelegramBulkMessagesMixin,
                             TelegramBulkChatsMixin, TelegramUnavailableKeysMixin, TelegramFindMixin,
-                            TelegramActionCatalogMixin):
+                            TelegramActionCatalogMixin, TelegramAISummaryMixin, TelegramAIMediaMixin,
+                            TelegramTranslationMixin):
     def _bind_message_accelerators(self):
         entries = []
         for action in self._actions("messages"):
@@ -128,6 +134,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
         can_reply = bool(can_send and selected and selected.can_reply and properties.get("can_be_replied", True))
         can_react = bool(selected and self._service and selected.message_id > 0
                          and not selected.send_state and not self._reaction_pending)
+        space_transcribes = self._enter_action(selected) == "transcribe_inline"
         return (
             *self._selection_actions(view), *self._bulk_message_actions(),
             Action("find_next", "search_next_result", "_find_next", self._current_chat is not None,
@@ -164,9 +171,14 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
                    ("messages.ID_CTRL_SHIFT_A",), button=True, context=False, native=True),
             Action("download", "save_as", "_on_download", bool(self._service and can_copy and selected.file_id),
                    ("messages.ID_CTRL_SHIFT_S",), button=True),
+            # Space transcribes where Enter does (Settings > User interface), as in
+            # WhatsApp; Play is then in the menu as Alt+Shift+N's item.
             Action("play", "play_voice_message_menu", "_play_selected",
-                   self._can_play_selected() and not self._voice_pending(), ("message_list.play",),
-                   button=True, list_only=True),
+                   self._can_play_selected() and not self._voice_pending(),
+                   () if space_transcribes else ("message_list.play",),
+                   button=True, list_only=True, context=not space_transcribes),
+            Action("transcribe_space", "transcribe_inline_menu", "_transcribe_telegram_inline", space_transcribes,
+                   ("message_list.play",), list_only=True, context=False),
             Action("toggle_audio", "telegram_toggle_audio", "toggle_telegram_playback", playback is not None,
                    ("main.ID_CTRL_ALT_SHIFT_P",)),
             Action("speed", self._speed_label(), "_cycle_speed", self._speed_available(), button=True, context=False),
@@ -229,10 +241,13 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
     def overridden_navigation_shortcuts(self):
         return _UNAVAILABLE_NAV.union(_AUDIO_EDGES, ("messages.ID_CTRL_SHIFT_O",), *(action.keys for action in self._navigation_actions()))
 
-    def _run_action(self, view: str, name: str):
+    def _run_action(self, view: str, name: str, *, menu=False):
+        """*menu*: chosen in a menu, where an item may do what its key does not."""
         for action in self._actions(view):
-            if action.name == name and action.enabled:
-                getattr(self, action.handler)(*action.args)
+            # A button still on screen a moment after Settings turned it off
+            # says why, as WhatsApp's (ai_disabled, ai_summary_not_available).
+            if action.name == name and (action.enabled or name in _BUTTONS_ONLY):
+                getattr(self, action.menu_handler if menu and action.menu_handler else action.handler)(*action.args)
                 return
 
     def _action_label(self, action: Action) -> str:
@@ -257,7 +272,9 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
     def _action_label_with_shortcut(self, action):
         label = self._action_label(action)
         names = self._action_shortcut_names(action)
-        if action.enter or action.name in ("play", "open", "view_media", "open_location", "open_contact", "open_poll"):
+        if (action.enter or action.name in ("play", "open", "view_media", "open_location", "open_contact", "open_poll")
+                and not (action.name in ("play", "view_media")
+                         and self._enter_action(self._selected_message()) == "transcribe_inline")):
             names.append(self.i18n.t("shortcut_key_enter"))
         return f"{label} ({', '.join(names)})" if names else label
 
@@ -501,6 +518,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
         return self.messages_list
 
     def _show_action_menu(self, view, *, resolve=True):
+        self._forget_offers()  # Settings read again for a menu, as WhatsApp's.
         control = self._list_for_view(view)
         target = self._context_target(view)
         if view == "messages" and resolve:
@@ -526,7 +544,7 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             return
         selection = self._popup_actions(control, actions)
         if selection and target == self._context_target(view):
-            self._run_action(view, selection[0])
+            self._run_action(view, selection[0], menu=True)
         elif control.IsShownOnScreen() and not control.HasFocus():
             control.SetFocus()
 
@@ -579,7 +597,8 @@ class TelegramCommandsMixin(TelegramQuickChatsMixin, TelegramBookmarksMixin, Tel
             lines.append(self.i18n.t("telegram_selection_help"))
         if view == "calls":
             lines.append(self.i18n.t("telegram_call_history"))
-        actions = tuple(action for action in self._actions(view) if action.enabled)
+        self._forget_offers()
+        actions = tuple(action for action in self._actions(view) if action.enabled and action.name not in _BUTTONS_ONLY)
         lines.extend(self._action_label_with_shortcut(action) for action in actions)
         if view == "messages" and (links := getattr(self, "_current_links", ())):
             label = self.i18n.t("links_list_label" if len(links) > 1 else "links_section_label")

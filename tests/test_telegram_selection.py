@@ -579,19 +579,25 @@ def test_the_shared_list_says_where_chats_can_be_selected():
 
 
 def test_bulk_keys_say_that_nothing_is_selected_and_never_act_in_a_field(chat):
-    for letter in "CEFXSY":
+    for letter in "CEFXSTN":
         assert chat.press((BULK, ord(letter)))
-    assert chat.said() == ["No messages selected."] * 6
+    assert chat.press((BULK, wx.WXK_DELETE))
+    assert chat.said() == ["No messages selected."] * 8
+    # Translating says what WhatsApp's says first: here, that it is not set up.
+    assert chat.press((BULK, ord("Y")))
+    assert chat.said() == [STRINGS["translation_not_configured"]]
     chat.focus = chat.panel.composer  # Ctrl+Alt+Shift+C is how AltGr types a capital letter
     for letter in "CEFXSYTNI":
         assert not chat.press((BULK, ord(letter)))
     assert chat.said() == []
 
 
-@pytest.mark.parametrize("letter", ["T", "N", "I"])
-def test_bulk_commands_telegram_lacks_say_so(chat, letter):
-    assert chat.press((BULK, ord(letter)))
-    assert chat.said() == [STRINGS["telegram_bulk_unavailable"]]
+def test_summarizing_the_selection_says_why_it_cannot(chat):
+    chat.window._app_settings = SimpleNamespace(get=lambda key, default=None: default,  # Online AI off.
+                                                get_snapshot=lambda key: None)
+    chat.window.is_chat_hidden_by_vault = lambda jid: False  # WhatsApp's vault holds no Telegram chat.
+    assert chat.press((BULK, ord("I")))  # As in WhatsApp (telegram/panel_ai_summary.py).
+    assert chat.said() == [STRINGS["ai_summary_not_available"]]
 
 
 @pytest.mark.parametrize(("chord", "handler"), [
@@ -678,7 +684,9 @@ def test_the_message_menu_starts_with_the_bulk_actions(chat, monkeypatch):
     assert menu[0][0] == "Bulk actions" and menu[1] == "-"
     assert names(menu[0][1]) == [
         "Copy selected", "Forward selected", "Save selected to Saved Messages", "Pin selected", "Unpin selected",
-        "Save selected", STRINGS["translate_selected"].replace("&", ""), "Delete selected"]
+        "Save selected", *(STRINGS[key].replace("&", "") for key in (
+            "transcribe_selected", "transcribe_selected_inline", "translate_selected",
+            "transcription_bulk_delete_menu")), "Delete selected"]
     assert STRINGS["unselect_message"] in names(menu[2:])
 
 
@@ -906,7 +914,7 @@ def test_the_destination_must_take_every_kind_selected(chat, monkeypatch):
     assert chat.selected() == [1, 2] and not chat.requests("forwardMessages")
 
 
-# -- Copy, save, pin, translate --------------------------------------------
+# -- Copy, save, pin ------------------------------------------------------
 
 
 def file_on_disk(path):
@@ -993,58 +1001,6 @@ def test_pin_and_unpin_only_what_needs_it(chat):
     chat.answer_rights()
     (request,) = chat.answer("unpinChatMessage")
     assert request["message_id"] == 1 and chat.said() == ["Messages unpinned."]
-
-
-@pytest.fixture
-def translation(chat, monkeypatch):
-    monkeypatch.setattr(panel_bulk_messages, "show_message_text", shown := Mock())
-    monkeypatch.setattr(panel_bulk_messages, "translation_target", lambda *_: "pl")
-    chat.press(CTRL_SPACE, UP, (BULK, ord("Y")))
-    chat.answer_rights()
-    return chat, shown
-
-
-def test_translate_shows_the_texts_in_one_window(translation):
-    chat, shown = translation
-    requests = chat.answer("translateMessageText", lambda request: {
-        "@type": "formattedText", "text": "po polsku"} if request["message_id"] == 3 else refused())
-    assert [request["message_id"] for request in requests] == [3, 4]
-    shown.assert_called_once()
-    assert shown.call_args.args[1] == "Anna: po polsku\n\nCould not be done: 1." and chat.selected() == [3, 4]
-    assert shown.call_args.kwargs["allow_copy"] is True
-
-
-def translated(request):
-    return {"@type": "formattedText", "text": "po polsku"}
-
-
-@pytest.mark.parametrize("rights", [refused(), {"@type": "messageProperties", "can_be_saved": False}])
-def test_a_translation_telegram_does_not_say_may_be_copied_may_not(chat, monkeypatch, rights):
-    monkeypatch.setattr(panel_bulk_messages, "show_message_text", shown := Mock())
-    chat.press(CTRL_SPACE, (BULK, ord("Y")))
-    chat.answer("getMessageProperties", lambda request: rights)
-    chat.answer("translateMessageText", translated)
-    assert shown.call_args.kwargs["allow_copy"] is False
-
-
-def test_more_than_fifty_messages_are_not_translated_and_that_is_said(start, monkeypatch):
-    monkeypatch.setattr(panel_bulk_messages, "show_message_text", shown := Mock())
-    telegram = start()
-    telegram.add_chat(10, "Anna")
-    telegram.open(*map(raw_message, range(1, 54)))
-    telegram.press(SELECT_ALL, (BULK, ord("Y")))
-    telegram.answer_rights()
-    assert len(telegram.answer("translateMessageText", translated)) == 50
-    assert shown.call_args.args[1].endswith(
-        "\n\nAt most 50 messages are translated at a time. Not translated: 3.")
-    assert "Could not" not in shown.call_args.args[1]
-
-
-def test_a_late_translation_does_not_open_a_window(translation):
-    chat, shown = translation
-    chat.focus = chat.panel.composer
-    chat.answer("translateMessageText", translated)
-    shown.assert_not_called()
 
 
 # -- Chats -----------------------------------------------------------------

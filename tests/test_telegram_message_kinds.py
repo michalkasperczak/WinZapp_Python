@@ -11,15 +11,14 @@ import pytest
 
 from telegram import panel_message_view, panel_operations
 from telegram.message_kinds import _KINDS
-from telegram.models import ChatKey, ChatPreview, message_from_td
-from telegram.panel_auto_translation import automatic_candidates
+from telegram.models import ChatKey, ChatPreview, MessagePreview, message_from_td
 from telegram.panel_chats import TelegramChatsMixin
+from telegram.panel_message_view import TelegramMessageViewMixin
 from telegram.panel_operations import TelegramOperationsMixin
-from telegram.panel_translation import telegram_translation_available
 from telegram.presentation import message_body, message_label
 from telegram.rich_text import rich_text
+from telegram.service import TelegramService
 from tests.test_telegram_feature_actions import Panel as ActionsPanel
-from tests.test_telegram_translation import TranslationPanel
 
 KEY = ChatKey("telegram", "test", 42)
 CHAT = ChatPreview(KEY, "Family", "", 0, 0, True, "chatTypeSupergroup")
@@ -150,12 +149,58 @@ def test_a_formatted_message_of_pictures_alone_says_that_it_has_no_text():
     assert rich_text({}) == ("", ())
 
 
+class ViewPanel(TelegramMessageViewMixin, TelegramOperationsMixin):
+    """The selected message's text window, and TDLib's requests for it."""
+
+    def __init__(self):
+        self.key = ChatKey("telegram", "local", 20)
+        self._current_chat = ChatPreview(self.key, "Person", "", 0, 0, True, "chatTypePrivate")
+        self.selected = MessagePreview(self.key, 77, "Bonjour", 0, False, "messageText", True)
+        self.transport = Mock()
+        self._service = TelegramService(self.transport, "local", {}, lambda event: None)
+        self._service.chat = lambda key: self._current_chat if key == self._current_chat.key else None
+        self.focused = True
+        self.auth_pane = SimpleNamespace(IsShown=lambda: False)
+        self.messages_pane = SimpleNamespace(IsShown=lambda: True)
+        self.messages_list = SimpleNamespace(HasFocus=lambda: self.focused)
+        self._history_generation = 1
+        self._status_key = "telegram_connected"
+        self.i18n = SimpleNamespace(t=lambda key: key, language="en-US")
+        self.main_window = SimpleNamespace(_app_settings={})
+        self.announced = []
+
+    def _set_status(self, key, *, announce=True):
+        self._status_key = key
+        if announce:
+            self.announced.append(key)
+
+    def _selected_message(self):
+        return self.selected
+
+    def _properties_for(self, message):
+        return {}
+
+    def IsBeingDeleted(self):
+        return False
+
+    def IsShownOnScreen(self):
+        return True
+
+    def complete(self, **payload):
+        request = self.transport.send.call_args.args[0]
+        self._service.process({"@extra": request["@extra"], **payload})
+
+    def sent(self):
+        return [{field: value for field, value in call.args[0].items() if field != "@extra"}
+                for call in self.transport.send.call_args_list]
+
+
 @pytest.fixture
 def view(monkeypatch):
     shown = []
     monkeypatch.setattr(panel_message_view, "show_message_text", lambda window, text, **options: shown.append(text))
     monkeypatch.setattr(panel_operations.wx, "CallAfter", lambda target, *args: target(*args))
-    panel = TranslationPanel()
+    panel = ViewPanel()
     panel.shown = shown
     panel.selected = replace(received("messageRichMessage", message={**RICH, "is_full": False}),
                              key=panel.key, message_id=77)
@@ -189,15 +234,6 @@ def test_a_late_text_does_not_open_over_what_the_user_went_to(view, gone):
     if gone != "account":
         view.complete(**RICH)
     assert view.shown == []
-
-
-def test_a_formatted_message_is_translated_by_its_text_and_not_on_its_own(view, monkeypatch):
-    """translateMessageText finds no text in it, and its failure is spoken each minute."""
-    assert telegram_translation_available(view._current_chat, view.selected)
-    assert automatic_candidates(view._current_chat, [view.selected]) == []
-    monkeypatch.setattr(panel_operations.wx, "CallLater", Mock())
-    view._translate_telegram_message()
-    assert view.sent()[0]["@type"] == "translateText" and view.sent()[0]["text"]["text"] == view.selected.text
 
 
 def test_ctrl_c_on_a_contact_card_copies_its_number(monkeypatch):
